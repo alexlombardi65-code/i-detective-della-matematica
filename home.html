@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I Detective della Matematica - Home</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Ottimizzazione verticale per tablet / LIM (niente scroll) */
+@media (min-width: 768px) {
+  .tablet-home {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+}
+
+.tablet-card {
+  padding: 1rem 0.9rem !important;
+}
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(254, 240, 138, 0.72) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(216, 180, 254, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 85% 82%, rgba(191, 219, 254, 0.65) 0%, transparent 45%),
+        linear-gradient(135deg, #fef9c3 0%, #f0f9ff 48%, #ede9fe 100%);
+    }
+
+    .title-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+        /* Titolo nitido e in stile fumetto: il contorno resta DIETRO la lettera */
+    .hero-title-outline {
+      color: #fde047;
+      -webkit-text-stroke: 6px #1e3a8a;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #1e3a8a, 0 8px 18px rgba(30, 58, 138, 0.25);
+      letter-spacing: 0.03em;
+    }
+
+
+        /* Elementi matematici laterali che salgono dal basso con dissolvenza continua */
+    .bg-sticker {
+      position: fixed;
+      bottom: -80px; /* partono appena sotto lo schermo */
+      top: auto !important; /* ignora eventuali top: ... inline */
+      pointer-events: none;
+      z-index: 0;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      user-select: none;
+      filter: drop-shadow(0 6px 8px rgba(30, 41, 59, 0.14));
+      opacity: 0;
+      animation: stickerRise linear infinite;
+      animation-duration: var(--dur, 18s);
+    }
+
+    @keyframes stickerRise {
+      0% {
+        transform: translateY(0) rotate(var(--rot, 0deg)) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9; /* entra con dissolvenza dal basso */
+      }
+      85% {
+        opacity: 0.9; /* resta visibile mentre sale */
+      }
+      100% {
+        transform: translateY(-120vh) rotate(calc(var(--rot, 0deg) + 25deg)) scale(1.05);
+        opacity: 0; /* scompare con dissolvenza in alto */
+      }
+    }
+
+
+    /* Movimento fluido e leggero di Lumi */
+    @keyframes lumiFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1.2deg) scale(1); }
+      50% { transform: translateY(-8px) rotate(1.2deg) scale(1.015); }
+    }
+
+    .lumi-float {
+      animation: lumiFloat 3.6s ease-in-out infinite;
+    }
+
+    /* Card delle 4 aree */
+    .area-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .area-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 30px -14px rgba(30, 41, 59, 0.22);
+    }
+    .area-card:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+  </style>
+</head>
+<body class="relative text-slate-800">
+
+    <!-- DECORAZIONI SPARSE SU TUTTO LO SFONDO (entrata/uscita fluida e sfasata) -->
+  <div class="hidden lg:block" aria-hidden="true">
+    <!-- Fascia sinistra -->
+    <span class="bg-sticker text-6xl text-sky-400" style="left: 3%; --rot: -14deg; --dur: 22s; animation-delay: -2s; -webkit-text-stroke: 2px #1e3a8a;">1</span>
+    <span class="bg-sticker text-5xl text-orange-400" style="left: 11%; --rot: -18deg; --dur: 26s; animation-delay: -15s; -webkit-text-stroke: 1.5px #9a3412;">−</span>
+    <span class="bg-sticker text-6xl text-violet-400" style="left: 6%; --rot: 8deg; --dur: 24s; animation-delay: -9s; -webkit-text-stroke: 2px #4c1d95;">5</span>
+    <span class="bg-sticker text-3xl text-amber-400" style="left: 16%; --rot: -15deg; --dur: 19s; animation-delay: -6s;">✨</span>
+
+    <!-- Fascia centro-sinistra -->
+    <span class="bg-sticker text-6xl text-purple-400" style="left: 24%; --rot: 10deg; --dur: 28s; animation-delay: -20s; -webkit-text-stroke: 2px #4c1d95;">+</span>
+    <span class="bg-sticker text-6xl text-sky-500" style="left: 33%; --rot: -8deg; --dur: 25s; animation-delay: -4s; -webkit-text-stroke: 2px #1e3a8a;">2</span>
+    <span class="bg-sticker text-5xl text-emerald-400" style="left: 42%; --rot: -12deg; --dur: 29s; animation-delay: -17s; -webkit-text-stroke: 1.5px #065f46;">÷</span>
+
+    <!-- Fascia centro-destra -->
+    <span class="bg-sticker text-6xl text-emerald-400" style="left: 56%; --rot: 12deg; --dur: 27s; animation-delay: -11s; -webkit-text-stroke: 2px #065f46;">3</span>
+    <span class="bg-sticker text-5xl text-orange-400" style="left: 66%; --rot: 16deg; --dur: 23s; animation-delay: -22s; -webkit-text-stroke: 2px #9a3412;">×</span>
+    <span class="bg-sticker text-6xl text-amber-300" style="left: 74%; --rot: -10deg; --dur: 30s; animation-delay: -7s; -webkit-text-stroke: 2px #92400e;">5</span>
+
+    <!-- Fascia destra -->
+    <span class="bg-sticker text-6xl text-rose-400" style="left: 83%; --rot: 10deg; --dur: 24s; animation-delay: -13s; -webkit-text-stroke: 2px #881337;">10</span>
+    <span class="bg-sticker text-5xl text-slate-300" style="left: 91%; --rot: 14deg; --dur: 26s; animation-delay: -3s;">🔍</span>
+    <span class="bg-sticker text-6xl text-violet-400" style="left: 88%; --rot: 12deg; --dur: 21s; animation-delay: -18s; -webkit-text-stroke: 2px #4c1d95;">=</span>
+    <span class="bg-sticker text-2xl text-amber-400" style="left: 95%; --rot: -10deg; --dur: 20s; animation-delay: -10s;">✦</span>
+  </div>
+
+
+  <!-- Contenuto principale -->
+  <div class="relative z-10 max-w-[1040px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-8">
+
+    <!-- INTESTAZIONE -->
+    <header class="text-center mb-6">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <span class="text-3xl sm:text-4xl drop-shadow-sm" aria-hidden="true">🔍</span>
+        <h1 class="title-font hero-title-outline text-3xl sm:text-[42px] font-bold tracking-wide leading-tight">
+          I DETECTIVE DELLA MATEMATICA
+        </h1>
+        <span class="text-3xl sm:text-4xl drop-shadow-sm" aria-hidden="true">⭐</span>
+      </div>
+
+      <div class="mt-2">
+        <span class="inline-block px-5 py-1 rounded-full bg-gradient-to-r from-indigo-700 to-violet-600 text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-md">
+          Laboratorio interattivo · Maestro Alessandro
+        </span>
+      </div>
+    </header>
+
+    <!-- BANNER HERO BLU -->
+    <section class="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#172554] via-[#1e40af] to-[#6366f1] text-white p-6 sm:px-10 sm:py-7 shadow-[0_18px_40px_-14px_rgba(30,58,138,0.55)] border-[3px] border-white/95 mb-7">
+      <!-- Stelline decorative dentro il banner -->
+      <span class="absolute top-6 left-[52%] text-sky-200/60 text-2xl pointer-events-none select-none">✦</span>
+      <span class="absolute top-14 left-[59%] text-amber-300/90 text-sm pointer-events-none select-none">✦</span>
+      <span class="absolute bottom-14 right-[18%] text-amber-300/80 text-base pointer-events-none select-none">✦</span>
+      <span class="absolute bottom-5 right-[8%] text-indigo-200/60 text-lg pointer-events-none select-none">✦</span>
+      <!-- Alone morbido dietro Lumi -->
+      <div class="hidden md:block absolute -bottom-8 right-[16%] w-64 h-64 rounded-full bg-cyan-300/25 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+
+        <!-- PARTE SINISTRA -->
+        <div class="text-center md:text-left max-w-[490px] space-y-3">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-amber-950 font-black text-xs uppercase tracking-wider shadow-md border border-amber-200">
+            <span>🕵️‍♂️</span>
+            <span>Benvenuti nel laboratorio</span>
+          </div>
+
+          <h2 class="title-font text-3xl sm:text-[42px] font-bold leading-[1.08] tracking-tight drop-shadow-sm">
+            <span class="text-white">Ciao, </span><span class="text-amber-300">giovane Detective!</span><br />
+            <span class="text-amber-300">Pronto a indagare?</span>
+          </h2>
+
+          <p class="text-sm sm:text-[15px] font-semibold text-sky-100 leading-relaxed">
+            Esplora i numeri, scopri i segreti della logica, allenati in palestra e conquista nuovi record con i giochi matematici!
+          </p>
+        </div>
+
+        <!-- PARTE DESTRA: Lumi grande + nuvoletta alla sua destra -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-start justify-center gap-3 sm:gap-1 shrink-0 md:-my-3">
+          <!-- Immagine reale di Lumi con movimento fluido -->
+          <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0">
+            <img
+              id="lumi-hero-img"
+              src="@LUMI_MASTER.png"
+              alt="Lumi"
+              class="lumi-float relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(15,23,42,0.45)]"
+            />
+          </div>
+
+          <!-- Nuvoletta bianca alla destra di Lumi con codina inclinata verso di lui -->
+          <div class="relative bg-white text-slate-900 rounded-[2rem] px-5 py-4 shadow-xl max-w-[195px] text-center sm:mt-4 sm:-ml-3 z-20">
+            <p class="text-[13px] sm:text-sm font-extrabold leading-snug text-slate-800">
+              Ciao! Scegli una porta qui sotto e… via con le indagini!
+            </p>
+            <!-- Codina verso sinistra/basso in direzione di Lumi (desktop) -->
+            <div class="hidden sm:block absolute bottom-3 -left-4 w-0 h-0 -rotate-[22deg] border-t-[9px] border-t-transparent border-b-[9px] border-b-transparent border-r-[22px] border-r-white"></div>
+            <!-- Codina verso l'alto (mobile) -->
+            <div class="sm:hidden absolute left-1/2 -top-3.5 -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[18px] border-b-white"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TITOLO SEZIONE 4 AREE -->
+    <div class="flex items-center justify-center gap-2 mb-5">
+      <span class="text-2xl">🧭</span>
+      <h3 class="title-font text-2xl sm:text-[26px] font-bold text-slate-900">
+        Scegli la tua area
+      </h3>
+    </div>
+
+    <!-- GRIGLIA DELLE 4 AREE -->
+    <main class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+      <!-- 1. CONTATORE -->
+      <button type="button" onclick="openTab('contatore')"
+        class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-sky-400 shadow-lg cursor-pointer h-full">
+        <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-sky-600 text-white shadow-xs">
+          0–9999
+        </span>
+        <div class="mt-2 flex flex-col items-center">
+          <div class="grid grid-cols-2 gap-1 mb-3 p-1.5 rounded-2xl bg-sky-50 border border-sky-200 shadow-inner">
+            <span class="w-7 h-7 rounded-lg bg-sky-500 text-white font-black text-sm flex items-center justify-center">1</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-white font-black text-sm flex items-center justify-center">2</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white font-black text-sm flex items-center justify-center">3</span>
+            <span class="w-7 h-7 rounded-lg bg-purple-500 text-white font-black text-sm flex items-center justify-center">4</span>
+          </div>
+          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Contatore</h4>
+          <p class="text-xs font-bold text-slate-600 leading-relaxed">
+            Esplora migliaia, centinaia, decine e unità usando le frecce e le regole del numero.
+          </p>
+        </div>
+        <span class="mt-4 inline-flex items-center justify-center px-5 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition">
+          Apri laboratorio →
+        </span>
+      </button>
+
+      <!-- 2. TAPPA ALLA DECINA -->
+      <button type="button" onclick="openTab('tappa')"
+        class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-emerald-400 shadow-lg cursor-pointer h-full">
+        <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs">
+          + e −
+        </span>
+        <div class="mt-2 flex flex-col items-center">
+          <div class="w-16 h-16 mb-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-5xl shadow-inner">
+            🎯
+          </div>
+          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Tappa alla decina</h4>
+          <p class="text-xs font-bold text-slate-600 leading-relaxed">
+            Impara a scomporre addizioni e sottrazioni arrivando prima alla decina amica.
+          </p>
+        </div>
+        <span class="mt-4 inline-flex items-center justify-center px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition">
+          Apri laboratorio →
+        </span>
+      </button>
+
+      <!-- 3. PALESTRA -->
+      <button type="button" onclick="openTab('palestra')"
+        class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-purple-400 shadow-lg cursor-pointer h-full">
+        <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-600 text-white shadow-xs">
+          Sfide
+        </span>
+        <div class="mt-2 flex flex-col items-center">
+          <div class="w-16 h-16 mb-3 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-4xl shadow-inner">
+            🏆
+          </div>
+          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Palestra</h4>
+          <p class="text-xs font-bold text-slate-600 leading-relaxed">
+            Allenati con tante attività: retta, euro, sequenze, frazioni, geometria e Tangram!
+          </p>
+        </div>
+        <span class="mt-4 inline-flex items-center justify-center px-5 py-2 rounded-full bg-purple-500 hover:bg-purple-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition">
+          Inizia allenamento →
+        </span>
+      </button>
+
+      <!-- 4. GIOCHI -->
+      <button type="button" onclick="openTab('giochi')"
+        class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-amber-400 shadow-lg cursor-pointer h-full">
+        <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-white shadow-xs">
+          Divertimento
+        </span>
+        <div class="mt-2 flex flex-col items-center">
+          <div class="w-16 h-16 mb-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-5xl shadow-inner">
+            🎮
+          </div>
+          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Giochi</h4>
+          <p class="text-xs font-bold text-slate-600 leading-relaxed">
+            Metti alla prova il tuo ingegno con <strong>Le Piramidi</strong> e tanti nuovi giochi in arrivo!
+          </p>
+        </div>
+        <span class="mt-4 inline-flex items-center justify-center px-5 py-2 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-[11px] uppercase tracking-wider shadow-sm transition">
+          Gioca ora →
+        </span>
+      </button>
+
+    </main>
+
+    <!-- PIÈ DI PAGINA -->
+    <footer class="mt-8 text-center text-xs font-bold text-slate-600">
+      I Detective della Matematica · Impara, gioca e scopri con Lumi e il maestro Alessandro ✨
+    </footer>
+  </div>
+
+  <script>
+           function openTab(tabName) {
+      // Apre index.html passando sempre la scheda richiesta (compresa 'giochi')
+      window.location.href = `index.html?tab=${encodeURIComponent(tabName)}`;
+    }
+
+    
+
+    
+  </script>
+</body>
+</html>
+
+

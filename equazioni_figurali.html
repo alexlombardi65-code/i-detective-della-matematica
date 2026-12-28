@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Equazioni Figurali - I Detective dei Numeri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      /* Sfondo simpatico in tonalità e sintonia con Lumi (azzurro, menta, lilla e tocchi solari) */
+      background-color: #f0edf5;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 28%),
+        radial-gradient(circle at 88% 14%, rgba(45, 212, 191, 0.22) 0%, transparent 26%),
+        radial-gradient(circle at 82% 85%, rgba(167, 139, 250, 0.18) 0%, transparent 30%),
+        radial-gradient(circle at 16% 88%, rgba(251, 191, 36, 0.16) 0%, transparent 26%),
+        radial-gradient(rgba(14, 116, 144, 0.08) 1.5px, transparent 1.5px);
+      background-size: auto, auto, auto, auto, 24px 24px;
+      color: #102a43;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.4rem, 1.8vw, 0.9rem);
+      padding: 0.45rem 0.85rem;
+      border-radius: 1rem;
+      background-color: #f8fafc;
+      border: 2px solid #e2e8f0;
+      font-size: clamp(1.35rem, 3.8vw, 2rem);
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .eq-row.final-row {
+      background-color: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .eq-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(2.1rem, 5vw, 2.8rem);
+      height: clamp(2.1rem, 5vw, 2.8rem);
+      font-size: clamp(1.65rem, 4.2vw, 2.3rem);
+      user-select: none;
+    }
+
+    .eq-op {
+      color: #475569;
+      font-weight: 900;
+      min-width: 1.1rem;
+      text-align: center;
+    }
+
+    .eq-result {
+      color: #0f172a;
+      min-width: 2.3rem;
+      text-align: center;
+    }
+
+    .answer-box {
+      min-width: 3.1rem;
+      height: 2.65rem;
+      padding: 0 0.5rem;
+      border-radius: 0.8rem;
+      border: 3px dashed #ef4444;
+      background-color: #ffffff;
+      color: #ef4444;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(1.35rem, 3.6vw, 1.8rem);
+      transition: all 0.2s;
+    }
+
+    .answer-box.filled {
+      border-style: solid;
+      border-color: #0284c7;
+      color: #0284c7;
+    }
+
+    .answer-box.correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .answer-box.wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; padding: 0 !important; }
+      .eq-row { border-color: #94a3b8 !important; background: white !important; }
+      .print-title { display: block !important; }
+      .main-layout { display: block !important; }
+    }
+    .print-title { display: none; }
+  </style>
+</head>
+<body class="min-h-screen py-2.5 px-3 sm:px-5 flex flex-col justify-center">
+  <div class="max-w-5xl w-full mx-auto">
+
+    <!-- Barra superiore compatta -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2">
+        <a
+          href="home.html"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/95 text-slate-800 border-2 border-slate-200 hover:bg-slate-50 font-bold text-sm shadow-sm transition"
+        >
+          ← Torna alla Home
+        </a>
+        <a
+          href="index.html?tab=giochi"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50/95 text-amber-900 border-2 border-amber-200 hover:bg-amber-100 font-bold text-sm shadow-sm transition"
+        >
+          🎮 Tutti i Giochi
+        </a>
+      </div>
+
+      <div class="px-3.5 py-1.5 rounded-xl bg-white/95 border border-slate-200 font-bold text-slate-700 text-sm shadow-sm">
+        ⭐ Punti: <span id="score" class="text-emerald-700 font-black">0</span>
+      </div>
+    </div>
+
+    <!-- Intestazione solo stampa -->
+    <div class="print-title text-center mb-4">
+      <h1 class="text-2xl font-extrabold">Equazioni Figurali dei Detective</h1>
+      <p class="text-sm text-slate-600">Scopri quanto vale ogni figura e calcola il risultato finale!</p>
+    </div>
+
+    <!-- Card principale a 2 colonne per entrare tutta su tablet/LIM -->
+    <div class="bg-white/95 backdrop-blur rounded-3xl border border-sky-100 shadow-md p-3.5 sm:p-5">
+      <div class="main-layout grid grid-cols-1 md:grid-cols-[245px_1fr] gap-4 items-center">
+
+        <!-- COLONNA SINISTRA: Lumi + spiegazione + controlli -->
+        <aside class="no-print flex flex-col gap-3 rounded-2xl border border-teal-200/80 bg-gradient-to-b from-sky-50 via-teal-50/70 to-violet-50/60 p-3.5 text-center md:text-left">
+          <div class="flex md:flex-col items-center gap-3 md:gap-2">
+            <img
+  src="@LUMI_EQUAZIONI_FIGURALI.jpg"
+  alt="Lumi Equazioni Figurali"
+  class="w-40 md:w-48 max-h-[210px] object-contain shrink-0 rounded-2xl"
+/>
+
+            <div>
+              <div class="font-extrabold text-teal-800 text-[11px] uppercase tracking-wider mb-1">
+                Equazioni Figurali
+              </div>
+              <p id="lumi-msg" class="text-xs sm:text-sm text-slate-700 leading-snug">
+                Osserva bene le righe: scopri quanto vale ogni figura e trova il numero al posto del <strong>?</strong>!
+              </p>
+            </div>
+          </div>
+
+          <hr class="border-teal-200/70" />
+
+          <!-- Selettore Livello -->
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Livello</span>
+            <div class="grid grid-cols-3 md:grid-cols-1 gap-1 bg-white/80 p-1 rounded-xl border border-slate-200/70">
+              <button type="button" data-diff="easy" class="diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#102a43] text-white">Facile (+)</button>
+              <button type="button" data-diff="medium" class="diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">Medio (+ −)</button>
+              <button type="button" data-diff="hard" class="diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">Difficile (+ − ×)</button>
+            </div>
+          </div>
+
+          <!-- Selettore Tema -->
+          <div class="flex flex-col gap-1.5">
+            <label for="theme-select" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Tema</label>
+            <select id="theme-select" class="px-3 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+              <option value="fruit">Frutta 🍋</option>
+              <option value="animals">Animali 🐼</option>
+              <option value="space">Spazio 🚀</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- COLONNA DESTRA: Schema, indizio, tastierino e pulsanti -->
+        <div class="flex flex-col justify-center">
+          <!-- Righe delle equazioni -->
+          <div id="equations-container" class="flex flex-col gap-2 max-w-lg w-full mx-auto mb-2.5"></div>
+
+          <!-- Area indizio passo-passo -->
+          <div id="hint-box" class="hidden max-w-lg w-full mx-auto mb-2.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs sm:text-sm font-bold text-center"></div>
+
+          <!-- Tastierino numerico compatto su una sola riga -->
+          <div id="numpad" class="no-print flex flex-wrap items-center justify-center gap-1.5 max-w-xl mx-auto mb-3"></div>
+
+          <!-- Pulsanti di azione -->
+          <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-xl w-full mx-auto">
+            <button id="btn-check" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Controlla
+            </button>
+            <button id="btn-hint" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Aiuto
+            </button>
+            <button id="btn-new" type="button" class="px-3 py-2 rounded-xl bg-[#102a43] hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Nuova sfida
+            </button>
+            <button id="btn-print" type="button" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Stampa
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const equationsEl = document.getElementById('equations-container');
+    const numpadEl = document.getElementById('numpad');
+    const lumiMsg = document.getElementById('lumi-msg');
+    const hintBox = document.getElementById('hint-box');
+    const scoreEl = document.getElementById('score');
+    const themeSelect = document.getElementById('theme-select');
+
+    const themes = {
+      fruit: ['🍋', '🍓', '🍇', '🍎', '🍌', '🍐'],
+      animals: ['🐼', '🦊', '🐸', '🦁', '🐙', '🐢'],
+      space: ['🚀', '🌙', '⭐', '🪐', '👽', '☄️'],
+    };
+
+    let currentDiff = 'easy';
+    let currentPuzzle = null;
+    let userInput = '';
+    let score = 0;
+    let hintsShown = 0;
+    let solvedCurrent = false;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickSymbols(themeKey) {
+      const pool = [...themes[themeKey]];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 3);
+    }
+
+    function generatePuzzle() {
+      const [A, B, C] = pickSymbols(themeSelect.value);
+      let valA, valB, valC, rows, answer;
+
+      if (currentDiff === 'easy') {
+        valA = randInt(2, 6);
+        do { valB = randInt(1, 5); } while (valB === valA);
+        do { valC = randInt(2, 7); } while (valC === valA || valC === valB);
+
+        rows = [
+          { items: [A, '+', A, '+', A], res: valA * 3 },
+          { items: [A, '+', B, '+', B], res: valA + valB * 2 },
+          { items: [B, '+', C], res: valB + valC },
+          { items: [A, '+', C, '+', B], res: '?', isFinal: true },
+        ];
+        answer = valA + valC + valB;
+      } else if (currentDiff === 'medium') {
+        valA = randInt(3, 8);
+        do { valB = randInt(2, 6); } while (valB === valA);
+        do { valC = valB + randInt(3, 9); } while (valC === valA || valC === valB);
+
+        rows = [
+          { items: [A, '+', A, '+', A], res: valA * 3 },
+          { items: [A, '+', B, '+', B], res: valA + valB * 2 },
+          { items: [C, '−', B], res: valC - valB },
+          { items: [A, '+', C, '+', B], res: '?', isFinal: true },
+        ];
+        answer = valA + valC + valB;
+      } else {
+        valA = randInt(2, 6);
+        do { valB = randInt(2, 5); } while (valB === valA);
+        do { valC = valB + randInt(2, 7); } while (valC === valA || valC === valB);
+
+        rows = [
+          { items: [A, '+', A, '+', A], res: valA * 3 },
+          { items: [A, '+', B, '×', B], res: valA + valB * valB },
+          { items: [C, '−', B], res: valC - valB },
+          { items: [A, '+', C, '+', B], res: '?', isFinal: true },
+        ];
+        answer = valA + valC + valB;
+      }
+
+      currentPuzzle = {
+        symbols: [
+          { icon: A, val: valA },
+          { icon: B, val: valB },
+          { icon: C, val: valC },
+        ],
+        rows,
+        answer,
+      };
+      userInput = '';
+      hintsShown = 0;
+      solvedCurrent = false;
+      hintBox.classList.add('hidden');
+      hintBox.textContent = '';
+
+      lumiMsg.innerHTML = 'Osserva la <strong>prima riga</strong> per trovare il valore del primo simbolo!';
+      renderEquations();
+    }
+
+    function renderEquations() {
+      equationsEl.innerHTML = '';
+      currentPuzzle.rows.forEach((row) => {
+        const div = document.createElement('div');
+        div.className = 'eq-row' + (row.isFinal ? ' final-row' : '');
+
+        row.items.forEach((token) => {
+          const span = document.createElement('span');
+          if (token === '+' || token === '−' || token === '×') {
+            span.className = 'eq-op';
+            span.textContent = token;
+          } else {
+            span.className = 'eq-symbol';
+            span.textContent = token;
+          }
+          div.appendChild(span);
+        });
+
+        const eq = document.createElement('span');
+        eq.className = 'eq-op';
+        eq.textContent = '=';
+        div.appendChild(eq);
+
+        if (row.isFinal) {
+          const box = document.createElement('span');
+          box.id = 'answer-box';
+          box.className = 'answer-box';
+          box.textContent = userInput || '?';
+          if (userInput) box.classList.add('filled');
+          div.appendChild(box);
+        } else {
+          const res = document.createElement('span');
+          res.className = 'eq-result';
+          res.textContent = row.res;
+          div.appendChild(res);
+        }
+
+        equationsEl.appendChild(div);
+      });
+    }
+
+    function updateAnswerDisplay(state) {
+      const box = document.getElementById('answer-box');
+      if (!box) return;
+      box.classList.remove('filled', 'correct', 'wrong');
+      box.textContent = userInput || '?';
+      if (state === 'correct') box.classList.add('correct');
+      else if (state === 'wrong') box.classList.add('wrong');
+      else if (userInput) box.classList.add('filled');
+    }
+
+    function renderNumpad() {
+      numpadEl.innerHTML = '';
+      for (let i = 0; i <= 9; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i;
+        btn.className = 'w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-black text-base sm:text-lg border-2 border-sky-300 shadow-sm active:scale-95 transition cursor-pointer';
+        btn.addEventListener('click', () => appendDigit(String(i)));
+        numpadEl.appendChild(btn);
+      }
+
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.textContent = '⌫';
+      backBtn.title = 'Cancella';
+      backBtn.className = 'px-3.5 h-10 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base sm:text-lg border-2 border-slate-300 shadow-sm active:scale-95 transition cursor-pointer';
+      backBtn.addEventListener('click', () => {
+        if (solvedCurrent) return;
+        userInput = userInput.slice(0, -1);
+        updateAnswerDisplay();
+      });
+      numpadEl.appendChild(backBtn);
+    }
+
+    function appendDigit(d) {
+      if (solvedCurrent || userInput.length >= 3) return;
+      userInput += d;
+      updateAnswerDisplay();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') {
+        appendDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        if (!solvedCurrent) {
+          userInput = userInput.slice(0, -1);
+          updateAnswerDisplay();
+        }
+      } else if (e.key === 'Enter') {
+        checkAnswer();
+      }
+    });
+
+    function checkAnswer() {
+      if (!userInput) {
+        lumiMsg.innerHTML = 'Scrivi prima un numero usando il tastierino!';
+        return;
+      }
+      const num = parseInt(userInput, 10);
+      if (num === currentPuzzle.answer) {
+        updateAnswerDisplay('correct');
+        if (!solvedCurrent) {
+          solvedCurrent = true;
+          score += 10;
+          scoreEl.textContent = score;
+        }
+        lumiMsg.innerHTML = '<strong>🎉 Bravissimo Detective!</strong> Risposta esatta! +10 punti!';
+      } else {
+        updateAnswerDisplay('wrong');
+        lumiMsg.innerHTML = 'Non è ancora giusto. Riprova o clicca su <strong>Aiuto</strong>!';
+      }
+    }
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (hintsShown < 3) hintsShown++;
+      const revealed = currentPuzzle.symbols
+        .slice(0, hintsShown)
+        .map((s) => `${s.icon} = ${s.val}`)
+        .join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
+
+      hintBox.innerHTML = `💡 Indizio: &nbsp; ${revealed}`;
+      hintBox.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-check').addEventListener('click', checkAnswer);
+    document.getElementById('btn-new').addEventListener('click', generatePuzzle);
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    themeSelect.addEventListener('change', generatePuzzle);
+
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach((b) => {
+          b.className = 'diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#102a43] text-white';
+        currentDiff = btn.dataset.diff;
+        generatePuzzle();
+      });
+    });
+
+    renderNumpad();
+    generatePuzzle();
+  </script>
+</body>
+</html>
+

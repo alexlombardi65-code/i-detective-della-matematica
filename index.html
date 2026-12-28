@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I DETECTIVE DEI NUMERI - Laboratorio dei numeri</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brandNavy: '#102a43',
+            brandGreen: '#1db954',
+            brandGreenDark: '#179b45',
+            bgIce: '#f4f7fa',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Sfondo animato pastello adatto a tutto il sito */
+body.palestra-bg {
+  background: linear-gradient(-45deg, #ecfeff, #f0fdf4, #eef2ff, #fffbeb);
+  background-size: 400% 400%;
+  animation: palestraGradient 14s ease infinite;
+  overflow-x: hidden;
+}
+
+@keyframes palestraGradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Simboli matematici galleggianti sullo sfondo */
+.math-floaters {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.math-floater {
+  position: absolute;
+  font-weight: 900;
+  opacity: 0.16;
+  animation: floatSymbol 9s ease-in-out infinite;
+  user-select: none;
+}
+
+@keyframes floatSymbol {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(-22px) rotate(10deg); }
+}
+
+/* Animazione morbida per Lumi */
+.lumi-float {
+  animation: lumiBob 4.2s ease-in-out infinite;
+}
+
+@keyframes lumiBob {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-10px); }
+}
+
+    /* Ottimizzazione verticale del Contatore per tablet/LIM */
+@media (min-width: 768px) {
+  .contatore-tablet {
+    padding: 0.75rem 1rem !important;
+  }
+  .contatore-banner {
+    padding: 0.5rem 0.9rem !important;
+    margin-bottom: 0.6rem !important;
+  }
+  .contatore-card {
+    padding: 0.65rem 0.9rem !important;
+    margin-bottom: 0.6rem !important;
+  }
+}
+
+    /* Stili personalizzati di rifinitura e animazioni morbide */
+    body {
+      background-color: #f4f7fa;
+      color: #102a43;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Rimuove le freccette standard dagli input numerici su alcuni browser per maggiore pulizia, mantenendo usabilità */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: shakeGentle 0.28s ease-in-out;
+    }
+
+    /* Animazioni di Lumi e dei numeri colorati fluttuanti */
+    @keyframes lumiFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+
+    @keyframes lumiAntennaPulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    @keyframes numOrbit1 {
+      0%, 100% { transform: translate(0px, 0px) rotate(-8deg) scale(1); }
+      50% { transform: translate(-5px, -10px) rotate(6deg) scale(1.08); }
+    }
+
+    @keyframes numOrbit2 {
+      0%, 100% { transform: translate(0px, 0px) rotate(8deg) scale(1); }
+      50% { transform: translate(6px, -12px) rotate(-6deg) scale(1.1); }
+    }
+
+    @keyframes numOrbit3 {
+      0%, 100% { transform: translate(0px, 0px) rotate(-4deg) scale(1); }
+      50% { transform: translate(0px, -9px) rotate(5deg) scale(1.07); }
+    }
+
+    @keyframes lumiJumpHappy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-16px) scale(1.06, 0.96); }
+      60% { transform: translateY(-4px) scale(0.98, 1.03); }
+    }
+
+    .lumi-body-idle {
+      animation: lumiFloat 3.2s ease-in-out infinite;
+    }
+
+    .lumi-jump {
+      animation: lumiJumpHappy 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lumi-bulb {
+      transform-origin: center;
+      animation: lumiAntennaPulse 1.8s ease-in-out infinite;
+    }
+
+    .floating-num-1 { animation: numOrbit1 2.8s ease-in-out infinite; }
+    .floating-num-2 { animation: numOrbit2 3.3s ease-in-out infinite; }
+    .floating-num-3 { animation: numOrbit3 2.5s ease-in-out infinite; }
+
+    /* Layout compatto per far stare numero e frecce (h, da, u) senza scorrere su tablet */
+    body {
+      padding-top: 0.75rem !important;
+      padding-bottom: 0.75rem !important;
+    }
+
+    /* Riduce i margini verticali delle card principali */
+    #tab-contatore .mb-6,
+    #tab-contatore .mb-5,
+    .contatore-section .mb-6 {
+      margin-bottom: 0.75rem !important;
+    }
+
+    #tab-contatore .p-6,
+    #tab-contatore .sm\:p-6,
+    #tab-contatore .p-5 {
+      padding: 0.85rem 1rem !important;
+    }
+
+    /* Compatta il box di Lumi in alto */
+    .lumi-banner-compact {
+      padding: 0.5rem 1rem !important;
+      margin-bottom: 0.75rem !important;
+    }
+
+    /* Numero grande leggermente più proporzionato su tablet */
+    #display-number,
+    #observed-number,
+    .observed-number {
+      font-size: clamp(2.5rem, 6vw, 4rem) !important;
+      line-height: 1.05 !important;
+    }
+  </style>
+  <script>
+    if (new URLSearchParams(window.location.search).has('tab')) {
+      document.documentElement.classList.add('loading-tab');
+    }
+  </script>
+  <style>
+    html.loading-tab body {
+      opacity: 0;
+    }
+    body {
+      transition: opacity 0.18s ease-out;
+    }
+  </style>
+</head>
+
+
+<body class="min-h-screen py-6 px-3 sm:px-6 lg:px-8 antialiased selection:bg-blue-200">
+  <!-- Simboli matematici animati sullo sfondo -->
+<div class="math-floaters" aria-hidden="true">
+  <span class="math-floater text-5xl text-teal-500" style="top: 8%; left: 4%; animation-delay: 0s;">+</span>
+  <span class="math-floater text-4xl text-amber-500" style="top: 16%; right: 6%; animation-delay: 1.5s;">★</span>
+  <span class="math-floater text-5xl text-indigo-400" style="bottom: 14%; left: 7%; animation-delay: 2.2s;">÷</span>
+  <span class="math-floater text-5xl text-rose-400" style="bottom: 10%; right: 8%; animation-delay: 0.8s;">×</span>
+  <span class="math-floater text-4xl text-emerald-500" style="top: 48%; right: 3%; animation-delay: 3.1s;">−</span>
+  <span class="math-floater text-4xl text-sky-500" style="top: 62%; left: 2%; animation-delay: 1.9s;">?</span>
+</div>
+
+<div id="home-view">
+
+  <div class="max-w-5xl mx-auto">
+    <!-- INTESTAZIONE PRINCIPALE -->
+    
+
+
+    <!-- BARRA DI NAVIGAZIONE A SCHEDE -->
+<nav id="main-tabs-nav" aria-label="Sezioni del laboratorio" class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-2.5 mb-5">
+
+
+  <button
+    type="button"
+    data-tab="contatore"
+    class="tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all shadow-sm border cursor-pointer bg-[#102a43] text-white border-[#102a43]"
+  >
+    Contatore
+  </button>
+
+  <button
+    type="button"
+    data-tab="tappa"
+    class="tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all shadow-sm border cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+  >
+    Tappa alla decina
+  </button>
+
+  <button
+    type="button"
+    data-tab="palestra"
+    class="tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all shadow-sm border cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+  >
+    Palestra
+  </button>
+
+  <button
+    type="button"
+    data-tab="giochi"
+    onclick="openGiochiSection()"
+    class="tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all shadow-sm border cursor-pointer bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 inline-flex items-center gap-2"
+  >
+    <span>🎮</span>
+    <span>Giochi</span>
+  </button>
+</nav>
+
+
+    <!-- CONTENITORE PRINCIPALE DELLE SCHEDE -->
+    <main class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-7">
+
+
+      <!-- =====================================================================
+           SEZIONE 1: CONTATORE
+      ====================================================================== -->
+      <section id="tab-contatore" class="tab-panel space-y-5">
+        <!-- Box Mascotte Lumi - Pagina Contatore (Posizione: Giocoliere dei Valori Posizionali) -->
+        <div id="lumi-stage-contatore" class="lumi-stage"></div>
+
+        <!-- Riga superiore: 1. Numero di partenza e 2. Scegli la regola affiancati -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+
+          <!-- Riquadro 1: Numero di partenza -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 mb-2">1. Numero di partenza</h2>
+              <label for="counter-start-input" class="block text-xs font-bold text-slate-600 mb-2">
+                Scrivi un numero (0–9999)
+              </label>
+              <div class="flex flex-wrap items-center gap-3">
+                <input
+                  id="counter-start-input"
+                  type="number"
+                  min="0"
+                  max="9999"
+                  value="25"
+                  class="w-28 px-3.5 py-2.5 text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 transition"
+                />
+                <button
+                  id="counter-start-btn"
+                  type="button"
+                  class="px-5 py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-sm transition cursor-pointer"
+                >
+                  START
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Riquadro 2: Scegli la regola -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 mb-2">2. Scegli la regola</h2>
+              <label for="counter-step-input" class="block text-xs font-bold text-slate-600 mb-2">
+                Di quanto vuoi aumentare o diminuire?
+              </label>
+              <input
+                id="counter-step-input"
+                type="number"
+                min="1"
+                max="999"
+                value="1"
+                class="w-full px-3.5 py-2.5 text-lg font-bold text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 transition"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Riga centrale: Osservo il numero -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-900 w-full text-center mb-1">
+            Osservo il numero
+          </h2>
+
+          <!-- Numero grande principale -->
+          <div id="counter-big-display" class="text-5xl sm:text-6xl font-black text-slate-900 tracking-tight my-1.5 select-all">
+            25
+          </div>
+
+          <!-- Card posizionali allineate a DESTRA (K -> h -> da -> u) -->
+          <div class="w-full flex justify-center my-2.5 overflow-x-auto py-1">
+            <div id="counter-cards-container" class="inline-flex flex-row items-stretch justify-end gap-2.5 sm:gap-4">
+              <!-- Popolato dinamicamente da JS -->
+            </div>
+          </div>
+
+          <!-- Badge scomposizione colorati e formula additiva -->
+          <div class="w-full flex flex-col items-center gap-2 mt-1.5">
+            <div id="counter-badges-container" class="flex flex-wrap items-center justify-center gap-2">
+              <!-- Popolato dinamicamente da JS -->
+            </div>
+            <div id="counter-equation-display" class="text-sm sm:text-base font-bold text-slate-600 mt-1 text-center">
+              25 = 20 + 5
+            </div>
+          </div>
+
+          <!-- Messaggio di avviso limiti (0 - 9999) -->
+          <div id="counter-feedback" class="hidden mt-3 px-4 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold text-center">
+          </div>
+        </div>
+
+        <!-- Sezione Inferiore a tutta larghezza: 3. Uso il contatore -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-4">
+            3. Uso il contatore
+          </h2>
+
+          <!-- Finestre di controllo in orizzontale da sinistra a destra: Migliaia (K) -> Centinaia (h) -> Decine (da) -> Unità (u) senza testi superflui -->
+          <div id="counter-controls-grid" class="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-5">
+
+            <!-- Controllo MIGLIAIA (K) - Arancione / Giallo -->
+            <div id="ctrl-box-K" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50/80 px-4 py-3.5 flex flex-col items-center justify-center gap-2 animate-pop-in">
+              <span class="text-xs font-black tracking-wider text-amber-700">K</span>
+              <div class="flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  data-place="K"
+                  data-dir="-1"
+                  aria-label="Togli migliaia"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▼
+                </button>
+                <button
+                  type="button"
+                  data-place="K"
+                  data-dir="1"
+                  aria-label="Aggiungi migliaia"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▲
+                </button>
+              </div>
+            </div>
+
+            <!-- Controllo CENTINAIA (h) - Verde -->
+            <div id="ctrl-box-h" class="hidden rounded-2xl border-2 border-emerald-300 bg-emerald-50/80 px-4 py-3.5 flex flex-col items-center justify-center gap-2 animate-pop-in">
+              <span class="text-xs font-black tracking-wider text-emerald-700">h</span>
+              <div class="flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  data-place="h"
+                  data-dir="-1"
+                  aria-label="Togli centinaia"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▼
+                </button>
+                <button
+                  type="button"
+                  data-place="h"
+                  data-dir="1"
+                  aria-label="Aggiungi centinaia"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▲
+                </button>
+              </div>
+            </div>
+
+            <!-- Controllo DECINE (da) - Rosso -->
+            <div id="ctrl-box-da" class="hidden rounded-2xl border-2 border-red-300 bg-red-50/80 px-4 py-3.5 flex flex-col items-center justify-center gap-2 animate-pop-in">
+              <span class="text-xs font-black tracking-wider text-red-700">da</span>
+              <div class="flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  data-place="da"
+                  data-dir="-1"
+                  aria-label="Togli decine"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-red-100 hover:bg-red-200 border border-red-300 text-red-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▼
+                </button>
+                <button
+                  type="button"
+                  data-place="da"
+                  data-dir="1"
+                  aria-label="Aggiungi decine"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-red-100 hover:bg-red-200 border border-red-300 text-red-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▲
+                </button>
+              </div>
+            </div>
+
+            <!-- Controllo UNITÀ (u) - Blu (Sempre visibile) -->
+            <div id="ctrl-box-u" class="rounded-2xl border-2 border-blue-300 bg-blue-50/80 px-4 py-3.5 flex flex-col items-center justify-center gap-2 animate-pop-in">
+              <span class="text-xs font-black tracking-wider text-blue-700">u</span>
+              <div class="flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  data-place="u"
+                  data-dir="-1"
+                  aria-label="Togli unità"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-blue-100 hover:bg-blue-200 border border-blue-300 text-blue-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▼
+                </button>
+                <button
+                  type="button"
+                  data-place="u"
+                  data-dir="1"
+                  aria-label="Aggiungi unità"
+                  class="counter-arrow-btn w-12 h-12 rounded-xl bg-blue-100 hover:bg-blue-200 border border-blue-300 text-blue-700 font-black text-xl flex items-center justify-center shadow-xs active:scale-95 transition cursor-pointer"
+                >
+                  ▲
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      
+
+
+      <!-- =====================================================================
+           SEZIONE 4: TAPPA ALLA DECINA
+      ====================================================================== -->
+      <section id="tab-tappa" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Calcolo con tappa alla decina</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">
+              Scegli un'addizione o una sottrazione. Il programma scompone il secondo numero per raggiungere prima la decina.
+            </p>
+          </div>
+          <!-- Box Mascotte Lumi - Pagina Tappa alla Decina (Posizione: Lumi pensiero / lampadine accese) -->
+          <div id="lumi-stage-tappa" class="lumi-stage shrink-0"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="tappa-n1" class="font-bold text-slate-800 text-base">Calcolo:</label>
+          <input
+            id="tappa-n1"
+            type="number"
+            min="1"
+            max="999"
+            value="28"
+            class="w-24 sm:w-28 px-3.5 py-2.5 text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 transition text-center"
+          />
+          <select
+            id="tappa-op"
+            aria-label="Operatore"
+            class="px-3.5 py-2.5 text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 transition cursor-pointer"
+          >
+            <option value="+">+</option>
+            <option value="-">−</option>
+          </select>
+          <input
+            id="tappa-n2"
+            type="number"
+            min="1"
+            max="999"
+            value="34"
+            class="w-24 sm:w-28 px-3.5 py-2.5 text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 transition text-center"
+          />
+          <button
+            id="tappa-calc-btn"
+            type="button"
+            class="px-5 py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-sm transition cursor-pointer"
+          >
+            MOSTRA PASSAGGI
+          </button>
+          <button
+            id="tappa-exercise-btn"
+            type="button"
+            class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-sm transition cursor-pointer"
+          >
+            NASCONDI NUMERI (ESERCIZIO)
+          </button>
+        </div>
+
+        <!-- Riquadro risultati tappa alla decina: NASCOSTO all'apertura e quando si cambiano i numeri -->
+        <div id="tappa-results" class="hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 animate-pop-in">
+          <div id="tappa-full-eq" class="text-xl sm:text-2xl font-extrabold text-slate-900 flex flex-wrap items-center gap-2">
+            <!-- Popolato dinamicamente da JS -->
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div id="tappa-step1-title" class="text-sm font-semibold text-slate-600">1. Completo la decina</div>
+              <div id="tappa-step1-eq" class="text-2xl font-extrabold text-slate-900 mt-2 flex flex-wrap items-center gap-2">
+                <!-- Popolato dinamicamente da JS -->
+              </div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div id="tappa-step2-title" class="text-sm font-semibold text-slate-600">2. Aggiungo ciò che resta</div>
+              <div id="tappa-step2-eq" class="text-2xl font-extrabold text-slate-900 mt-2 flex flex-wrap items-center gap-2">
+                <!-- Popolato dinamicamente da JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Pulsanti di verifica per la modalità esercizio -->
+          <div id="tappa-exercise-actions" class="hidden pt-2 flex flex-wrap items-center gap-3">
+            <button
+              id="tappa-verify-btn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-xs transition cursor-pointer"
+            >
+              VERIFICA PROCEDIMENTO
+            </button>
+            <button
+              id="tappa-reveal-all-btn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-xs transition cursor-pointer"
+            >
+              MOSTRA TUTTO
+            </button>
+          </div>
+
+          <div id="tappa-explanation-box" class="rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base">
+            <span id="tappa-explanation"></span>
+          </div>
+        </div>
+      </section>
+
+
+      
+      
+           <!-- =====================================================================
+     SEZIONE 6: PALESTRA DEGLI OBIETTIVI
+====================================================================== -->
+<section id="tab-palestra" class="tab-panel hidden space-y-5">
+  <!-- Eventuale spazio per Lumi come nelle altre schede -->
+  <div id="lumi-stage-palestra" class="lumi-stage"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-5 items-center">
+
+    <!-- Pannello sinistro: Lumi grande e integrato -->
+    <div class="flex flex-col items-center text-center bg-white/75 backdrop-blur-md border-2 border-white/90 rounded-3xl p-4 shadow-md">
+      <img
+        src="@LUMI_PALESTRA.jpg"
+        alt="Lumi"
+        class="lumi-float w-44 lg:w-56 h-auto object-contain drop-shadow-lg"
+      />
+      <div class="mt-2 px-3 py-1 rounded-full bg-teal-100 text-teal-900 font-extrabold text-[11px] uppercase tracking-wider">
+        Palestra dei Detective
+      </div>
+      <p class="mt-2 text-xs sm:text-sm text-slate-700 font-medium leading-snug">
+        Scegli un'attività qui accanto e allena la tua mente con nuove sfide!
+      </p>
+    </div>
+
+    <!-- Colonna destra: RIQUADRO BIANCO CON I PULSANTI -->
+    <div class="bg-white/90 backdrop-blur-md rounded-3xl border border-white/90 shadow-md p-4 sm:p-5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- Fila 1: Numeri e stima -->
+        <button type="button" data-area="prec-succ" onclick="openPalestraArea('prec-succ')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Precedente e successivo
+        </button>
+
+        <button type="button" data-area="corpo" onclick="openPalestraArea('corpo')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Conta con gli occhi
+        </button>
+
+        <button type="button" data-area="posto" onclick="openPalestraArea('posto')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Al posto giusto
+        </button>
+
+        <button type="button" data-area="retta" onclick="openPalestraArea('retta')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-indigo-200 bg-indigo-50 text-indigo-900 hover:bg-indigo-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Completa la retta
+        </button>
+
+        <!-- Fila 2: Euro, calcolo, frazioni e logica -->
+        <button type="button" data-area="euro" onclick="openPalestraArea('euro')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Il mercatino dell'euro
+        </button>
+
+        <button type="button" data-area="costruzioni" onclick="openPalestraArea('costruzioni')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Costruzioni impossibili
+        </button>
+
+        <button type="button" data-area="frecce" onclick="openPalestraArea('frecce')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-indigo-200 bg-indigo-50 text-indigo-900 hover:bg-indigo-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Frecce e relazioni
+        </button>
+
+        <button type="button" data-area="cifre" onclick="openPalestraArea('cifre')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Cifre e sequenze
+        </button>
+
+        <button type="button" data-area="frazioni" onclick="openPalestraArea('frazioni')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-orange-200 bg-orange-50 text-orange-900 hover:bg-orange-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Metà e frazioni
+        </button>
+
+        <button type="button" data-area="geometria" onclick="openPalestraArea('geometria')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-purple-200 bg-purple-50 text-purple-900 hover:bg-purple-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Poligoni ruotati
+        </button>
+
+        <!-- Fila 3: Resto, misure, tempo e spazio -->
+        <button type="button" data-area="resto" onclick="openPalestraArea('resto')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-900 hover:bg-rose-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Resto e vasetti
+        </button>
+
+        <button type="button" data-area="doppi" onclick="openPalestraArea('doppi')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Doppi e travasi
+        </button>
+
+        <button type="button" data-area="righello" onclick="openPalestraArea('righello')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-cyan-200 bg-cyan-50 text-cyan-900 hover:bg-cyan-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Righello e perimetri
+        </button>
+
+        <button type="button" data-area="tempo" onclick="openPalestraArea('tempo')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Orologi e scale
+        </button>
+
+        <!-- Fila 4: Nuovi laboratori -->
+        <button type="button" data-area="tangram" onclick="openPalestraArea('tangram')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-fuchsia-200 bg-fuchsia-50 text-fuchsia-900 hover:bg-fuchsia-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Tangram e rotazioni
+        </button>
+
+        <button type="button" data-area="bottega" onclick="openPalestraArea('bottega')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-lime-200 bg-lime-50 text-lime-900 hover:bg-lime-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Bottega e assemblaggio
+        </button>
+
+        <button type="button" data-area="sartoria" onclick="openPalestraArea('sartoria')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-pink-200 bg-pink-50 text-pink-900 hover:bg-pink-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Sartoria e proporzioni
+        </button>
+
+        <button type="button" data-area="indovinelli" onclick="openPalestraArea('indovinelli')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-yellow-200 bg-yellow-50 text-yellow-900 hover:bg-yellow-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Indovinelli matematici
+        </button>
+
+        <button type="button" data-area="caso" onclick="openPalestraArea('caso')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-stone-300 bg-stone-100 text-stone-900 hover:bg-stone-200 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Laboratorio del caso
+        </button>
+
+        <button type="button" data-area="caccia" onclick="openPalestraArea('caccia')"
+          class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-200 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
+          Caccia al numero
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+        <!-- Qui inserirà gli esercizi -->
+
+<!-- AREA GIOCHI -->
+<section id="section-giochi" class="hidden space-y-6">
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900">🎮 Giochi matematici</h2>
+        <p class="text-sm text-slate-600">Scegli un gioco per allenarti divertendoti!</p>
+      </div>
+    </div>
+
+    <!-- Griglia dei giochi: qui potrai aggiungere altri pulsanti in futuro -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Pulsante 1: Le Piramidi -->
+      <a href="le_piramidi.html"
+        class="group flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 hover:border-amber-400 active:scale-[0.98] text-center transition shadow-xs cursor-pointer">
+        <span class="text-4xl group-hover:scale-110 transition">🏺</span>
+        <span class="font-extrabold text-amber-950 text-lg">Le Piramidi</span>
+        <span class="text-xs font-medium text-amber-800">Addizioni e sottrazioni su 4 livelli con premio finale!</span>
+      </a>
+
+            <!-- Gioco: Sudoku -->
+      <a
+        href="sudoku.html"
+        class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 transition cursor-pointer text-center"
+      >
+        <span class="text-4xl mb-2">🧩</span>
+        <div class="font-extrabold text-sky-950 text-lg">Sudoku</div>
+        <div class="text-xs font-medium text-sky-800 mt-1">
+          Sfide 4×4, 5×5 e 6×6 con livelli Facile, Medio e Difficile!
+        </div>
+      </a>
+            <!-- Gioco: KenKen -->
+      <a
+        href="kenken.html"
+        class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition cursor-pointer text-center"
+      >
+        <span class="text-4xl mb-2">🧮</span>
+        <div class="font-extrabold text-emerald-950 text-lg">KenKen</div>
+        <div class="text-xs font-medium text-emerald-800 mt-1">
+          Griglie da 3×3 a 6×6 con addizioni, sottrazioni e moltiplicazioni!
+        </div>
+      </a>
+            <!-- Gioco: Equazioni Figurali -->
+      <a
+        href="equazioni_figurali.html"
+        class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-violet-200 bg-violet-50 hover:bg-violet-100 transition cursor-pointer text-center"
+      >
+        <span class="text-4xl mb-2">🍓</span>
+        <div class="font-extrabold text-violet-950 text-lg">Equazioni Figurali</div>
+        <div class="text-xs font-medium text-violet-800 mt-1">
+          Scopri il valore di frutta, animali e pianeti con addizioni, sottrazioni e moltiplicazioni!
+        </div>
+      </a>
+            <!-- Gioco: CruciMath -->
+      <a
+        href="crucimath.html"
+        class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-teal-200 bg-teal-50 hover:bg-teal-100 transition cursor-pointer text-center"
+      >
+        <span class="text-4xl mb-2">🔢</span>
+        <div class="font-extrabold text-teal-950 text-lg">CruciMath</div>
+        <div class="text-xs font-medium text-teal-800 mt-1">
+          Cruciverba numerico con addizioni, sottrazioni e moltiplicazioni!
+        </div>
+      </a>
+
+
+
+    </div>
+  </div>
+</section>
+
+    </main>
+  </div>
+
+
+  <!-- =========================================================================
+       LOGICA JAVASCRIPT DELL'APPLICAZIONE
+  ========================================================================== -->
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* -----------------------------------------------------------------------
+         MASCOTTE ANIMATA LUMI: POSIZIONI, ESPRESSIONI E NUMERI COLORATI
+      ------------------------------------------------------------------------ */
+      const lumiConfigs = {
+        contatore: {
+          stageId: 'lumi-stage-contatore',
+          layout: 'banner',
+          expression: 'juggle',
+          bgGradient: 'from-sky-50 via-teal-50/70 to-amber-50/60 border-teal-200',
+          speech: 'Ciao! Sono <strong>Lumi</strong>! Gioca con me: clicca sui numeri colorati o usa le frecce per far crescere il contatore!',
+          numbers: [
+            { text: '1', bg: '#2563eb', anim: 'floating-num-1', pos: 'top: 4px; left: -12px;' },
+            { text: '10', bg: '#ef4444', anim: 'floating-num-2', pos: 'top: 0px; right: -14px;' },
+            { text: '100', bg: '#16a34a', anim: 'floating-num-3', pos: 'bottom: 6px; left: -16px;' },
+            { text: '1000', bg: '#f59e0b', anim: 'floating-num-1', pos: 'bottom: 6px; right: -18px;' },
+          ],
+        },
+        'prec-succ': {
+          stageId: 'lumi-stage-prec-succ',
+          layout: 'compact',
+          expression: 'curious',
+          bgGradient: 'from-indigo-50 via-sky-50 to-teal-50 border-sky-200',
+          speech: 'Chi viene <strong>prima</strong> e chi viene <strong>dopo</strong>? Guardiamo insieme a sinistra e a destra!',
+          numbers: [
+            { text: '-1', bg: '#2563eb', anim: 'floating-num-1', pos: 'top: 6px; left: -14px;' },
+            { text: '+1', bg: '#16a34a', anim: 'floating-num-2', pos: 'top: 6px; right: -14px;' },
+            { text: '?', bg: '#f59e0b', anim: 'floating-num-3', pos: 'bottom: 4px; right: -10px;' },
+          ],
+        },
+        decine: {
+          stageId: 'lumi-stage-decine',
+          layout: 'compact',
+          expression: 'wink',
+          bgGradient: 'from-rose-50 via-amber-50/60 to-teal-50 border-rose-200',
+          speech: 'Le <strong>decine</strong> finiscono sempre con lo <strong>0</strong>! Quali racchiudono il tuo numero?',
+          numbers: [
+            { text: '20', bg: '#ef4444', anim: 'floating-num-1', pos: 'top: 4px; left: -14px;' },
+            { text: '50', bg: '#f59e0b', anim: 'floating-num-2', pos: 'top: 4px; right: -14px;' },
+            { text: '0', bg: '#2563eb', anim: 'floating-num-3', pos: 'bottom: 4px; left: -10px;' },
+          ],
+        },
+        tappa: {
+          stageId: 'lumi-stage-tappa',
+          layout: 'compact',
+          expression: 'idea',
+          bgGradient: 'from-amber-50 via-emerald-50/60 to-teal-50 border-amber-200',
+          speech: 'Le mie antenne brillano! Facciamo prima <strong>tappa alla decina</strong> per calcolare super veloci!',
+          numbers: [
+            { text: '+2', bg: '#2563eb', anim: 'floating-num-1', pos: 'top: 4px; left: -14px;' },
+            { text: '10', bg: '#ef4444', anim: 'floating-num-2', pos: 'top: 2px; right: -14px;' },
+            { text: '★', bg: '#16a34a', anim: 'floating-num-3', pos: 'bottom: 4px; right: -12px;' },
+          ],
+        },
+        sequenze: {
+          stageId: 'lumi-stage-sequenze',
+          layout: 'compact',
+          expression: 'excited',
+          bgGradient: 'from-emerald-50 via-sky-50 to-purple-50/70 border-emerald-200',
+          speech: 'Evviva i salti numerici! Scopri la regola e indovina i numeri nascosti!',
+          numbers: [
+            { text: '2', bg: '#2563eb', anim: 'floating-num-1', pos: 'top: 4px; left: -14px;' },
+            { text: '4', bg: '#16a34a', anim: 'floating-num-2', pos: 'top: 2px; right: -14px;' },
+            { text: '6', bg: '#ef4444', anim: 'floating-num-3', pos: 'bottom: 4px; left: -12px;' },
+          ],
+        },
+      };
+
+      function buildLumiSVG(expression) {
+        // Espressioni e posizioni delle braccia/occhi di Lumi ispirate al personaggio turchese con pois verde chiaro,
+        // gilet verde/blu con stellina, occhi viola e piedoni/manine lilla.
+        let leftArm = '';
+        let rightArm = '';
+        let eyes = '';
+        let mouth = '';
+        let antennaTransform = '';
+
+        if (expression === 'juggle') {
+          // Braccia alzate che fanno il giocoliere con i numeri
+          leftArm = `<path d="M 38 112 Q 16 95 22 72" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                     <circle cx="22" cy="70" r="8" fill="#a78bfa"/>`;
+          rightArm = `<path d="M 122 112 Q 144 95 138 72" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                      <circle cx="138" cy="70" r="8" fill="#a78bfa"/>`;
+          eyes = `
+            <circle cx="64" cy="74" r="12" fill="#ffffff"/>
+            <circle cx="65" cy="73" r="7.5" fill="#7c3aed"/>
+            <circle cx="65" cy="73" r="4.2" fill="#1e1b4b"/>
+            <circle cx="62.5" cy="70.5" r="2.2" fill="#ffffff"/>
+
+            <circle cx="96" cy="74" r="12" fill="#ffffff"/>
+            <circle cx="95" cy="73" r="7.5" fill="#7c3aed"/>
+            <circle cx="95" cy="73" r="4.2" fill="#1e1b4b"/>
+            <circle cx="92.5" cy="70.5" r="2.2" fill="#ffffff"/>
+          `;
+          mouth = `
+            <path d="M 66 92 Q 80 107 94 92 Z" fill="#4c1d24"/>
+            <rect x="72" y="92" width="5" height="4" rx="1.5" fill="#ffffff"/>
+            <rect x="78" y="92" width="5" height="4" rx="1.5" fill="#ffffff"/>
+            <rect x="84" y="92" width="4.5" height="3.5" rx="1.5" fill="#ffffff"/>
+            <path d="M 72 100 Q 80 104 88 100" fill="#fb7185"/>
+          `;
+        } else if (expression === 'curious') {
+          // Una mano sul mento / fianco e sguardo curioso a sinistra
+          leftArm = `<path d="M 38 112 Q 24 126 32 138" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                     <circle cx="32" cy="139" r="8" fill="#a78bfa"/>`;
+          rightArm = `<path d="M 122 112 Q 134 102 112 96" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                      <circle cx="110" cy="96" r="8" fill="#a78bfa"/>`;
+          eyes = `
+            <circle cx="64" cy="74" r="12" fill="#ffffff"/>
+            <circle cx="60" cy="74" r="7.5" fill="#7c3aed"/>
+            <circle cx="60" cy="74" r="4.2" fill="#1e1b4b"/>
+            <circle cx="58" cy="71.5" r="2.2" fill="#ffffff"/>
+
+            <circle cx="96" cy="74" r="12" fill="#ffffff"/>
+            <circle cx="92" cy="74" r="7.5" fill="#7c3aed"/>
+            <circle cx="92" cy="74" r="4.2" fill="#1e1b4b"/>
+            <circle cx="90" cy="71.5" r="2.2" fill="#ffffff"/>
+          `;
+          mouth = `
+            <ellipse cx="80" cy="96" rx="7" ry="6" fill="#4c1d24"/>
+            <ellipse cx="80" cy="98" rx="4.5" ry="3" fill="#fb7185"/>
+          `;
+        } else if (expression === 'wink') {
+          // Occhiolino simpatico e saluto con la manina destra
+          leftArm = `<path d="M 38 112 Q 22 124 28 138" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                     <circle cx="28" cy="139" r="8" fill="#a78bfa"/>`;
+          rightArm = `<path d="M 122 112 Q 146 92 142 68" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                      <circle cx="142" cy="66" r="8" fill="#a78bfa"/>`;
+          eyes = `
+            <circle cx="64" cy="74" r="12" fill="#ffffff"/>
+            <circle cx="65" cy="74" r="7.5" fill="#7c3aed"/>
+            <circle cx="65" cy="74" r="4.2" fill="#1e1b4b"/>
+            <circle cx="62.5" cy="71.5" r="2.2" fill="#ffffff"/>
+
+            <path d="M 86 75 Q 96 66 106 75" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          `;
+          mouth = `
+            <path d="M 67 92 Q 80 106 93 92 Z" fill="#4c1d24"/>
+            <rect x="74" y="92" width="5" height="3.8" rx="1.5" fill="#ffffff"/>
+            <rect x="81" y="92" width="5" height="3.8" rx="1.5" fill="#ffffff"/>
+            <path d="M 73 99 Q 80 103 87 99" fill="#fb7185"/>
+          `;
+        } else if (expression === 'idea') {
+          // Dito alzato da "Ho un'idea!" e antenne super luminose
+          leftArm = `<path d="M 38 112 Q 22 125 28 138" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                     <circle cx="28" cy="139" r="8" fill="#a78bfa"/>`;
+          rightArm = `<path d="M 122 110 Q 142 88 134 62" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                      <circle cx="134" cy="60" r="8" fill="#a78bfa"/>`;
+          eyes = `
+            <circle cx="64" cy="73" r="12.5" fill="#ffffff"/>
+            <circle cx="65" cy="71" r="7.5" fill="#7c3aed"/>
+            <circle cx="65" cy="71" r="4.2" fill="#1e1b4b"/>
+            <circle cx="62.5" cy="68.5" r="2.3" fill="#ffffff"/>
+
+            <circle cx="96" cy="73" r="12.5" fill="#ffffff"/>
+            <circle cx="95" cy="71" r="7.5" fill="#7c3aed"/>
+            <circle cx="95" cy="71" r="4.2" fill="#1e1b4b"/>
+            <circle cx="92.5" cy="68.5" r="2.3" fill="#ffffff"/>
+          `;
+          mouth = `
+            <path d="M 68 92 Q 80 105 92 92 Z" fill="#4c1d24"/>
+            <path d="M 73 98 Q 80 102 87 98" fill="#fb7185"/>
+          `;
+        } else {
+          // Excited: entrambe le braccia aperte in festa, occhi stellati/felici
+          leftArm = `<path d="M 38 110 Q 14 84 18 62" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                     <circle cx="18" cy="60" r="8" fill="#a78bfa"/>`;
+          rightArm = `<path d="M 122 110 Q 146 84 142 62" stroke="#3bb2b8" stroke-width="14" stroke-linecap="round" fill="none"/>
+                      <circle cx="142" cy="60" r="8" fill="#a78bfa"/>`;
+          eyes = `
+            <path d="M 54 76 Q 64 64 74 76" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M 86 76 Q 96 64 106 76" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          `;
+          mouth = `
+            <path d="M 65 90 Q 80 110 95 90 Z" fill="#4c1d24"/>
+            <rect x="73" y="90" width="6" height="4" rx="1.5" fill="#ffffff"/>
+            <rect x="81" y="90" width="6" height="4" rx="1.5" fill="#ffffff"/>
+            <path d="M 71 99 Q 80 105 89 99" fill="#fb7185"/>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 160 175" class="w-24 h-24 sm:w-28 sm:h-28 overflow-visible select-none" aria-hidden="true">
+            <defs>
+              <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fffbeb"/>
+                <stop offset="55%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <g class="lumi-character-group lumi-body-idle">
+              <!-- Antenne a molla -->
+              <path d="M 62 42 C 54 34, 64 28, 54 22 C 46 17, 54 12, 48 8" stroke="#2d9ea4" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M 98 42 C 106 34, 96 28, 106 22 C 114 17, 106 12, 112 8" stroke="#2d9ea4" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+              <!-- Lampadine luminose sulle antenne -->
+              <g class="lumi-bulb">
+                <circle cx="46" cy="8" r="11" fill="url(#bulbGlow)"/>
+                <circle cx="46" cy="8" r="5.5" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+              </g>
+              <g class="lumi-bulb">
+                <circle cx="114" cy="8" r="11" fill="url(#bulbGlow)"/>
+                <circle cx="114" cy="8" r="5.5" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+              </g>
+
+              <!-- Braccia -->
+              ${leftArm}
+              ${rightArm}
+
+              <!-- Piedoni lilla -->
+              <ellipse cx="58" cy="158" rx="19" ry="10" fill="#a78bfa"/>
+              <ellipse cx="102" cy="158" rx="19" ry="10" fill="#a78bfa"/>
+
+              <!-- Gambe -->
+              <rect x="48" y="138" width="18" height="18" rx="8" fill="#3bb2b8"/>
+              <rect x="94" y="138" width="18" height="18" rx="8" fill="#3bb2b8"/>
+
+              <!-- Corpo turchese -->
+              <ellipse cx="80" cy="122" rx="42" ry="32" fill="#3bb2b8"/>
+              <!-- Pancino giallo crema -->
+              <ellipse cx="80" cy="125" rx="24" ry="22" fill="#fef3c7"/>
+
+              <!-- Gilet verde con bordo blu e stellina -->
+              <path d="M 46 102 Q 58 104 60 134 L 43 132 Q 38 116 46 102 Z" fill="#4ade80" stroke="#16a34a" stroke-width="2"/>
+              <path d="M 114 102 Q 102 104 100 134 L 117 132 Q 122 116 114 102 Z" fill="#4ade80" stroke="#16a34a" stroke-width="2"/>
+              <!-- Stellina sul gilet -->
+              <polygon points="108,112 110,116 114,116 111,119 112,123 108,120 104,123 105,119 102,116 106,116" fill="#facc15" stroke="#1d4ed8" stroke-width="1"/>
+
+              <!-- Testa turchese -->
+              <rect x="40" y="38" width="80" height="68" rx="34" fill="#45c4ca"/>
+
+              <!-- Pois verde chiaro sulla testa -->
+              <circle cx="80" cy="46" r="4.5" fill="#a7f3d0" opacity="0.85"/>
+              <circle cx="54" cy="54" r="4" fill="#a7f3d0" opacity="0.85"/>
+              <circle cx="106" cy="54" r="4" fill="#a7f3d0" opacity="0.85"/>
+              <circle cx="47" cy="80" r="3.5" fill="#a7f3d0" opacity="0.75"/>
+              <circle cx="113" cy="80" r="3.5" fill="#a7f3d0" opacity="0.75"/>
+
+              <!-- Sopracciglia -->
+              <path d="M 56 58 Q 64 54 71 58" stroke="#1e6f73" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M 89 58 Q 96 54 104 58" stroke="#1e6f73" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+              <!-- Guanciotte rosa -->
+              <ellipse cx="52" cy="86" rx="7" ry="4.5" fill="#fda4af" opacity="0.7"/>
+              <ellipse cx="108" cy="86" rx="7" ry="4.5" fill="#fda4af" opacity="0.7"/>
+
+              <!-- Occhi e Bocca dinamici -->
+              ${eyes}
+              ${mouth}
+            </g>
+          </svg>
+        `;
+      }
+
+      const happyPhrases = [
+        'Evviva! I numeri sono super divertenti!',
+        'Yuhuu! Continua così, piccolo Detective!',
+        'Che salto! Proviamo con un altro numero!',
+        'Bravissimo! La matematica è un gioco!',
+      ];
+
+      function triggerLumiCelebrate(stageEl, customMessage) {
+        if (!stageEl) return;
+        const charGroup = stageEl.querySelector('.lumi-character-group');
+        const speechEl = stageEl.querySelector('.lumi-speech-text');
+        if (charGroup) {
+          charGroup.classList.remove('lumi-jump');
+          void charGroup.offsetWidth;
+          charGroup.classList.add('lumi-jump');
+        }
+        if (speechEl && customMessage) {
+          speechEl.innerHTML = customMessage;
+        }
+      }
+
+      function renderAllLumiMascots() {
+        Object.entries(lumiConfigs).forEach(([key, cfg]) => {
+          const container = document.getElementById(cfg.stageId);
+          if (!container) return;
+
+          const floatingBadgesHTML = cfg.numbers
+            .map(
+              (num) => `
+              <button
+                type="button"
+                title="Clicca per giocare con Lumi!"
+                style="${num.pos} background-color: ${num.bg};"
+                class="lumi-play-num ${num.anim} absolute z-10 px-2 py-0.5 rounded-full text-white font-black text-xs sm:text-sm shadow-md border-2 border-white cursor-pointer hover:scale-125 active:scale-95 transition-transform"
+              >
+                ${num.text}
+              </button>
+            `
+            )
+            .join('');
+
+          const wrapperClass =
+            cfg.layout === 'banner'
+              ? `rounded-2xl border bg-gradient-to-r ${cfg.bgGradient} px-4 py-3 flex flex-col sm:flex-row items-center gap-3 sm:gap-5 shadow-2xs`
+              : `rounded-2xl border bg-gradient-to-r ${cfg.bgGradient} px-4 py-2.5 flex items-center gap-3.5 shadow-2xs max-w-md`;
+
+                    container.innerHTML = `
+            <div class="${wrapperClass}">
+              <div class="relative shrink-0 cursor-pointer lumi-avatar-trigger" title="Clicca su Lumi!">
+                ${floatingBadgesHTML}
+                <img
+                  src="@LUMI_MASTER.png"
+                  alt="Lumi"
+                  class="lumi-character-group lumi-body-idle w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0 drop-shadow-md select-none"
+                />
+              </div>
+
+              <div class="relative bg-white/95 border border-slate-200/80 rounded-2xl px-4 py-2.5 shadow-2xs text-xs sm:text-sm text-slate-700 leading-snug">
+                <div class="font-extrabold text-teal-700 text-[11px] uppercase tracking-wider mb-0.5">
+                  Lumi • Amico dei Numeri
+                </div>
+                <p class="lumi-speech-text">${cfg.speech}</p>
+              </div>
+            </div>
+          `;
+
+          // Interazione al clic su Lumi o sui numeri colorati fluttuanti
+          const interactiveTargets = container.querySelectorAll('.lumi-avatar-trigger, .lumi-play-num');
+          interactiveTargets.forEach((el) => {
+            el.addEventListener('click', () => {
+              const randomPhrase = happyPhrases[Math.floor(Math.random() * happyPhrases.length)];
+              triggerLumiCelebrate(container, `<strong>${randomPhrase}</strong>`);
+            });
+          });
+        });
+      }
+
+      renderAllLumiMascots();
+
+      /* -----------------------------------------------------------------------
+         GESTIONE NAVIGAZIONE A SCHEDE
+      ------------------------------------------------------------------------ */
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = 'tab-' + btn.dataset.tab;
+
+          tabButtons.forEach((b) => {
+            b.classList.remove('bg-[#102a43]', 'text-white', 'border-[#102a43]');
+            b.classList.add('bg-white', 'text-slate-700', 'border-slate-200', 'hover:bg-slate-50');
+          });
+
+          btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200', 'hover:bg-slate-50');
+          btn.classList.add('bg-[#102a43]', 'text-white', 'border-[#102a43]');
+
+          tabPanels.forEach((panel) => {
+            if (panel.id === targetId) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         1. LOGICA CONTATORE
+      ------------------------------------------------------------------------ */
+      let counterStart = 25;
+      let counterCurrent = 25;
+      let counterStep = 1;
+
+      const startInput = document.getElementById('counter-start-input');
+      const startBtn = document.getElementById('counter-start-btn');
+      const stepInput = document.getElementById('counter-step-input');
+      const bigDisplay = document.getElementById('counter-big-display');
+      const cardsContainer = document.getElementById('counter-cards-container');
+      const badgesContainer = document.getElementById('counter-badges-container');
+      const eqDisplay = document.getElementById('counter-equation-display');
+      const feedbackBox = document.getElementById('counter-feedback');
+
+      const ctrlBoxK = document.getElementById('ctrl-box-K');
+      const ctrlBoxH = document.getElementById('ctrl-box-h');
+      const ctrlBoxDa = document.getElementById('ctrl-box-da');
+
+      function clampNumber(val, min, max) {
+        if (isNaN(val)) return min;
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function showCounterFeedback(msg) {
+        feedbackBox.textContent = msg;
+        feedbackBox.classList.remove('hidden');
+      }
+
+      function renderCounter() {
+        const n = counterCurrent;
+        bigDisplay.textContent = n;
+
+        const k = Math.floor(n / 1000);
+        const h = Math.floor((n % 1000) / 100);
+        const da = Math.floor((n % 100) / 10);
+        const u = n % 10;
+
+        const hasK = n >= 1000;
+        const hasH = n >= 100;
+        const hasDa = n >= 10;
+
+        // 1. Aggiorna card posizionali allineate a destra (da sinistra: K -> h -> da -> u)
+        cardsContainer.innerHTML = '';
+
+        const activePlaces = [];
+        if (hasK) {
+          activePlaces.push({
+            digit: k,
+            label: `${k} ${k === 1 ? 'migliaio' : 'migliaia'}`,
+            digitColor: 'text-amber-500',
+            cardBg: 'bg-amber-50/70 border-amber-200',
+          });
+        }
+        if (hasH) {
+          activePlaces.push({
+            digit: h,
+            label: `${h} ${h === 1 ? 'centinaio' : 'centinaia'}`,
+            digitColor: 'text-emerald-600',
+            cardBg: 'bg-emerald-50/70 border-emerald-200',
+          });
+        }
+        if (hasDa) {
+          activePlaces.push({
+            digit: da,
+            label: `${da} ${da === 1 ? 'decina' : 'decine'}`,
+            digitColor: 'text-red-500',
+            cardBg: 'bg-red-50/70 border-red-200',
+          });
+        }
+        // Le unità (u) sono sempre presenti e sempre più a destra
+        activePlaces.push({
+          digit: u,
+          label: `${u} unità`,
+          digitColor: 'text-blue-600',
+          cardBg: 'bg-blue-50/70 border-blue-200',
+        });
+
+        activePlaces.forEach((p) => {
+          const card = document.createElement('div');
+          card.className = `w-24 sm:w-28 rounded-2xl border-2 ${p.cardBg} py-4 px-2 flex flex-col items-center justify-center shadow-2xs transition-all animate-pop-in`;
+          card.innerHTML = `
+            <span class="text-4xl sm:text-5xl font-black ${p.digitColor} leading-none">${p.digit}</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-800 mt-2 text-center leading-tight">${p.label}</span>
+          `;
+          cardsContainer.appendChild(card);
+        });
+
+        // 2. Aggiorna i badge colorati di scomposizione
+        badgesContainer.innerHTML = '';
+        const addends = [];
+
+        if (hasK) {
+          const valK = k * 1000;
+          addends.push(valK);
+          const badgeK = document.createElement('span');
+          badgeK.className = 'px-3.5 py-1.5 rounded-xl bg-amber-500 text-white font-extrabold text-sm shadow-2xs';
+          badgeK.textContent = `${valK} = ${k} K`;
+          badgesContainer.appendChild(badgeK);
+        }
+
+        if (hasH) {
+          const valH = h * 100;
+          addends.push(valH);
+          const badgeH = document.createElement('span');
+          badgeH.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm shadow-2xs';
+          badgeH.textContent = `${valH} = ${h} h`;
+          badgesContainer.appendChild(badgeH);
+        }
+
+        if (hasDa) {
+          const valDa = da * 10;
+          addends.push(valDa);
+          const badgeDa = document.createElement('span');
+          badgeDa.className = 'px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-extrabold text-sm shadow-2xs';
+          badgeDa.textContent = `${valDa} = ${da} da`;
+          badgesContainer.appendChild(badgeDa);
+        }
+
+        // Badge unità (sempre presente in blu)
+        addends.push(u);
+        const badgeU = document.createElement('span');
+        badgeU.className = 'px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm shadow-2xs';
+        badgeU.textContent = `${u} = ${u} u`;
+        badgesContainer.appendChild(badgeU);
+
+        // Formula additiva
+        if (addends.length > 1) {
+          eqDisplay.textContent = `${n} = ${addends.join(' + ')}`;
+        } else {
+          eqDisplay.textContent = `${n} = ${u} unità`;
+        }
+
+        // 3. Visibilità dinamica dei controlli in basso da sinistra: K -> h -> da -> u
+        ctrlBoxK.classList.toggle('hidden', !hasK);
+        ctrlBoxH.classList.toggle('hidden', !hasH);
+        ctrlBoxDa.classList.toggle('hidden', !hasDa);
+      }
+
+      function applyStartNumber() {
+        const parsed = parseInt(startInput.value, 10);
+        const valid = clampNumber(isNaN(parsed) ? 0 : parsed, 0, 9999);
+        startInput.value = valid;
+        counterStart = valid;
+        counterCurrent = valid;
+        feedbackBox.classList.add('hidden');
+        renderCounter();
+        triggerLumiCelebrate(
+          document.getElementById('lumi-stage-contatore'),
+          `Partiamo da <strong>${valid}</strong>! Usa le frecce colorate qui sotto per giocare con le cifre!`
+        );
+      }
+
+      startBtn.addEventListener('click', applyStartNumber);
+      startInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') applyStartNumber();
+      });
+
+      stepInput.addEventListener('input', () => {
+        const parsed = parseInt(stepInput.value, 10);
+        counterStep = isNaN(parsed) || parsed < 1 ? 1 : Math.min(parsed, 999);
+      });
+
+      document.querySelectorAll('.counter-arrow-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const place = btn.dataset.place;
+          const dir = parseInt(btn.dataset.dir, 10);
+          const multipliers = { u: 1, da: 10, h: 100, K: 1000 };
+          const stepVal = parseInt(stepInput.value, 10);
+          const effectiveStep = isNaN(stepVal) || stepVal < 1 ? 1 : stepVal;
+          const delta = dir * effectiveStep * multipliers[place];
+          const nextVal = counterCurrent + delta;
+
+          if (nextVal < 0) {
+            showCounterFeedback('Attenzione: nel laboratorio non scendiamo sotto lo 0!');
+            return;
+          }
+          if (nextVal > 9999) {
+            showCounterFeedback('Attenzione: il contatore arriva fino a 9999 (le migliaia)!');
+            return;
+          }
+
+          feedbackBox.classList.add('hidden');
+          counterCurrent = nextVal;
+          renderCounter();
+          triggerLumiCelebrate(
+            document.getElementById('lumi-stage-contatore'),
+            `Siamo arrivati a <strong>${counterCurrent}</strong>! Guarda come cambiano i colori posizionali!`
+          );
+        });
+      });
+
+      // Inizializzazione del contatore
+      renderCounter();
+
+      /* -----------------------------------------------------------------------
+         2. LOGICA PRECEDENTE E SUCCESSIVO
+      ------------------------------------------------------------------------ */
+      const psInput = document.getElementById('ps-input');
+      const psDiscoverBtn = document.getElementById('ps-discover-btn');
+      const psResults = document.getElementById('ps-results');
+      const psPrevVal = document.getElementById('ps-prev-val');
+      const psNextVal = document.getElementById('ps-next-val');
+      const psExplanation = document.getElementById('ps-explanation');
+
+      function updatePrecSucc() {
+        const parsed = parseInt(psInput.value, 10);
+        const num = clampNumber(isNaN(parsed) ? 1 : parsed, 0, 9999);
+        psInput.value = num;
+
+        const prev = num > 0 ? num - 1 : '—';
+        const next = num + 1;
+
+        psPrevVal.textContent = prev;
+        psNextVal.textContent = next;
+        psExplanation.textContent =
+          num === 0
+            ? '0 è il primo numero naturale; il suo successivo è 1.'
+            : `${num} è compreso tra ${prev} e ${next}.`;
+
+        psResults.classList.remove('hidden');
+        triggerLumiCelebrate(
+          document.getElementById('lumi-stage-prec-succ'),
+          num === 0
+            ? `Dopo lo <strong>0</strong> c'è subito l'<strong>1</strong>!`
+            : `Trovati! Prima di <strong>${num}</strong> c'è <strong>${prev}</strong> e dopo c'è <strong>${next}</strong>!`
+        );
+      }
+
+            if (psDiscoverBtn && psInput) {
+        psDiscoverBtn.addEventListener('click', updatePrecSucc);
+        psInput.addEventListener('input', () => {
+          if (psResults) psResults.classList.add('hidden');
+        });
+        psInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') updatePrecSucc();
+        });
+      }
+
+
+      /* -----------------------------------------------------------------------
+         3. LOGICA LE DECINE
+      ------------------------------------------------------------------------ */
+      const decInput = document.getElementById('dec-input');
+      const decDiscoverBtn = document.getElementById('dec-discover-btn');
+      const decResults = document.getElementById('dec-results');
+      const decPrevVal = document.getElementById('dec-prev-val');
+      const decNextVal = document.getElementById('dec-next-val');
+      const decExplanation = document.getElementById('dec-explanation');
+
+      function updateDecine() {
+        const parsed = parseInt(decInput.value, 10);
+        const num = clampNumber(isNaN(parsed) ? 0 : parsed, 0, 9999);
+        decInput.value = num;
+
+        const units = num % 10;
+        let decPrev, decNext, diffToNext;
+
+        if (units === 0) {
+          decPrev = num === 0 ? 0 : num - 10;
+          decNext = num + 10;
+          diffToNext = 10;
+          decExplanation.textContent =
+            num === 0
+              ? '0 è il punto di partenza; la decina successiva è 10.'
+              : `${num} è già una decina esatta! Si trova tra ${decPrev} e ${decNext}. Per arrivare a ${decNext} mancano 10 unità.`;
+        } else {
+          decPrev = Math.floor(num / 10) * 10;
+          decNext = decPrev + 10;
+          diffToNext = decNext - num;
+          decExplanation.textContent = `${num} si trova tra ${decPrev} e ${decNext}. Per arrivare a ${decNext} mancano ${diffToNext} ${diffToNext === 1 ? 'unità' : 'unità'}.`;
+        }
+
+        decPrevVal.textContent = decPrev;
+        decNextVal.textContent = decNext;
+        decResults.classList.remove('hidden');
+        triggerLumiCelebrate(
+          document.getElementById('lumi-stage-decine'),
+          `Bravissimo! Le decine vicine sono <strong>${decPrev}</strong> e <strong>${decNext}</strong>!`
+        );
+      }
+
+            if (decDiscoverBtn && decInput) {
+        decDiscoverBtn.addEventListener('click', updateDecine);
+        decInput.addEventListener('input', () => {
+          if (decResults) decResults.classList.add('hidden');
+        });
+        decInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') updateDecine();
+        });
+      }
+
+
+      /* -----------------------------------------------------------------------
+         4. LOGICA TAPPA ALLA DECINA
+      ------------------------------------------------------------------------ */
+      const tappaN1 = document.getElementById('tappa-n1');
+      const tappaOp = document.getElementById('tappa-op');
+      const tappaN2 = document.getElementById('tappa-n2');
+      const tappaCalcBtn = document.getElementById('tappa-calc-btn');
+      const tappaExerciseBtn = document.getElementById('tappa-exercise-btn');
+      const tappaResults = document.getElementById('tappa-results');
+      const tappaFullEq = document.getElementById('tappa-full-eq');
+      const tappaStep1Title = document.getElementById('tappa-step1-title');
+      const tappaStep1Eq = document.getElementById('tappa-step1-eq');
+      const tappaStep2Title = document.getElementById('tappa-step2-title');
+      const tappaStep2Eq = document.getElementById('tappa-step2-eq');
+      const tappaExerciseActions = document.getElementById('tappa-exercise-actions');
+      const tappaVerifyBtn = document.getElementById('tappa-verify-btn');
+      const tappaRevealAllBtn = document.getElementById('tappa-reveal-all-btn');
+      const tappaExplanationBox = document.getElementById('tappa-explanation-box');
+      const tappaExplanation = document.getElementById('tappa-explanation');
+
+      let currentTappaData = null;
+
+      function computeTappaData() {
+        let a = clampNumber(parseInt(tappaN1.value, 10) || 1, 1, 999);
+        let b = clampNumber(parseInt(tappaN2.value, 10) || 1, 1, 999);
+        const op = tappaOp.value;
+
+        if (op === '-' && b > a) {
+          b = a;
+        }
+
+        tappaN1.value = a;
+        tappaN2.value = b;
+
+        if (op === '+') {
+          const rem = a % 10;
+          const toTen = rem === 0 ? 0 : 10 - rem;
+          const step1Add = Math.min(toTen, b);
+          const decadeReached = a + step1Add;
+          const rest = b - step1Add;
+          const total = a + b;
+
+          return {
+            a,
+            b,
+            op: '+',
+            opSymbol: '+',
+            step1Title: '1. Completo la decina',
+            step1Part: step1Add,
+            decadeReached,
+            step2Title: '2. Aggiungo ciò che resta',
+            rest,
+            total,
+            explanationText:
+              step1Add === 0
+                ? `${a} è già una decina esatta! Aggiungo direttamente ${b} per ottenere ${total}.`
+                : rest === 0
+                ? `Aggiungo ${step1Add} a ${a} per raggiungere la decina ${decadeReached}.`
+                : `Ho scomposto ${b} in ${step1Add} + ${rest}. Prima raggiungo la decina successiva (${decadeReached}), poi aggiungo le unità rimanenti.`,
+          };
+        } else {
+          const rem = a % 10;
+          const step1Sub = Math.min(rem, b);
+          const decadeReached = a - step1Sub;
+          const rest = b - step1Sub;
+          const total = a - b;
+
+          return {
+            a,
+            b,
+            op: '-',
+            opSymbol: '−',
+            step1Title: '1. Torno alla decina',
+            step1Part: step1Sub,
+            decadeReached,
+            step2Title: '2. Tolgo ciò che resta',
+            rest,
+            total,
+            explanationText:
+              step1Sub === 0
+                ? `${a} è già una decina esatta! Tolgo direttamente ${b} per ottenere ${total}.`
+                : rest === 0
+                ? `Tolgo ${step1Sub} da ${a} per tornare alla decina ${decadeReached}.`
+                : `Ho scomposto ${b} in ${step1Sub} + ${rest}. Prima torno alla decina precedente (${decadeReached}), poi tolgo le unità rimanenti.`,
+          };
+        }
+      }
+
+      function makeTappaInput(expectedValue, label) {
+        return `<input
+          type="number"
+          data-expected="${expectedValue}"
+          aria-label="${label}"
+          placeholder="?"
+          class="tappa-blank w-20 px-2 py-1 text-xl font-extrabold text-center rounded-xl border-2 border-amber-400 bg-amber-50 text-slate-900 focus:outline-none focus:border-blue-500 transition"
+        />`;
+      }
+
+      function renderTappa(hideBlanks) {
+        const d = computeTappaData();
+        currentTappaData = d;
+
+        tappaStep1Title.textContent = d.step1Title;
+        tappaStep2Title.textContent = d.step2Title;
+
+        if (!hideBlanks) {
+          tappaFullEq.innerHTML = `<span>${d.a} ${d.opSymbol} ${d.b} = ${d.total}</span>`;
+          tappaStep1Eq.innerHTML = `<span>${d.a} ${d.opSymbol} ${d.step1Part} = ${d.decadeReached}</span>`;
+          tappaStep2Eq.innerHTML = `<span>${d.decadeReached} ${d.opSymbol} ${d.rest} = ${d.total}</span>`;
+
+          tappaExerciseActions.classList.add('hidden');
+          tappaExplanationBox.className = 'rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base';
+          tappaExplanation.textContent = d.explanationText;
+        } else {
+          // Nasconde:
+          // 1) il risultato finale nell'equazione completa e nel passo 2
+          // 2) le unità per arrivare/tornare alla decina (d.step1Part)
+          // 3) le unità che restano ancora da aggiungere/togliere (d.rest)
+          tappaFullEq.innerHTML = `
+            <span>${d.a} ${d.opSymbol} ${d.b} =</span>
+            ${makeTappaInput(d.total, 'Risultato finale')}
+          `;
+          tappaStep1Eq.innerHTML = `
+            <span>${d.a} ${d.opSymbol}</span>
+            ${makeTappaInput(d.step1Part, 'Unità per arrivare alla decina')}
+            <span>= ${d.decadeReached}</span>
+          `;
+          tappaStep2Eq.innerHTML = `
+            <span>${d.decadeReached} ${d.opSymbol}</span>
+            ${makeTappaInput(d.rest, 'Unità che restano')}
+            <span>=</span>
+            ${makeTappaInput(d.total, 'Risultato finale passaggio 2')}
+          `;
+
+          tappaExerciseActions.classList.remove('hidden');
+          tappaExplanationBox.className = 'rounded-xl bg-amber-50 border-l-4 border-amber-400 px-5 py-4 text-amber-900 font-medium text-sm sm:text-base';
+          tappaExplanation.textContent =
+            'Completa le caselle vuote: scrivi quante unità servono per arrivare alla decina, quante ne restano e il risultato finale, poi clicca su VERIFICA PROCEDIMENTO.';
+        }
+
+        tappaResults.classList.remove('hidden');
+      }
+
+      tappaCalcBtn.addEventListener('click', () => renderTappa(false));
+      tappaExerciseBtn.addEventListener('click', () => renderTappa(true));
+
+      // Se l'utente cambia uno dei numeri o l'operazione, nasconde la soluzione finché non clicca di nuovo
+      [tappaN1, tappaOp, tappaN2].forEach((el) => {
+        el.addEventListener('input', () => tappaResults.classList.add('hidden'));
+        el.addEventListener('change', () => tappaResults.classList.add('hidden'));
+      });
+
+      tappaVerifyBtn.addEventListener('click', () => {
+        const inputs = tappaResults.querySelectorAll('.tappa-blank');
+        let allOk = true;
+        let hasEmpty = false;
+
+        inputs.forEach((inp) => {
+          const expected = parseInt(inp.dataset.expected, 10);
+          const raw = inp.value.trim();
+          inp.classList.remove(
+            'border-amber-400', 'bg-amber-50',
+            'border-emerald-500', 'bg-emerald-50', 'text-emerald-900',
+            'border-red-500', 'bg-red-50', 'text-red-900', 'animate-shake'
+          );
+
+          if (raw === '') {
+            hasEmpty = true;
+            allOk = false;
+            inp.classList.add('border-amber-400', 'bg-amber-50');
+            return;
+          }
+
+          const val = parseInt(raw, 10);
+          if (val === expected) {
+            inp.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+          } else {
+            allOk = false;
+            inp.classList.add('border-red-500', 'bg-red-50', 'text-red-900', 'animate-shake');
+          }
+        });
+
+        if (allOk) {
+          tappaExplanationBox.className = 'rounded-xl bg-emerald-50 border-l-4 border-emerald-500 px-5 py-4 text-emerald-900 font-bold text-sm sm:text-base';
+          tappaExplanation.textContent = 'Ottimo lavoro, Detective! Hai completato correttamente sia la tappa alla decina sia il risultato finale!';
+          triggerLumiCelebrate(
+            document.getElementById('lumi-stage-tappa'),
+            `Super! Hai fatto <strong>tappa alla decina</strong> alla perfezione!`
+          );
+        } else if (hasEmpty) {
+          tappaExplanationBox.className = 'rounded-xl bg-amber-50 border-l-4 border-amber-500 px-5 py-4 text-amber-900 font-semibold text-sm sm:text-base';
+          tappaExplanation.textContent = 'Compila tutte le caselle con il punto interrogativo prima di verificare.';
+        } else {
+          tappaExplanationBox.className = 'rounded-xl bg-red-50 border-l-4 border-red-500 px-5 py-4 text-red-900 font-semibold text-sm sm:text-base';
+          tappaExplanation.textContent = 'Alcuni numeri in rosso non sono corretti. Riprova osservando bene la decina!';
+        }
+      });
+
+      tappaRevealAllBtn.addEventListener('click', () => renderTappa(false));
+
+      /* -----------------------------------------------------------------------
+         5. LOGICA COSTRUISCO LE SEQUENZE (CON NUMERI MANCANTI)
+      ------------------------------------------------------------------------ */
+      const seqStartInput = document.getElementById('seq-start');
+      const seqStepSelect = document.getElementById('seq-step');
+      const seqDirSelect = document.getElementById('seq-dir');
+      const seqCountSelect = document.getElementById('seq-count');
+      const seqCreateBtn = document.getElementById('seq-create-btn');
+      const seqToggleRuleBtn = document.getElementById('seq-toggle-rule-btn');
+      const seqToggleRuleLabel = document.getElementById('seq-toggle-rule-label');
+      const seqModeButtons = document.querySelectorAll('.seq-mode-btn');
+      const seqTilesContainer = document.getElementById('seq-tiles-container');
+      const seqExerciseActions = document.getElementById('seq-exercise-actions');
+      const seqCheckBtn = document.getElementById('seq-check-btn');
+      const seqRevealBtn = document.getElementById('seq-reveal-btn');
+      const seqShuffleMissingBtn = document.getElementById('seq-shuffle-missing-btn');
+      const seqBanner = document.getElementById('seq-banner');
+
+      let currentSequence = [];
+      let hiddenIndices = new Set();
+      let desiredMissingCount = 0;
+      let isRuleHidden = false;
+
+      function applyRuleVisibilityUI() {
+        // Maschera o mostra i selettori di Regola e Direzione sopra la sequenza
+        [seqStepSelect, seqDirSelect].forEach((sel) => {
+          if (isRuleHidden) {
+            sel.classList.add('blur-sm', 'select-none', 'pointer-events-none', 'opacity-60');
+          } else {
+            sel.classList.remove('blur-sm', 'select-none', 'pointer-events-none', 'opacity-60');
+          }
+        });
+
+        seqToggleRuleBtn.setAttribute('aria-pressed', String(isRuleHidden));
+        if (isRuleHidden) {
+          seqToggleRuleBtn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+          seqToggleRuleBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+          seqToggleRuleLabel.textContent = 'MOSTRA REGOLA';
+        } else {
+          seqToggleRuleBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+          seqToggleRuleBtn.classList.add('bg-purple-600', 'hover:bg-purple-700');
+          seqToggleRuleLabel.textContent = 'NASCONDI REGOLA';
+        }
+      }
+
+      function pickRandomMissingIndices(totalLen, missingCount) {
+        const set = new Set();
+        if (missingCount <= 0) return set;
+
+        // Preferisce lasciare visibile almeno il primo numero (indice 0) quando possibile per dare un indizio chiaro
+        const candidateIndices = [];
+        for (let i = 1; i < totalLen; i++) {
+          candidateIndices.push(i);
+        }
+        if (candidateIndices.length < missingCount) {
+          candidateIndices.unshift(0);
+        }
+
+        // Mescolamento Fisher-Yates
+        for (let i = candidateIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidateIndices[i], candidateIndices[j]] = [candidateIndices[j], candidateIndices[i]];
+        }
+
+        const actualCount = Math.min(missingCount, candidateIndices.length);
+        for (let i = 0; i < actualCount; i++) {
+          set.add(candidateIndices[i]);
+        }
+        return set;
+      }
+
+      function updateSeqModeButtonsUI() {
+        seqModeButtons.forEach((btn) => {
+          const btnMissing = parseInt(btn.dataset.missing, 10);
+          if (btnMissing === desiredMissingCount) {
+            btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-100');
+            btn.classList.add('bg-[#102a43]', 'text-white', 'border-[#102a43]');
+          } else {
+            btn.classList.remove('bg-[#102a43]', 'text-white', 'border-[#102a43]');
+            btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-100');
+          }
+        });
+      }
+
+      function updateDefaultSeqBanner() {
+        const step = parseInt(seqStepSelect.value, 10);
+        const dir = seqDirSelect.value;
+
+        seqBanner.className = 'rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base';
+
+        if (isRuleHidden) {
+          const mysteryText = 'Regola segreta! Osserva i numeri visibili e scopri di quanto aumenta o diminuisce la sequenza.';
+          if (hiddenIndices.size > 0) {
+            seqBanner.textContent = `${mysteryText} Poi completa ${hiddenIndices.size === 1 ? 'il numero mancante' : `i ${hiddenIndices.size} numeri mancanti`}!`;
+          } else {
+            seqBanner.textContent = mysteryText;
+          }
+          return;
+        }
+
+        const ruleText =
+          dir === 'asc'
+            ? `La regola è +${step}: ogni numero aumenta di ${step}.`
+            : `La regola è -${step}: ogni numero diminuisce di ${step}.`;
+
+        if (hiddenIndices.size > 0) {
+          seqBanner.textContent = `${ruleText} Completa ${hiddenIndices.size === 1 ? 'il numero mancante' : `i ${hiddenIndices.size} numeri mancanti`} nelle caselle!`;
+        } else {
+          seqBanner.textContent = ruleText;
+        }
+      }
+
+      function renderSequenceTiles() {
+        seqTilesContainer.innerHTML = '';
+
+        currentSequence.forEach((num, idx) => {
+          const isHidden = hiddenIndices.has(idx);
+
+          if (isHidden) {
+            // Tessera con input modificabile + icona occhio per scoprire la singola tessera
+            const wrapper = document.createElement('div');
+            wrapper.className = 'relative flex items-center animate-pop-in';
+
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.dataset.index = idx;
+            input.dataset.expected = num;
+            input.placeholder = '?';
+            input.ariaLabel = `Numero mancante in posizione ${idx + 1}`;
+            input.className =
+              'seq-missing-input w-20 sm:w-24 h-16 sm:h-[70px] rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 text-center text-2xl font-extrabold text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white transition';
+
+            const peekBtn = document.createElement('button');
+            peekBtn.type = 'button';
+            peekBtn.title = 'Mostra questo numero';
+            peekBtn.textContent = '👁';
+            peekBtn.className =
+              'absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-white border border-slate-300 text-xs flex items-center justify-center shadow-xs hover:bg-slate-100 cursor-pointer';
+            peekBtn.addEventListener('click', () => {
+              hiddenIndices.delete(idx);
+              desiredMissingCount = hiddenIndices.size;
+              updateSeqModeButtonsUI();
+              renderSequenceTiles();
+              updateDefaultSeqBanner();
+            });
+
+            wrapper.appendChild(input);
+            wrapper.appendChild(peekBtn);
+            seqTilesContainer.appendChild(wrapper);
+          } else {
+            // Tessera numerica visibile (cliccabile per nasconderla manualmente)
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.title = 'Clicca per nascondere questo numero';
+            tile.textContent = num;
+
+            if (idx === 0) {
+              tile.className =
+                'min-w-[68px] sm:min-w-[76px] h-16 sm:h-[70px] px-4 rounded-2xl border-2 border-[#1db954] bg-[#e9fbf0] text-[#146c38] text-2xl font-extrabold flex items-center justify-center shadow-2xs hover:scale-105 active:scale-95 transition cursor-pointer animate-pop-in';
+            } else {
+              tile.className =
+                'min-w-[68px] sm:min-w-[76px] h-16 sm:h-[70px] px-4 rounded-2xl border border-slate-200 bg-[#f1f5f9] text-slate-900 text-2xl font-extrabold flex items-center justify-center hover:border-amber-400 hover:bg-amber-50/50 active:scale-95 transition cursor-pointer animate-pop-in';
+            }
+
+            tile.addEventListener('click', () => {
+              hiddenIndices.add(idx);
+              desiredMissingCount = hiddenIndices.size <= 3 ? hiddenIndices.size : -1;
+              updateSeqModeButtonsUI();
+              renderSequenceTiles();
+              updateDefaultSeqBanner();
+            });
+
+            seqTilesContainer.appendChild(tile);
+          }
+        });
+
+        // Mostra/nasconde i pulsanti di verifica se ci sono numeri mancanti
+        if (hiddenIndices.size > 0) {
+          seqExerciseActions.classList.remove('hidden');
+        } else {
+          seqExerciseActions.classList.add('hidden');
+        }
+      }
+
+      function generateSequence(preserveMissingCount = true) {
+        const start = clampNumber(parseInt(seqStartInput.value, 10) || 0, 0, 9999);
+        seqStartInput.value = start;
+        const step = parseInt(seqStepSelect.value, 10);
+        const dir = seqDirSelect.value;
+        const count = parseInt(seqCountSelect.value, 10);
+
+        const seq = [];
+        for (let i = 0; i < count; i++) {
+          const val = dir === 'asc' ? start + i * step : start - i * step;
+          if (val < 0) break; // Non scendiamo sotto lo zero nella scuola primaria
+          seq.push(val);
+        }
+
+        currentSequence = seq;
+
+        if (preserveMissingCount && desiredMissingCount > 0) {
+          hiddenIndices = pickRandomMissingIndices(currentSequence.length, desiredMissingCount);
+        } else if (!preserveMissingCount) {
+          hiddenIndices.clear();
+        }
+
+        renderSequenceTiles();
+        updateDefaultSeqBanner();
+      }
+
+      seqCreateBtn.addEventListener('click', () => {
+        generateSequence(true);
+      });
+
+      seqToggleRuleBtn.addEventListener('click', () => {
+        isRuleHidden = !isRuleHidden;
+        applyRuleVisibilityUI();
+        updateDefaultSeqBanner();
+        if (isRuleHidden) {
+          triggerLumiCelebrate(
+            document.getElementById('lumi-stage-sequenze'),
+            `Modalità Detective attivata! Ho nascosto la <strong>regola</strong>: riesci a scoprirla da solo?`
+          );
+        } else {
+          triggerLumiCelebrate(
+            document.getElementById('lumi-stage-sequenze'),
+            `Ecco di nuovo la <strong>regola</strong> visibile!`
+          );
+        }
+      });
+
+      seqModeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          desiredMissingCount = parseInt(btn.dataset.missing, 10);
+          updateSeqModeButtonsUI();
+          if (desiredMissingCount === 0) {
+            hiddenIndices.clear();
+          } else {
+            hiddenIndices = pickRandomMissingIndices(currentSequence.length, desiredMissingCount);
+          }
+          renderSequenceTiles();
+          updateDefaultSeqBanner();
+        });
+      });
+
+      seqShuffleMissingBtn.addEventListener('click', () => {
+        const countToPick = hiddenIndices.size > 0 ? hiddenIndices.size : 1;
+        hiddenIndices = pickRandomMissingIndices(currentSequence.length, countToPick);
+        renderSequenceTiles();
+        updateDefaultSeqBanner();
+      });
+
+      seqCheckBtn.addEventListener('click', () => {
+        const inputs = seqTilesContainer.querySelectorAll('.seq-missing-input');
+        let allCorrect = true;
+        let anyEmpty = false;
+
+        inputs.forEach((inp) => {
+          const expected = parseInt(inp.dataset.expected, 10);
+          const raw = inp.value.trim();
+
+          inp.classList.remove(
+            'border-amber-400',
+            'bg-amber-50/70',
+            'border-emerald-500',
+            'bg-emerald-50',
+            'text-emerald-800',
+            'border-red-500',
+            'bg-red-50',
+            'text-red-800',
+            'animate-shake'
+          );
+
+          if (raw === '') {
+            anyEmpty = true;
+            allCorrect = false;
+            inp.classList.add('border-amber-400', 'bg-amber-50/70');
+            return;
+          }
+
+          const userVal = parseInt(raw, 10);
+          if (userVal === expected) {
+            inp.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+          } else {
+            allCorrect = false;
+            inp.classList.add('border-red-500', 'bg-red-50', 'text-red-800', 'animate-shake');
+          }
+        });
+
+        if (allCorrect) {
+          seqBanner.className = 'rounded-xl bg-emerald-50 border-l-4 border-emerald-500 px-5 py-4 text-emerald-900 font-bold text-sm sm:text-base';
+          const step = parseInt(seqStepSelect.value, 10);
+          const dir = seqDirSelect.value;
+          const discoveredRule = dir === 'asc' ? `+${step}` : `-${step}`;
+          seqBanner.textContent = isRuleHidden
+            ? `Complimenti, Detective! Hai scoperto la regola segreta (${discoveredRule}) e completato tutta la sequenza senza errori!`
+            : 'Complimenti, Detective! Hai completato tutta la sequenza senza errori!';
+          triggerLumiCelebrate(
+            document.getElementById('lumi-stage-sequenze'),
+            `Fantastico! Hai indovinato tutti i numeri della sequenza!`
+          );
+        } else if (anyEmpty) {
+          seqBanner.className = 'rounded-xl bg-amber-50 border-l-4 border-amber-500 px-5 py-4 text-amber-900 font-semibold text-sm sm:text-base';
+          seqBanner.textContent = 'Attenzione: ci sono ancora delle caselle vuote da completare!';
+        } else {
+          seqBanner.className = 'rounded-xl bg-red-50 border-l-4 border-red-500 px-5 py-4 text-red-900 font-semibold text-sm sm:text-base';
+          seqBanner.textContent = 'Alcuni numeri evidenziati in rosso non seguono la regola. Riprova!';
+        }
+      });
+
+      seqRevealBtn.addEventListener('click', () => {
+        hiddenIndices.clear();
+        desiredMissingCount = 0;
+        updateSeqModeButtonsUI();
+        renderSequenceTiles();
+        updateDefaultSeqBanner();
+      });
+
+      // Inizializzazione della sequenza predefinita (12, 14, 16, 18, 20, 22)
+      generateSequence(false);
+    });
+  </script>
+  
+
+
+
+
+  <!-- 2. INCOLLA QUI la sezione a tutto schermo -->
+  <section id="activity-focus-view" class="hidden min-h-screen w-full bg-slate-50 p-4 sm:p-6">
+    <!-- Barra superiore minimal -->
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-200">
+      <button
+        type="button"
+        onclick="backToHome()"
+        class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs cursor-pointer transition"
+      >
+        ← Torna alla Home
+      </button>
+
+      <h2 id="focus-activity-title" class="text-base sm:text-xl font-extrabold text-[#102a43] text-center">
+        Attività
+      </h2>
+
+      <div class="w-32 hidden sm:block"></div>
+    </div>
+
+     <!-- Area di gioco a tutto schermo -->
+    <div id="palestra-content" class="max-w-5xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8"></div>
+  </section>
+
+  <!-- 3. I tuoi script JS -->
+  <script src="code.js"></script>
+  <div id="giochi-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl border-2 border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <h3 class="text-xl font-extrabold text-slate-900">🎮 Giochi matematici</h3>
+      <button type="button" onclick="closeGiochiModal()"
+        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3">
+      <a href="le_piramidi.html"
+        class="flex items-center gap-3 p-4 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 transition cursor-pointer">
+        <span class="text-3xl">🏺</span>
+        <div class="text-left">
+          <div class="font-extrabold text-amber-950">Le Piramidi</div>
+          <div class="text-xs font-medium text-amber-800">Addizioni e sottrazioni su 4 livelli con premio finale!</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const requestedTab = params.get('tab');
+      if (!requestedTab) {
+        document.documentElement.classList.remove('loading-tab');
+        return;
+      }
+
+      const nav = document.getElementById('main-tabs-nav');
+      if (nav) {
+        nav.style.display = 'none';
+        if (!document.getElementById('back-home-btn')) {
+          const backBtn = document.createElement('a');
+          backBtn.id = 'back-home-btn';
+          backBtn.href = 'home.html';
+          backBtn.textContent = '← Torna alla Home';
+          backBtn.className = 'inline-flex items-center gap-2 px-4 py-2 mb-5 rounded-xl bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50 font-bold text-sm shadow-sm transition';
+          nav.parentNode.insertBefore(backBtn, nav);
+        }
+      }
+
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${requestedTab}"]`);
+      if (targetBtn) {
+        targetBtn.click();
+      }
+
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('loading-tab');
+      });
+    });
+  </script>
+</body>
+
+</html>

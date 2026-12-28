@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LE PIRAMIDI - Gioco Matematico - I Detective dei Numeri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #fdf8ec;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(254, 243, 199, 0.55) 0%, transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(253, 230, 138, 0.3) 0%, transparent 28%),
+        radial-gradient(rgba(180, 83, 9, 0.035) 1.5px, transparent 1.5px);
+      background-size: auto, auto, 24px 24px;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Ottimizzazione per stare tutto dentro lo schermo di un tablet */
+    .tablet-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-height: 100vh;
+      padding: 0.45rem 0.7rem;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    /* CONTENITORE UNICO: scena desertica PIÙ CHIARA + piramide grande + pulsanti 3D */
+    .desert-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fffbeb 58%, #fde68a 100%);
+      border: 3px solid #fbbf24;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem 0.85rem;
+      box-shadow: 0 10px 24px rgba(180, 83, 9, 0.1), inset 0 2px 12px rgba(251, 191, 36, 0.08);
+    }
+
+    /* Sole del deserto più morbido */
+    .desert-sun {
+      position: absolute;
+      top: 40px;
+      right: 28px;
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fef9c3 35%, #fcd34d 100%);
+      box-shadow: 0 0 32px rgba(252, 211, 77, 0.65);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Dune decorative chiare */
+    .desert-dune {
+      position: absolute;
+      bottom: -24px;
+      left: -10%;
+      width: 120%;
+      height: 110px;
+      background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%);
+      border-radius: 50% 50% 0 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* La vera Piramide egizia a triangolo (INGRANDITA) */
+    .pyramid-wrapper {
+      position: relative;
+      width: min(99%, 600px);
+      height: min(97%, 430px);
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 2;
+      margin: 0.25rem 0;
+    }
+
+    .pyramid-shape {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(50% 1%, 99% 99%, 1% 99%);
+      background:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 32px,
+          rgba(146, 64, 14, 0.13) 32px,
+          rgba(146, 64, 14, 0.13) 34px
+        ),
+        linear-gradient(105deg, #fef9c3 0%, #fde047 38%, #fbbf24 72%, #d97706 100%);
+      filter: drop-shadow(0 12px 18px rgba(146, 64, 14, 0.22));
+    }
+
+    .pyramid-outline {
+      position: absolute;
+      inset: -4px;
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      background: linear-gradient(180deg, #fef9c3 0%, #b45309 100%);
+      z-index: -1;
+    }
+
+    /* Mattoni più grandi per tablet/LIM */
+    .pyramid-bricks {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.95rem;
+      padding-bottom: 1.8rem;
+    }
+
+    .mattone-input {
+      width: clamp(5.2rem, 11vw, 6.25rem);
+      height: clamp(3.2rem, 6.8vh, 3.85rem);
+      border: 3px solid #f59e0b;
+      border-radius: 15px;
+      background-color: #ffffff;
+      box-shadow: 0 5px 0 rgba(146, 64, 14, 0.22), 0 6px 12px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .mattone-input.brick-correct {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 5px 0 #15803d, 0 6px 12px rgba(22, 163, 74, 0.25) !important;
+    }
+    .mattone-input.brick-correct input {
+      color: #166534 !important;
+    }
+
+    .mattone-input.brick-wrong {
+      background-color: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      box-shadow: 0 5px 0 #b91c1c, 0 6px 12px rgba(220, 38, 38, 0.25) !important;
+    }
+    .mattone-input.brick-wrong input {
+      color: #991b1b !important;
+    }
+
+    .mattone-input.brick-hint {
+      background-color: #fef3c7 !important;
+      border-color: #d97706 !important;
+    }
+    .mattone-input.brick-hint input {
+      color: #92400e !important;
+    }
+
+    .mattone-input input {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(1.5rem, 2.8vw, 1.85rem);
+      line-height: 1;
+      color: #0284c7;
+      background: transparent;
+      outline: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .mattone-input input::-webkit-outer-spin-button,
+    .mattone-input input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .mattone-given {
+      width: clamp(5.2rem, 11vw, 6.25rem);
+      height: clamp(3.2rem, 6.8vh, 3.85rem);
+      border: 3px solid #92400e;
+      background: linear-gradient(180deg, #fef9c3 0%, #fbbf24 100%);
+      color: #451a03;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(1.5rem, 2.8vw, 1.85rem);
+      box-shadow: 0 5px 0 #78350f, 0 6px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    /* PULSANTI 3D */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:hover { filter: brightness(1.06); }
+    .btn-3d:active { transform: translateY(4px); }
+
+    .btn-3d-green {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 5px 0 #047857, 0 8px 14px rgba(4, 120, 87, 0.28);
+    }
+    .btn-3d-green:active { box-shadow: 0 1px 0 #047857, 0 3px 6px rgba(4, 120, 87, 0.25); }
+
+    .btn-3d-pink {
+      background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+      box-shadow: 0 5px 0 #be185d, 0 8px 14px rgba(190, 24, 93, 0.28);
+    }
+    .btn-3d-pink:active { box-shadow: 0 1px 0 #be185d, 0 3px 6px rgba(190, 24, 93, 0.25); }
+
+    .btn-3d-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      box-shadow: 0 5px 0 #b45309, 0 8px 14px rgba(180, 83, 9, 0.28);
+    }
+    .btn-3d-amber:active { box-shadow: 0 1px 0 #b45309, 0 3px 6px rgba(180, 83, 9, 0.25); }
+
+    .lumi-blend-box {
+      background: linear-gradient(180deg, #fdfbf4 0%, #fdf8ec 70%, #f8eed9 100%);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="tablet-container">
+
+    <!-- 1. Barra superiore compatta -->
+    <header class="no-print flex items-center justify-between gap-2 mb-1">
+      <a href="home.html" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50 font-bold text-xs sm:text-sm shadow-sm transition">
+        ← Torna alla Home
+      </a>
+      <div class="flex items-center gap-2 bg-white/95 px-5 py-1 rounded-2xl border-2 border-amber-300 shadow-sm">
+        <span class="text-amber-500 text-lg">☀️</span>
+        <h1 class="text-base sm:text-lg font-black tracking-wide text-amber-950 uppercase flex items-center gap-1.5">
+          Le Piramidi <span class="text-sm">🏛️</span>
+        </h1>
+      </div>
+      <a href="index.html?tab=giochi" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border-2 border-amber-200 hover:bg-amber-100 font-bold text-xs sm:text-sm shadow-sm transition">
+        🎮 Tutti i Giochi
+      </a>
+    </header>
+
+    <!-- Sottotitolo -->
+    <div class="text-center text-xs sm:text-sm text-slate-700 font-semibold mb-1.5">
+      Completa i mattoni mancanti e conquista la Coppa d'Oro del Faraone a 20 punti!
+    </div>
+
+    <!-- 2. Area Principale a 3 Colonne -->
+    <main class="grid grid-cols-1 md:grid-cols-[205px_1fr_215px] gap-2.5 items-stretch flex-1 min-h-0">
+
+      <!-- COLONNA SINISTRA: Operazione + Livelli + Regola -->
+      <section class="bg-white/95 rounded-2xl border border-amber-100 p-2.5 flex flex-col justify-between min-h-0 shadow-sm">
+        <div class="flex flex-col gap-2.5">
+          <div>
+            <h2 class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5 mb-1.5 border-b pb-1">
+              <span class="text-amber-500">1</span> Operazione
+            </h2>
+            <div class="flex flex-col gap-1.5">
+              <button id="op-add" class="w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-500 text-white font-extrabold text-xs transition cursor-pointer">
+                ➕ Addizioni
+              </button>
+              <button id="op-sub" class="w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-slate-200 hover:border-sky-400 font-bold text-xs text-slate-700 transition cursor-pointer">
+                ➖ Sottrazioni
+              </button>
+              <button id="op-mul" class="w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-slate-200 hover:border-violet-400 font-bold text-xs text-slate-700 transition cursor-pointer">
+                ✖️ Moltiplicazioni
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5 mb-1.5 border-b pb-1">
+              <span class="text-amber-500">2</span> Scegli livello
+            </h2>
+            <div class="flex flex-col gap-1.5">
+              <button id="btn-iniziale" class="w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-500 text-white font-extrabold text-xs flex justify-between items-center transition cursor-pointer">
+                <span>INIZIALE</span> <span id="badge-iniziale" class="text-[10px] opacity-90">≤30</span>
+              </button>
+              <button id="btn-intermedio" class="w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-slate-200 hover:border-amber-400 font-bold text-xs flex justify-between items-center transition cursor-pointer">
+                <span>INTERMEDIO</span> <span id="badge-intermedio" class="text-[10px] text-slate-500">≤50</span>
+              </button>
+              <button id="btn-avanzato" class="w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-slate-200 hover:border-amber-400 font-bold text-xs flex justify-between items-center transition cursor-pointer">
+                <span>AVANZATO</span> <span id="badge-avanzato" class="text-[10px] text-slate-500">≤75</span>
+              </button>
+              <button id="btn-esperto" class="w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-slate-200 hover:border-amber-400 font-bold text-xs flex justify-between items-center transition cursor-pointer">
+                <span>ESPERTO</span> <span id="badge-esperto" class="text-[10px] text-slate-500">≤100</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 leading-snug text-center mt-2">
+          <div id="regola-title" class="font-extrabold text-emerald-700 text-[10px] uppercase tracking-wide">Regola ADDIZIONE</div>
+          <div id="regola-desc" class="text-[11px] text-slate-600 mt-0.5">
+            Mattone sopra = sinistra + destra.<br />
+            Massimo: <strong id="regola-max">30</strong>.
+          </div>
+        </div>
+      </section>
+
+      <!-- COLONNA CENTRALE: UN SOLO CONTENITORE (sfondo più chiaro + piramide e mattoni più grandi + pulsanti 3D) -->
+      <section class="desert-stage">
+        <div class="desert-sun"></div>
+        <div class="desert-dune"></div>
+
+        <div class="relative z-10 w-full flex items-center justify-between px-1 text-xs">
+          <span id="op-badge" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-extrabold text-[11px] shadow-sm">➕ ADDIZIONI</span>
+          <span class="px-3 py-1 rounded-lg bg-white/90 backdrop-blur font-bold text-amber-950 shadow-sm">Piramide n° <span id="pyramid-num">1</span></span>
+        </div>
+
+        <!-- Piramide ingrandita -->
+        <div class="pyramid-wrapper">
+          <div class="pyramid-outline"></div>
+          <div class="pyramid-shape"></div>
+
+          <div class="pyramid-bricks">
+            <div class="flex justify-center">
+              <div id="m-cima" class="mattone-input"></div>
+            </div>
+            <div class="flex justify-center gap-4">
+              <div id="m-2-0" class="mattone-input"></div>
+              <div id="m-2-1" class="mattone-input"></div>
+            </div>
+            <div class="flex justify-center gap-4">
+              <div id="m-1-0" class="mattone-input"></div>
+              <div id="m-1-1" class="mattone-input"></div>
+              <div id="m-1-2" class="mattone-input"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsanti 3D più grandi e comodi -->
+        <div class="no-print relative z-10 flex gap-3 w-full max-w-[540px] text-sm pb-0.5">
+          <button id="btn-verifica" type="button" class="btn-3d btn-3d-green flex-1 py-2.5 rounded-xl text-white font-black tracking-wide cursor-pointer">
+            ✓ VERIFICA
+          </button>
+          <button id="btn-nuova" type="button" class="btn-3d btn-3d-pink flex-1 py-2.5 rounded-xl text-white font-black tracking-wide cursor-pointer">
+            🔄 Nuova Piramide
+          </button>
+          <button id="btn-aiuto" type="button" class="btn-3d btn-3d-amber px-5 py-2.5 rounded-xl text-white font-black tracking-wide cursor-pointer">
+            💡 Aiuto
+          </button>
+        </div>
+      </section>
+
+      <!-- COLONNA DESTRA: Punteggi + LUMI PIRAMIDE -->
+      <section class="lumi-blend-box rounded-2xl border border-amber-100 p-2.5 flex flex-col justify-between min-h-0 shadow-sm">
+        <div>
+          <h2 class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5 mb-1.5 border-b border-amber-200/70 pb-1">
+            🏆 Punteggi
+          </h2>
+          <div class="grid grid-cols-3 gap-1 text-center mb-1.5">
+            <div class="bg-emerald-50 border border-emerald-100 p-1 rounded-lg">
+              <div class="text-[8px] font-bold text-emerald-800 uppercase leading-none">Add.</div>
+              <div id="punti-add" class="text-sm font-black text-emerald-700 mt-0.5">0</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-100 p-1 rounded-lg">
+              <div class="text-[8px] font-bold text-sky-800 uppercase leading-none">Sott.</div>
+              <div id="punti-sott" class="text-sm font-black text-sky-700 mt-0.5">0</div>
+            </div>
+            <div class="bg-violet-50 border border-violet-100 p-1 rounded-lg">
+              <div class="text-[8px] font-bold text-violet-800 uppercase leading-none">Molt.</div>
+              <div id="punti-molt" class="text-sm font-black text-violet-700 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] font-extrabold text-amber-900 uppercase">Punteggio Totale</div>
+            <div class="text-base font-black text-amber-950"><span id="punti-tot">0</span> / 20</div>
+            <div class="w-full bg-amber-200 h-2 rounded-full mt-1 overflow-hidden">
+              <div id="punti-bar" class="bg-amber-500 h-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center text-center min-h-0 flex-1 justify-center mt-1 px-1">
+          <img
+            src="@LUMI_PIRAMIDE.jpg"
+            alt="Lumi Faraone"
+            class="w-full max-w-[190px] max-h-[220px] object-contain"
+          />
+          <div class="font-extrabold text-amber-900 uppercase text-[10px] tracking-wide mt-1">
+            Lumi Faraone
+          </div>
+          <p id="lumi-msg" class="text-[11px] text-slate-700 font-medium leading-tight mt-0.5">
+            Nuova piramide pronta! Completa i mattoni con il punto di domanda.
+          </p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const opConfig = {
+      add: {
+        label: '➕ ADDIZIONI',
+        badgeClass: 'px-3 py-1 rounded-lg bg-emerald-600 text-white font-extrabold text-[11px] shadow-sm',
+        ruleTitle: 'Regola ADDIZIONE',
+        ruleTitleClass: 'font-extrabold text-emerald-700 text-[10px] uppercase tracking-wide',
+        ruleText: 'Mattone sopra = sinistra + destra.',
+        limits: { iniziale: 30, intermedio: 50, avanzato: 75, esperto: 100 }
+      },
+      sub: {
+        label: '➖ SOTTRAZIONI',
+        badgeClass: 'px-3 py-1 rounded-lg bg-sky-600 text-white font-extrabold text-[11px] shadow-sm',
+        ruleTitle: 'Regola SOTTRAZIONE',
+        ruleTitleClass: 'font-extrabold text-sky-700 text-[10px] uppercase tracking-wide',
+        ruleText: 'Mattone sopra = differenza tra sinistra e destra.',
+        limits: { iniziale: 20, intermedio: 60, avanzato: 105, esperto: 150 }
+      },
+      mul: {
+        label: '✖️ MOLTIPLICAZIONI',
+        badgeClass: 'px-3 py-1 rounded-lg bg-violet-600 text-white font-extrabold text-[11px] shadow-sm',
+        ruleTitle: 'Regola MOLTIPLICAZIONE',
+        ruleTitleClass: 'font-extrabold text-violet-700 text-[10px] uppercase tracking-wide',
+        ruleText: 'Mattone sopra = sinistra × destra.',
+        limits: { iniziale: 24, intermedio: 48, avanzato: 72, esperto: 100 }
+      }
+    };
+
+    let currentOp = 'add';
+    let currentLevel = 'iniziale';
+    let scoreAdd = 0, scoreSott = 0, scoreMolt = 0;
+    let pyramidCount = 1;
+    let scoredCurrent = false;
+
+    const btnIniziale = document.getElementById('btn-iniziale');
+    const btnIntermedio = document.getElementById('btn-intermedio');
+    const btnAvanzato = document.getElementById('btn-avanzato');
+    const btnEsperto = document.getElementById('btn-esperto');
+
+    const opAddBtn = document.getElementById('op-add');
+    const opSubBtn = document.getElementById('op-sub');
+    const opMulBtn = document.getElementById('op-mul');
+    const opBadge = document.getElementById('op-badge');
+
+    const regolaTitle = document.getElementById('regola-title');
+    const regolaDesc = document.getElementById('regola-desc');
+    const lumiMsg = document.getElementById('lumi-msg');
+    const pyramidNumEl = document.getElementById('pyramid-num');
+
+    let solution = { cima: 0, '2-0': 0, '2-1': 0, '1-0': 0, '1-1': 0, '1-2': 0 };
+
+    function updateOpUI() {
+      const cfg = opConfig[currentOp];
+      opBadge.textContent = cfg.label;
+      opBadge.className = cfg.badgeClass;
+
+      regolaTitle.textContent = cfg.ruleTitle;
+      regolaTitle.className = cfg.ruleTitleClass;
+      regolaDesc.innerHTML = `${cfg.ruleText}<br />Massimo: <strong>${cfg.limits[currentLevel]}</strong>.`;
+
+      document.getElementById('badge-iniziale').textContent = `≤${cfg.limits.iniziale}`;
+      document.getElementById('badge-intermedio').textContent = `≤${cfg.limits.intermedio}`;
+      document.getElementById('badge-avanzato').textContent = `≤${cfg.limits.avanzato}`;
+      document.getElementById('badge-esperto').textContent = `≤${cfg.limits.esperto}`;
+
+      const opStyles = {
+        add: 'w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-500 text-white font-extrabold text-xs transition cursor-pointer',
+        sub: 'w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-sky-500 bg-sky-500 text-white font-extrabold text-xs transition cursor-pointer',
+        mul: 'w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-violet-500 bg-violet-500 text-white font-extrabold text-xs transition cursor-pointer'
+      };
+      const inactiveOp = 'w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-slate-200 hover:border-amber-400 font-bold text-xs text-slate-700 transition cursor-pointer';
+
+      opAddBtn.className = currentOp === 'add' ? opStyles.add : inactiveOp;
+      opSubBtn.className = currentOp === 'sub' ? opStyles.sub : inactiveOp;
+      opMulBtn.className = currentOp === 'mul' ? opStyles.mul : inactiveOp;
+    }
+
+    function setOperation(op) {
+      currentOp = op;
+      pyramidCount = 1;
+      updateOpUI();
+      generatePyramid(false);
+    }
+
+    function setLevel(lvl) {
+      currentLevel = lvl;
+      [btnIniziale, btnIntermedio, btnAvanzato, btnEsperto].forEach(b => {
+        b.className = 'w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-slate-200 hover:border-amber-400 font-bold text-xs flex justify-between items-center transition cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`btn-${lvl}`);
+      activeBtn.className = 'w-full text-left px-2.5 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-500 text-white font-extrabold text-xs flex justify-between items-center transition cursor-pointer';
+
+      pyramidCount = 1;
+      updateOpUI();
+      generatePyramid(false);
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generatePyramid(increment = true) {
+      if (increment) pyramidCount++;
+      pyramidNumEl.textContent = pyramidCount;
+      scoredCurrent = false;
+
+      const maxVal = opConfig[currentOp].limits[currentLevel];
+      let b0, b1, b2, m0, m1, top;
+
+      if (currentOp === 'add') {
+        do {
+          const baseMax = Math.max(3, Math.floor(maxVal / 3));
+          b0 = randInt(1, baseMax);
+          b1 = randInt(1, baseMax);
+          b2 = randInt(1, baseMax);
+          m0 = b0 + b1;
+          m1 = b1 + b2;
+          top = m0 + m1;
+        } while (top > maxVal || top < 6);
+      } else if (currentOp === 'sub') {
+        do {
+          b0 = randInt(2, maxVal);
+          b1 = randInt(1, maxVal);
+          b2 = randInt(2, maxVal);
+          m0 = Math.abs(b0 - b1);
+          m1 = Math.abs(b1 - b2);
+          top = Math.abs(m0 - m1);
+        } while (m0 === 0 || m1 === 0 || Math.max(b0, b1, b2) > maxVal);
+      } else {
+        let found = false;
+        let tries = 0;
+        while (!found && tries < 300) {
+          tries++;
+          b0 = randInt(1, 5);
+          b1 = randInt(1, 4);
+          b2 = randInt(1, 5);
+          m0 = b0 * b1;
+          m1 = b1 * b2;
+          top = m0 * m1;
+          if (top <= maxVal && top >= 2) found = true;
+        }
+        if (!found) {
+          b0 = 2; b1 = 2; b2 = 2;
+          m0 = 4; m1 = 4; top = 16;
+        }
+      }
+
+      solution = {
+        cima: top,
+        '2-0': m0, '2-1': m1,
+        '1-0': b0, '1-1': b1, '1-2': b2
+      };
+
+      const keys = ['cima', '2-0', '2-1', '1-0', '1-1', '1-2'];
+      const hiddenKeys = keys.sort(() => Math.random() - 0.5).slice(0, 3);
+      keys.forEach(k => setupCell(k === 'cima' ? 'm-cima' : `m-${k}`, k, hiddenKeys.includes(k)));
+      lumiMsg.textContent = 'Nuova piramide pronta! Completa i mattoni con il punto di domanda.';
+    }
+
+    function setupCell(id, key, isHidden) {
+      const el = document.getElementById(id);
+      el.classList.remove('brick-correct', 'brick-wrong', 'brick-hint');
+      if (isHidden) {
+        el.className = 'mattone-input';
+        el.innerHTML = `<input type="number" id="input-${key}" placeholder="?" />`;
+        const inp = el.querySelector('input');
+        inp.addEventListener('input', () => {
+          el.classList.remove('brick-correct', 'brick-wrong', 'brick-hint');
+        });
+      } else {
+        el.className = 'mattone-given';
+        el.textContent = solution[key];
+      }
+    }
+
+    function getCellValue(key) {
+      const inp = document.getElementById(`input-${key}`);
+      if (!inp) return solution[key];
+      const raw = inp.value.trim();
+      if (raw === '') return null;
+      const num = parseInt(raw, 10);
+      return Number.isNaN(num) ? null : num;
+    }
+
+    function pairValid(left, right, top) {
+      if (left === null || right === null || top === null) return false;
+      if (currentOp === 'add') return left + right === top;
+      if (currentOp === 'sub') return Math.abs(left - right) === top;
+      return left * right === top;
+    }
+
+    // VERIFICA BASATA SULLE REGOLE (accetta tutte le soluzioni valide!)
+    document.getElementById('btn-verifica').addEventListener('click', () => {
+      const keys = ['cima', '2-0', '2-1', '1-0', '1-1', '1-2'];
+      const vals = {};
+      let emptyCount = 0;
+
+      keys.forEach(k => {
+        vals[k] = getCellValue(k);
+        if (vals[k] === null) emptyCount++;
+      });
+
+      const okLeft = pairValid(vals['1-0'], vals['1-1'], vals['2-0']);
+      const okRight = pairValid(vals['1-1'], vals['1-2'], vals['2-1']);
+      const okTop = pairValid(vals['2-0'], vals['2-1'], vals['cima']);
+      const allValid = emptyCount === 0 && okLeft && okRight && okTop;
+
+      keys.forEach(k => {
+        const cellId = k === 'cima' ? 'm-cima' : `m-${k}`;
+        const cell = document.getElementById(cellId);
+        const inp = document.getElementById(`input-${k}`);
+        if (!inp) return;
+
+        cell.classList.remove('brick-correct', 'brick-wrong', 'brick-hint');
+
+        if (vals[k] === null) {
+          cell.classList.add('brick-wrong');
+        } else if (allValid) {
+          cell.classList.add('brick-correct');
+        } else {
+          // Segna rosso solo se il mattone appartiene a un triangolo errato
+          let belongsToWrong = false;
+          if (k === 'cima' && !okTop) belongsToWrong = true;
+          if (k === '2-0' && (!okLeft || !okTop)) belongsToWrong = true;
+          if (k === '2-1' && (!okRight || !okTop)) belongsToWrong = true;
+          if (k === '1-0' && !okLeft) belongsToWrong = true;
+          if (k === '1-1' && (!okLeft || !okRight)) belongsToWrong = true;
+          if (k === '1-2' && !okRight) belongsToWrong = true;
+
+          cell.classList.add(belongsToWrong ? 'brick-wrong' : 'brick-correct');
+        }
+      });
+
+      if (allValid) {
+        if (!scoredCurrent) {
+          scoredCurrent = true;
+          if (currentOp === 'add') {
+            scoreAdd += 2;
+            document.getElementById('punti-add').textContent = scoreAdd;
+          } else if (currentOp === 'sub') {
+            scoreSott += 2;
+            document.getElementById('punti-sott').textContent = scoreSott;
+          } else {
+            scoreMolt += 2;
+            document.getElementById('punti-molt').textContent = scoreMolt;
+          }
+          updateTotal();
+        }
+        lumiMsg.textContent = '🎉 Bravissimo! Risposta esatta, +2 punti!';
+      } else if (emptyCount > 0) {
+        lumiMsg.textContent = 'Completa prima i mattoni vuoti evidenziati in rosso!';
+      } else {
+        lumiMsg.textContent = 'Controlla i mattoni in rosso e riprova!';
+      }
+    });
+
+    document.getElementById('btn-aiuto').addEventListener('click', () => {
+      const keys = ['cima', '2-0', '2-1', '1-0', '1-1', '1-2'];
+      for (const k of keys) {
+        const cellId = k === 'cima' ? 'm-cima' : `m-${k}`;
+        const cell = document.getElementById(cellId);
+        const inp = document.getElementById(`input-${k}`);
+        if (inp && parseInt(inp.value, 10) !== solution[k]) {
+          inp.value = solution[k];
+          cell.classList.remove('brick-wrong', 'brick-correct');
+          cell.classList.add('brick-hint');
+          lumiMsg.textContent = `Ecco un aiuto! Ho inserito il numero ${solution[k]}.`;
+          break;
+        }
+      }
+    });
+
+    function updateTotal() {
+      const tot = Math.min(20, scoreAdd + scoreSott + scoreMolt);
+      document.getElementById('punti-tot').textContent = tot;
+      document.getElementById('punti-bar').style.width = `${(tot / 20) * 100}%`;
+    }
+
+    opAddBtn.addEventListener('click', () => setOperation('add'));
+    opSubBtn.addEventListener('click', () => setOperation('sub'));
+    opMulBtn.addEventListener('click', () => setOperation('mul'));
+
+    btnIniziale.addEventListener('click', () => setLevel('iniziale'));
+    btnIntermedio.addEventListener('click', () => setLevel('intermedio'));
+    btnAvanzato.addEventListener('click', () => setLevel('avanzato'));
+    btnEsperto.addEventListener('click', () => setLevel('esperto'));
+    document.getElementById('btn-nuova').addEventListener('click', () => generatePyramid(true));
+
+    updateOpUI();
+    generatePyramid(false);
+  </script>
+</body>
+</html>
+
+
+
+

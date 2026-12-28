@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KenKen dei Detective - I Detective dei Numeri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f0fdf9;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(167, 243, 208, 0.4) 0%, transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(186, 230, 253, 0.45) 0%, transparent 28%),
+        radial-gradient(rgba(13, 148, 136, 0.05) 1.5px, transparent 1.5px);
+      background-size: auto, auto, 24px 24px;
+      color: #102a43;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Ottimizzazione per stare tutto dentro lo schermo di un tablet */
+    .tablet-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 0.6rem 0.75rem;
+      box-sizing: border-box;
+      justify-content: center;
+    }
+
+    /* Sfondo uniforme in sintonia con @LUMI_KENKEN.jpg */
+    .lumi-panel {
+      background-color: #eafaf5;
+    }
+
+    .kenken-grid {
+      display: grid;
+      border: 4px solid #102a43;
+      background-color: #ffffff;
+      margin: 0 auto;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(16, 42, 67, 0.08);
+      width: 100%;
+    }
+
+    .kk-cell {
+      position: relative;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(1.15rem, 3vw, 1.7rem);
+      color: #0284c7;
+      cursor: pointer;
+      user-select: none;
+      aspect-ratio: 1 / 1;
+      min-width: 40px;
+      min-height: 40px;
+      transition: background-color 0.15s;
+    }
+
+    .kk-cell.selected {
+      background-color: #fef08a !important;
+      z-index: 2;
+    }
+
+    .kk-cell.correct {
+      background-color: #dcfce7 !important;
+      color: #166534 !important;
+    }
+
+    .kk-cell.wrong {
+      background-color: #fee2e2 !important;
+      color: #991b1b !important;
+    }
+
+    .kk-clue {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: clamp(0.62rem, 1.4vw, 0.8rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* Bordi spessi delle gabbie */
+    .cage-top { border-top: 3.5px solid #102a43 !important; }
+    .cage-right { border-right: 3.5px solid #102a43 !important; }
+    .cage-bottom { border-bottom: 3.5px solid #102a43 !important; }
+    .cage-left { border-left: 3.5px solid #102a43 !important; }
+
+    /* Stampa pulita */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; padding: 0 !important; }
+      .main-layout { display: block !important; }
+      .kenken-grid { box-shadow: none !important; max-width: 440px !important; }
+      .kk-cell.selected { background: white !important; }
+      .print-title { display: block !important; }
+    }
+    .print-title { display: none; }
+  </style>
+</head>
+<body>
+  <div class="tablet-container">
+
+    <!-- Barra superiore compatta -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2">
+        <a
+          href="home.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50 font-bold text-xs sm:text-sm shadow-sm transition"
+        >
+          ← Torna alla Home
+        </a>
+        <a
+          href="index.html?tab=giochi"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border-2 border-amber-200 hover:bg-amber-100 font-bold text-xs sm:text-sm shadow-sm transition"
+        >
+          🎮 Tutti i Giochi
+        </a>
+      </div>
+
+      <div class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 text-xs sm:text-sm shadow-sm">
+        ⏱️ Tempo: <span id="timer" class="font-mono text-[#102a43]">00:00:00</span>
+      </div>
+    </div>
+
+    <!-- Intestazione solo per la stampa -->
+    <div class="print-title text-center mb-4">
+      <h1 class="text-2xl font-extrabold">KenKen dei Detective</h1>
+      <p id="print-subtitle" class="text-sm text-slate-600"></p>
+    </div>
+
+    <!-- Card principale a 2 colonne -->
+    <div class="bg-white/95 backdrop-blur rounded-3xl border border-emerald-100 shadow-md p-3.5 sm:p-5">
+      <div class="main-layout grid grid-cols-1 md:grid-cols-[265px_1fr] gap-4 items-center">
+
+        <!-- COLONNA SINISTRA: Lumi KenKen + Spiegazione + Controlli -->
+        <aside class="no-print lumi-panel flex flex-col gap-2.5 rounded-2xl border border-emerald-200/70 p-3 text-center">
+          <div class="flex flex-col items-center">
+            <img
+              src="@LUMI_KENKEN.jpg"
+              alt="Lumi KenKen"
+              class="w-36 md:w-44 max-h-[190px] object-contain"
+            />
+            <div class="font-extrabold text-emerald-800 text-[11px] uppercase tracking-wider mt-1 mb-0.5">
+              KenKen dei Detective
+            </div>
+            <p id="lumi-msg" class="text-xs text-slate-700 leading-snug">
+              Usa i numeri da <strong>1 a 4</strong> una sola volta per riga e colonna. Osserva gli indizi nelle gabbie!
+            </p>
+          </div>
+
+          <hr class="border-emerald-200/70" />
+
+          <!-- Dimensioni -->
+          <div class="flex flex-col gap-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Dimensione griglia</span>
+            <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-xl border border-slate-200/80">
+              <button type="button" data-size="3" class="size-btn px-1.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">3×3</button>
+              <button type="button" data-size="4" class="size-btn px-1.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-[#102a43] text-white">4×4</button>
+              <button type="button" data-size="5" class="size-btn px-1.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">5×5</button>
+              <button type="button" data-size="6" class="size-btn px-1.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">6×6</button>
+            </div>
+          </div>
+
+          <!-- Operazioni -->
+          <div class="flex flex-col gap-1">
+            <label for="ops-select" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Operazioni</label>
+            <select id="ops-select" class="px-2.5 py-1.5 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">
+              <option value="add">Solo addizioni (+)</option>
+              <option value="sub">Solo sottrazioni (−)</option>
+              <option value="addsub" selected>Addizioni e sottrazioni (+ −)</option>
+              <option value="addsubmul">Add., sottr. e molt. (+ − ×)</option>
+            </select>
+          </div>
+
+          <!-- Livello -->
+          <div class="flex flex-col gap-1">
+            <label for="difficulty-select" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Difficoltà</label>
+            <select id="difficulty-select" class="px-2.5 py-1.5 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">
+              <option value="easy">Livello: Facile</option>
+              <option value="medium">Livello: Medio</option>
+              <option value="hard">Livello: Difficile</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- COLONNA DESTRA: Griglia KenKen + Tastierino + Pulsanti -->
+        <div class="flex flex-col items-center justify-center">
+          <!-- Griglia KenKen -->
+          <div id="kenken-board" class="kenken-grid mb-3" style="max-width: 335px;"></div>
+
+          <!-- Tastierino numerico per tablet/bambini -->
+          <div id="numpad" class="no-print flex flex-wrap items-center justify-center gap-1.5 mb-3"></div>
+
+          <!-- Pulsanti di azione -->
+          <div class="no-print grid grid-cols-2 sm:grid-cols-5 gap-2 w-full max-w-2xl">
+            <button id="btn-check" type="button" class="px-2.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Controlla
+            </button>
+            <button id="btn-restart" type="button" class="px-2.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Ricomincia
+            </button>
+            <button id="btn-solve" type="button" class="px-2.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Soluzione
+            </button>
+            <button id="btn-new" type="button" class="px-2.5 py-2.5 rounded-xl bg-[#102a43] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Nuovo gioco
+            </button>
+            <button id="btn-print" type="button" class="px-2.5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer col-span-2 sm:col-span-1">
+              Stampa
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('kenken-board');
+    const numpadEl = document.getElementById('numpad');
+    const timerEl = document.getElementById('timer');
+    const lumiMsg = document.getElementById('lumi-msg');
+    const opsSelect = document.getElementById('ops-select');
+    const difficultySelect = document.getElementById('difficulty-select');
+    const printSubtitle = document.getElementById('print-subtitle');
+
+    let currentSize = 4;
+    let solution = [];
+    let cages = [];
+    let cellCageMap = [];
+    let userBoard = [];
+    let selectedCell = null;
+    let timerInterval = null;
+    let seconds = 0;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateLatinSquare(n) {
+      const base = [];
+      for (let r = 0; r < n; r++) {
+        const row = [];
+        for (let c = 0; c < n; c++) {
+          row.push(((r + c) % n) + 1);
+        }
+        base.push(row);
+      }
+      const digits = shuffle(Array.from({ length: n }, (_, i) => i + 1));
+      const rowOrder = shuffle(Array.from({ length: n }, (_, i) => i));
+      const colOrder = shuffle(Array.from({ length: n }, (_, i) => i));
+
+      return rowOrder.map((r) => colOrder.map((c) => digits[base[r][c] - 1]));
+    }
+
+    function generateCages(n, opsMode, diff) {
+      const assigned = Array.from({ length: n }, () => Array(n).fill(-1));
+      const resultCages = [];
+
+      let maxCageSize = 2;
+      if (opsMode === 'sub') {
+        maxCageSize = 2;
+      } else if (diff === 'easy') {
+        maxCageSize = 2;
+      } else if (diff === 'medium') {
+        maxCageSize = Math.min(3, n);
+      } else {
+        maxCageSize = Math.min(4, n);
+      }
+
+      const dirs = [
+        [0, 1],
+        [1, 0],
+        [0, -1],
+        [-1, 0],
+      ];
+
+      let cageId = 0;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (assigned[r][c] !== -1) continue;
+
+          let targetSize = 1;
+          if (opsMode === 'sub') {
+            targetSize = 2;
+          } else if (diff === 'easy') {
+            targetSize = Math.random() < 0.25 ? 1 : 2;
+          } else if (diff === 'medium') {
+            targetSize = Math.random() < 0.15 ? 1 : (Math.random() < 0.65 ? 2 : maxCageSize);
+          } else {
+            targetSize = Math.random() < 0.1 ? 1 : (Math.random() < 0.4 ? 2 : maxCageSize);
+          }
+
+          const cells = [[r, c]];
+          assigned[r][c] = cageId;
+
+          while (cells.length < targetSize) {
+            const candidates = [];
+            for (const [cr, cc] of cells) {
+              for (const [dr, dc] of dirs) {
+                const nr = cr + dr;
+                const nc = cc + dc;
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && assigned[nr][nc] === -1) {
+                  candidates.push([nr, nc]);
+                }
+              }
+            }
+            if (candidates.length === 0) break;
+            const [nr, nc] = candidates[Math.floor(Math.random() * candidates.length)];
+            assigned[nr][nc] = cageId;
+            cells.push([nr, nc]);
+          }
+
+          cells.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+          const values = cells.map(([cr, cc]) => solution[cr][cc]);
+          const clue = buildClue(values, opsMode);
+
+          resultCages.push({
+            id: cageId,
+            cells,
+            clueText: clue.text,
+            op: clue.op,
+            target: clue.target,
+          });
+          cageId++;
+        }
+      }
+
+      return { resultCages, assigned };
+    }
+
+    function buildClue(values, opsMode) {
+      if (values.length === 1) {
+        return { op: '=', target: values[0], text: `${values[0]}` };
+      }
+
+      const sum = values.reduce((a, b) => a + b, 0);
+      const prod = values.reduce((a, b) => a * b, 1);
+      const diff = values.length === 2 ? Math.abs(values[0] - values[1]) : null;
+
+      let choices = ['add'];
+      if (opsMode === 'sub') {
+        choices = diff !== null ? ['sub'] : ['add'];
+      } else if (opsMode === 'addsub') {
+        choices = diff !== null ? ['add', 'sub'] : ['add'];
+      } else if (opsMode === 'addsubmul') {
+        choices = diff !== null ? ['add', 'sub', 'mul'] : ['add', 'mul'];
+      }
+
+      const chosen = choices[Math.floor(Math.random() * choices.length)];
+      if (chosen === 'add') return { op: '+', target: sum, text: `${sum}+` };
+      if (chosen === 'sub') return { op: '-', target: diff, text: `${diff}−` };
+      return { op: '*', target: prod, text: `${prod}×` };
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      seconds = 0;
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateTimerText();
+      }, 1000);
+    }
+
+    function updateTimerText() {
+      const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timerEl.textContent = `${h}:${m}:${s}`;
+    }
+
+    function newGame() {
+      const opsMode = opsSelect.value;
+      const diff = difficultySelect.value;
+
+      solution = generateLatinSquare(currentSize);
+      const generated = generateCages(currentSize, opsMode, diff);
+      cages = generated.resultCages;
+      cellCageMap = generated.assigned;
+      userBoard = Array.from({ length: currentSize }, () => Array(currentSize).fill(0));
+      selectedCell = null;
+
+      const opsLabel = opsSelect.options[opsSelect.selectedIndex].text;
+      const diffLabel = difficultySelect.options[difficultySelect.selectedIndex].text;
+      printSubtitle.textContent = `Griglia ${currentSize}×${currentSize} — ${opsLabel} — ${diffLabel}`;
+
+      lumiMsg.innerHTML = `Usa i numeri da <strong>1 a ${currentSize}</strong> una sola volta per riga e colonna. Osserva gli indizi nelle gabbie!`;
+
+      renderBoard();
+      renderNumpad();
+      startTimer();
+    }
+
+    function renderBoard() {
+      boardEl.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+      boardEl.style.maxWidth = currentSize >= 5 ? '385px' : '335px';
+      boardEl.innerHTML = '';
+
+      const clueMap = {};
+      cages.forEach((cage) => {
+        const [r, c] = cage.cells[0];
+        clueMap[`${r}-${c}`] = cage.clueText;
+      });
+
+      for (let r = 0; r < currentSize; r++) {
+        for (let c = 0; c < currentSize; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'kk-cell';
+          const myCage = cellCageMap[r][c];
+
+          if (r === 0 || cellCageMap[r - 1][c] !== myCage) cell.classList.add('cage-top');
+          if (c === currentSize - 1 || cellCageMap[r][c + 1] !== myCage) cell.classList.add('cage-right');
+          if (r === currentSize - 1 || cellCageMap[r + 1][c] !== myCage) cell.classList.add('cage-bottom');
+          if (c === 0 || cellCageMap[r][c - 1] !== myCage) cell.classList.add('cage-left');
+
+          if (clueMap[`${r}-${c}`]) {
+            const clueSpan = document.createElement('span');
+            clueSpan.className = 'kk-clue';
+            clueSpan.textContent = clueMap[`${r}-${c}`];
+            cell.appendChild(clueSpan);
+          }
+
+          const valSpan = document.createElement('span');
+          valSpan.className = 'kk-val';
+          valSpan.textContent = userBoard[r][c] !== 0 ? userBoard[r][c] : '';
+          cell.appendChild(valSpan);
+
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+
+          cell.addEventListener('click', () => {
+            document.querySelectorAll('.kk-cell.selected').forEach((el) => el.classList.remove('selected'));
+            cell.classList.add('selected');
+            selectedCell = { r, c, el: cell };
+          });
+
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderNumpad() {
+      numpadEl.innerHTML = '';
+      for (let n = 1; n <= currentSize; n++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = n;
+        btn.className = 'w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-black text-base sm:text-lg border-2 border-sky-300 shadow-sm active:scale-95 transition cursor-pointer';
+        btn.addEventListener('click', () => fillSelected(n));
+        numpadEl.appendChild(btn);
+      }
+
+      const eraseBtn = document.createElement('button');
+      eraseBtn.type = 'button';
+      eraseBtn.textContent = 'Cancella';
+      eraseBtn.className = 'px-3.5 h-10 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-300 shadow-sm active:scale-95 transition cursor-pointer';
+      eraseBtn.addEventListener('click', () => fillSelected(0));
+      numpadEl.appendChild(eraseBtn);
+    }
+
+    function fillSelected(num) {
+      if (!selectedCell) return;
+      const { r, c, el } = selectedCell;
+      userBoard[r][c] = num;
+      const valSpan = el.querySelector('.kk-val');
+      if (valSpan) valSpan.textContent = num !== 0 ? num : '';
+      el.classList.remove('correct', 'wrong');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!selectedCell) return;
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= currentSize) {
+        fillSelected(num);
+      } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+        fillSelected(0);
+      }
+    });
+
+    function isCageValid(cage) {
+      const vals = cage.cells.map(([r, c]) => userBoard[r][c]);
+      if (vals.some((v) => v === 0)) return null;
+
+      if (cage.op === '=') return vals[0] === cage.target;
+      if (cage.op === '+') return vals.reduce((a, b) => a + b, 0) === cage.target;
+      if (cage.op === '-') return vals.length === 2 && Math.abs(vals[0] - vals[1]) === cage.target;
+      if (cage.op === '*') return vals.reduce((a, b) => a * b, 1) === cage.target;
+      return true;
+    }
+
+    // Controlla secondo le regole del KenKen (accetta qualsiasi soluzione valida)
+    document.getElementById('btn-check').addEventListener('click', () => {
+      const n = currentSize;
+      const wrongCells = new Set();
+      let empties = 0;
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (userBoard[r][c] === 0) empties++;
+        }
+      }
+
+      for (let r = 0; r < n; r++) {
+        const counts = {};
+        for (let c = 0; c < n; c++) {
+          const v = userBoard[r][c];
+          if (v !== 0) counts[v] = (counts[v] || 0) + 1;
+        }
+        for (let c = 0; c < n; c++) {
+          const v = userBoard[r][c];
+          if (v !== 0 && counts[v] > 1) wrongCells.add(`${r}-${c}`);
+        }
+      }
+
+      for (let c = 0; c < n; c++) {
+        const counts = {};
+        for (let r = 0; r < n; r++) {
+          const v = userBoard[r][c];
+          if (v !== 0) counts[v] = (counts[v] || 0) + 1;
+        }
+        for (let r = 0; r < n; r++) {
+          const v = userBoard[r][c];
+          if (v !== 0 && counts[v] > 1) wrongCells.add(`${r}-${c}`);
+        }
+      }
+
+      cages.forEach((cage) => {
+        if (isCageValid(cage) === false) {
+          cage.cells.forEach(([r, c]) => wrongCells.add(`${r}-${c}`));
+        }
+      });
+
+      document.querySelectorAll('.kk-cell').forEach((cell) => {
+        const r = Number(cell.dataset.r);
+        const c = Number(cell.dataset.c);
+        cell.classList.remove('correct', 'wrong', 'selected');
+        if (userBoard[r][c] === 0) return;
+
+        if (wrongCells.has(`${r}-${c}`)) {
+          cell.classList.add('wrong');
+        } else {
+          cell.classList.add('correct');
+        }
+      });
+
+      selectedCell = null;
+      const errors = wrongCells.size;
+
+      if (errors === 0 && empties === 0) {
+        clearInterval(timerInterval);
+        lumiMsg.innerHTML = '<strong>🎉 Bravissimo Detective!</strong> Hai risolto tutto il KenKen rispettando tutte le regole!';
+      } else if (errors > 0) {
+        lumiMsg.innerHTML = `Ci sono <strong>${errors}</strong> caselle in rosso da correggere (duplicati o gabbia non valida). Riprova!`;
+      } else {
+        lumiMsg.innerHTML = `Ottimo lavoro! Mancano ancora <strong>${empties}</strong> caselle da completare.`;
+      }
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      userBoard = Array.from({ length: currentSize }, () => Array(currentSize).fill(0));
+      selectedCell = null;
+      renderBoard();
+      startTimer();
+      lumiMsg.innerHTML = 'Griglia svuotata! Ripartiamo da capo.';
+    });
+
+    document.getElementById('btn-solve').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      userBoard = solution.map((r) => [...r]);
+      selectedCell = null;
+      renderBoard();
+      lumiMsg.innerHTML = 'Ecco la soluzione completa! Clicca su <strong>Nuovo gioco</strong> per riprovare.';
+    });
+
+    document.getElementById('btn-new').addEventListener('click', newGame);
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    document.querySelectorAll('.size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.size-btn').forEach((b) => {
+          b.className = 'size-btn px-1.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'size-btn px-1.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-[#102a43] text-white';
+        currentSize = Number(btn.dataset.size);
+        newGame();
+      });
+    });
+
+    opsSelect.addEventListener('change', newGame);
+    difficultySelect.addEventListener('change', newGame);
+
+    newGame();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CruciMath - I Detective dei Numeri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f1f7fd;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(186, 230, 253, 0.45) 0%, transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(204, 251, 241, 0.55) 0%, transparent 28%),
+        radial-gradient(rgba(14, 116, 144, 0.04) 1.5px, transparent 1.5px);
+      background-size: auto, auto, 24px 24px;
+      color: #102a43;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Ottimizzazione per stare tutto dentro lo schermo di un tablet */
+    .tablet-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 0.6rem 0.75rem;
+      box-sizing: border-box;
+      justify-content: center;
+    }
+
+    .lumi-panel {
+      background-color: #EEF6F6;
+    }
+
+    .cm-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(4px, 1vw, 7px);
+      width: 100%;
+      max-width: 345px;
+      margin: 0 auto;
+    }
+
+    .cm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(1.1rem, 3vw, 1.55rem);
+      user-select: none;
+      transition: transform 0.12s, background-color 0.15s, border-color 0.15s;
+    }
+
+    .cm-block {
+      background-color: transparent;
+    }
+
+    .cm-op {
+      background-color: #e2e8f0;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      font-weight: 900;
+    }
+
+    .cm-num {
+      background-color: #ffffff;
+      color: #0284c7;
+      border: 2.5px solid #94a3b8;
+      cursor: pointer;
+    }
+
+    .cm-num.given {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      cursor: default;
+    }
+
+    .cm-num.result {
+      background-color: #fffbeb;
+      border-color: #fbbf24;
+      color: #b45309;
+    }
+
+    .cm-num.result.given {
+      background-color: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .cm-num.selected {
+      background-color: #fef08a !important;
+      border-color: #f59e0b !important;
+      outline: 3px solid #f59e0b;
+      outline-offset: -2px;
+      transform: scale(1.04);
+      z-index: 2;
+    }
+
+    .cm-num.correct {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #166534 !important;
+    }
+
+    .cm-num.wrong {
+      background-color: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #991b1b !important;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; padding: 0 !important; }
+      .main-layout { display: block !important; }
+      .cm-num.selected { background: white !important; outline: none !important; }
+      .print-title { display: block !important; }
+    }
+    .print-title { display: none; }
+  </style>
+</head>
+<body>
+  <div class="tablet-container">
+
+    <!-- Barra superiore compatta -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2">
+        <a
+          href="home.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50 font-bold text-xs sm:text-sm shadow-sm transition"
+        >
+          ← Torna alla Home
+        </a>
+        <a
+          href="index.html?tab=giochi"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border-2 border-amber-200 hover:bg-amber-100 font-bold text-xs sm:text-sm shadow-sm transition"
+        >
+          🎮 Tutti i Giochi
+        </a>
+      </div>
+
+      <div class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 text-xs sm:text-sm shadow-sm">
+        ⭐ Punti: <span id="score" class="text-emerald-700 font-black">0</span>
+      </div>
+    </div>
+
+    <!-- Intestazione solo stampa -->
+    <div class="print-title text-center mb-4">
+      <h1 class="text-2xl font-extrabold">CruciMath dei Detective</h1>
+      <p id="print-subtitle" class="text-sm text-slate-600"></p>
+    </div>
+
+    <!-- Card principale a 2 colonne -->
+    <div class="bg-white/95 backdrop-blur rounded-3xl border border-teal-100 shadow-md p-3.5 sm:p-5">
+      <div class="main-layout grid grid-cols-1 md:grid-cols-[265px_1fr] gap-4 items-center">
+
+        <!-- COLONNA SINISTRA: Lumi CruciMath + Spiegazione + Livello -->
+        <aside class="no-print lumi-panel flex flex-col gap-3 rounded-2xl border border-teal-200/70 p-3 text-center">
+          <div class="flex flex-col items-center">
+            <img
+              src="@LUMI_CRUCIMATH.jpg"
+              alt="Lumi CruciMath"
+              class="w-40 md:w-48 max-h-[215px] object-contain"
+            />
+            <div class="font-extrabold text-teal-800 text-[11px] uppercase tracking-wider mt-1 mb-1">
+              CruciMath • Cruciverba dei Numeri
+            </div>
+            <p id="lumi-msg" class="text-xs sm:text-[13px] text-slate-700 leading-snug">
+              Completa le caselle vuote: tutte le operazioni in <strong>orizzontale</strong> e in <strong>verticale</strong> devono essere giuste!
+            </p>
+          </div>
+
+          <hr class="border-teal-200/70" />
+
+          <!-- Selettore Livello -->
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Livello</span>
+            <div class="grid grid-cols-3 md:grid-cols-1 gap-1 bg-white p-1 rounded-xl border border-slate-200/80">
+              <button type="button" data-diff="easy" class="diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#102a43] text-white">Facile (+)</button>
+              <button type="button" data-diff="medium" class="diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">Medio (+ −)</button>
+              <button type="button" data-diff="hard" class="diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">Difficile (+ − ×)</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- COLONNA DESTRA: Griglia CruciMath + Tastierino + Pulsanti -->
+        <div class="flex flex-col items-center justify-center">
+          <!-- Griglia CruciMath 5x5 -->
+          <div id="cm-board" class="cm-grid mb-3"></div>
+
+          <!-- Tastierino numerico per tablet/LIM -->
+          <div id="numpad" class="no-print flex flex-wrap items-center justify-center gap-1.5 max-w-xl mx-auto mb-3"></div>
+
+          <!-- Pulsanti di azione -->
+          <div class="no-print grid grid-cols-2 sm:grid-cols-5 gap-2 w-full max-w-2xl">
+            <button id="btn-check" type="button" class="px-2.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Controlla
+            </button>
+            <button id="btn-hint" type="button" class="px-2.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Aiuto
+            </button>
+            <button id="btn-restart" type="button" class="px-2.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Ricomincia
+            </button>
+            <button id="btn-new" type="button" class="px-2.5 py-2.5 rounded-xl bg-[#102a43] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              Nuova sfida
+            </button>
+            <button id="btn-print" type="button" class="px-2.5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer col-span-2 sm:col-span-1">
+              Stampa
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('cm-board');
+    const numpadEl = document.getElementById('numpad');
+    const lumiMsg = document.getElementById('lumi-msg');
+    const scoreEl = document.getElementById('score');
+    const printSubtitle = document.getElementById('print-subtitle');
+
+    let currentDiff = 'easy';
+    let score = 0;
+    let solvedCurrent = false;
+    let selectedCell = null;
+
+    let solution = {};
+    let givenKeys = new Set();
+    let userValues = {};
+    let ops = {};
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function compute(a, op, b) {
+      if (op === '+') return a + b;
+      if (op === '−') return a - b;
+      return a * b;
+    }
+
+    function generatePuzzle() {
+      let valid = false;
+      let tries = 0;
+
+      while (!valid && tries < 200) {
+        tries++;
+        const allowedOps =
+          currentDiff === 'easy'
+            ? ['+']
+            : currentDiff === 'medium'
+            ? ['+', '−']
+            : ['+', '−', '×'];
+
+        const pickOp = () => allowedOps[Math.floor(Math.random() * allowedOps.length)];
+        const opH0 = pickOp();
+        const opH2 = pickOp();
+        const opV0 = pickOp();
+        const opV2 = pickOp();
+
+        const maxBase = currentDiff === 'hard' ? 7 : 10;
+        const a = randInt(2, maxBase);
+        const b = randInt(1, maxBase);
+        const c = randInt(2, maxBase);
+        const d = randInt(1, maxBase);
+
+        const r0 = compute(a, opH0, b);
+        const r2 = compute(c, opH2, d);
+        const c0 = compute(a, opV0, c);
+        const c2 = compute(b, opV2, d);
+
+        const resFromH = compute(c0, opH0, c2);
+        const resFromV = compute(r0, opV0, r2);
+
+        if (r0 > 0 && r2 > 0 && c0 > 0 && c2 > 0 && resFromH > 0 && resFromH === resFromV && resFromH <= 99) {
+          ops = { opH0, opH2, opV0, opV2 };
+          solution = {
+            '0,0': a,  '0,2': b,  '0,4': r0,
+            '2,0': c,  '2,2': d,  '2,4': r2,
+            '4,0': c0, '4,2': c2, '4,4': resFromH,
+          };
+          valid = true;
+        }
+      }
+
+      if (!valid) {
+        const a = randInt(2, 8), b = randInt(1, 7), c = randInt(2, 8), d = randInt(1, 7);
+        ops = { opH0: '+', opH2: '+', opV0: '+', opV2: '+' };
+        solution = {
+          '0,0': a,     '0,2': b,     '0,4': a + b,
+          '2,0': c,     '2,2': d,     '2,4': c + d,
+          '4,0': a + c, '4,2': b + d, '4,4': a + b + c + d,
+        };
+      }
+
+      const allKeys = Object.keys(solution);
+      const numGiven = currentDiff === 'easy' ? 5 : currentDiff === 'medium' ? 4 : 3;
+      const shuffled = [...allKeys].sort(() => Math.random() - 0.5);
+      givenKeys = new Set(shuffled.slice(0, numGiven));
+
+      userValues = {};
+      allKeys.forEach((k) => {
+        userValues[k] = givenKeys.has(k) ? String(solution[k]) : '';
+      });
+
+      selectedCell = null;
+      solvedCurrent = false;
+
+      const labelMap = { easy: 'Facile (+)', medium: 'Medio (+ −)', hard: 'Difficile (+ − ×)' };
+      printSubtitle.textContent = `Livello: ${labelMap[currentDiff]}`;
+      lumiMsg.innerHTML = 'Tocca una casella bianca e inserisci il numero giusto per far tornare tutti i conti!';
+
+      renderBoard();
+    }
+
+    function getOpAt(r, c) {
+      if (r === 0 && c === 1) return ops.opH0;
+      if (r === 0 && c === 3) return '=';
+      if (r === 1 && c === 0) return ops.opV0;
+      if (r === 1 && c === 2) return ops.opV2;
+      if (r === 1 && c === 4) return ops.opV0;
+      if (r === 2 && c === 1) return ops.opH2;
+      if (r === 2 && c === 3) return '=';
+      if (r === 3 && c === 0) return '=';
+      if (r === 3 && c === 2) return '=';
+      if (r === 3 && c === 4) return '=';
+      if (r === 4 && c === 1) return ops.opH0;
+      if (r === 4 && c === 3) return '=';
+      return null;
+    }
+
+    function renderBoard() {
+      boardEl.innerHTML = '';
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement('div');
+          const key = `${r},${c}`;
+
+          if (r % 2 === 0 && c % 2 === 0) {
+            const isGiven = givenKeys.has(key);
+            const isResult = r === 4 || c === 4;
+            cell.className = 'cm-cell cm-num' + (isGiven ? ' given' : '') + (isResult ? ' result' : '');
+            cell.textContent = userValues[key] || '';
+            cell.dataset.key = key;
+
+            if (!isGiven) {
+              cell.addEventListener('click', () => {
+                document.querySelectorAll('.cm-num.selected').forEach((el) => el.classList.remove('selected'));
+                cell.classList.add('selected');
+                selectedCell = { key, el: cell };
+              });
+            }
+          } else {
+            const symbol = getOpAt(r, c);
+            if (symbol) {
+              cell.className = 'cm-cell cm-op';
+              cell.textContent = symbol;
+            } else {
+              cell.className = 'cm-cell cm-block';
+            }
+          }
+
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderNumpad() {
+      numpadEl.innerHTML = '';
+      for (let i = 0; i <= 9; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i;
+        btn.className = 'w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-black text-base sm:text-lg border-2 border-sky-300 shadow-sm active:scale-95 transition cursor-pointer';
+        btn.addEventListener('click', () => appendDigit(String(i)));
+        numpadEl.appendChild(btn);
+      }
+
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.textContent = '⌫';
+      backBtn.title = 'Cancella';
+      backBtn.className = 'px-3.5 h-10 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base sm:text-lg border-2 border-slate-300 shadow-sm active:scale-95 transition cursor-pointer';
+      backBtn.addEventListener('click', eraseDigit);
+      numpadEl.appendChild(backBtn);
+    }
+
+    function appendDigit(d) {
+      if (!selectedCell || solvedCurrent) return;
+      const { key, el } = selectedCell;
+      if ((userValues[key] || '').length >= 2) return;
+      userValues[key] = (userValues[key] || '') + d;
+      el.textContent = userValues[key];
+      el.classList.remove('correct', 'wrong');
+    }
+
+    function eraseDigit() {
+      if (!selectedCell || solvedCurrent) return;
+      const { key, el } = selectedCell;
+      userValues[key] = (userValues[key] || '').slice(0, -1);
+      el.textContent = userValues[key];
+      el.classList.remove('correct', 'wrong');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') {
+        appendDigit(e.key);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        eraseDigit();
+      } else if (e.key === 'Enter') {
+        checkBoard();
+      }
+    });
+
+    function checkBoard() {
+      let errors = 0;
+      let empties = 0;
+
+      document.querySelectorAll('.cm-num:not(.given)').forEach((cell) => {
+        const key = cell.dataset.key;
+        cell.classList.remove('correct', 'wrong', 'selected');
+        const val = userValues[key];
+        if (!val) {
+          empties++;
+        } else if (parseInt(val, 10) === solution[key]) {
+          cell.classList.add('correct');
+        } else {
+          cell.classList.add('wrong');
+          errors++;
+        }
+      });
+
+      selectedCell = null;
+
+      if (errors === 0 && empties === 0) {
+        if (!solvedCurrent) {
+          solvedCurrent = true;
+          score += 10;
+          scoreEl.textContent = score;
+        }
+        lumiMsg.innerHTML = '<strong>🎉 Bravissimo Detective!</strong> Hai completato tutto il CruciMath! +10 punti!';
+      } else if (errors > 0) {
+        lumiMsg.innerHTML = `Ci sono <strong>${errors}</strong> caselle in rosso da correggere. Riprova!`;
+      } else {
+        lumiMsg.innerHTML = `Fin qui tutto giusto! Mancano ancora <strong>${empties}</strong> caselle da riempire.`;
+      }
+    }
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (solvedCurrent) return;
+      const targets = Object.keys(solution).filter(
+        (k) => !givenKeys.has(k) && parseInt(userValues[k], 10) !== solution[k]
+      );
+      if (targets.length === 0) return;
+
+      const key = targets[0];
+      userValues[key] = String(solution[key]);
+      const cellEl = document.querySelector(`.cm-num[data-key="${key}"]`);
+      if (cellEl) {
+        cellEl.textContent = userValues[key];
+        cellEl.classList.remove('wrong', 'selected');
+        cellEl.classList.add('correct');
+      }
+      lumiMsg.innerHTML = `💡 Ecco un indizio: nella casella evidenziata va il numero <strong>${solution[key]}</strong>!`;
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      Object.keys(solution).forEach((k) => {
+        if (!givenKeys.has(k)) userValues[k] = '';
+      });
+      selectedCell = null;
+      solvedCurrent = false;
+      renderBoard();
+      lumiMsg.innerHTML = 'Griglia ripulita! Ripartiamo da zero.';
+    });
+
+    document.getElementById('btn-check').addEventListener('click', checkBoard);
+    document.getElementById('btn-new').addEventListener('click', generatePuzzle);
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach((b) => {
+          b.className = 'diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'diff-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#102a43] text-white';
+        currentDiff = btn.dataset.diff;
+        generatePuzzle();
+      });
+    });
+
+    renderNumpad();
+    generatePuzzle();
+  </script>
+</body>
+</html>
+

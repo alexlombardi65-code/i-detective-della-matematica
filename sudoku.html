@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku dei Detective - I Detective dei Numeri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f1f7fd;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(186, 230, 253, 0.45) 0%, transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(224, 242, 254, 0.65) 0%, transparent 28%),
+        radial-gradient(rgba(14, 116, 144, 0.04) 1.5px, transparent 1.5px);
+      background-size: auto, auto, 24px 24px;
+      color: #102a43;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Ottimizzazione per stare tutto dentro lo schermo di un tablet */
+    .tablet-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 0.6rem 0.75rem;
+      box-sizing: border-box;
+      justify-content: center;
+    }
+
+    .sudoku-grid {
+      display: grid;
+      border: 3px solid #102a43;
+      background-color: #102a43;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(16, 42, 67, 0.09);
+      width: 100%;
+    }
+
+    .sudoku-cell {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(1.2rem, 3.2vw, 1.75rem);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s, color 0.15s;
+      aspect-ratio: 1 / 1;
+      min-width: 42px;
+      min-height: 42px;
+    }
+
+    .sudoku-cell.given {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      cursor: default;
+    }
+
+    .sudoku-cell.user-val {
+      color: #0284c7;
+    }
+
+    .sudoku-cell.selected {
+      background-color: #fef08a !important;
+      outline: 3px solid #f59e0b;
+      outline-offset: -3px;
+      z-index: 2;
+    }
+
+    .sudoku-cell.correct {
+      background-color: #dcfce7 !important;
+      color: #166534 !important;
+    }
+
+    .sudoku-cell.wrong {
+      background-color: #fee2e2 !important;
+      color: #991b1b !important;
+    }
+
+    /* Bordi spessi per i blocchi interni */
+    .b-right { border-right: 3px solid #102a43 !important; }
+    .b-bottom { border-bottom: 3px solid #102a43 !important; }
+
+    /* Sfondo del pannello di Lumi identico a @LUMI_SUDOKU.jpg */
+    .lumi-panel {
+      background-color: #EEF6F6;
+    }
+
+    /* Stampa pulita */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; padding: 0 !important; }
+      .main-layout { display: block !important; }
+      .sudoku-grid { box-shadow: none !important; max-width: 420px !important; }
+      .sudoku-cell.selected { background: white !important; outline: none !important; }
+      .print-title { display: block !important; }
+    }
+    .print-title { display: none; }
+  </style>
+</head>
+<body>
+  <div class="tablet-container">
+
+    <!-- Barra superiore compatta -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2">
+        <a
+          href="home.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50 font-bold text-xs sm:text-sm shadow-sm transition"
+        >
+          ← Torna alla Home
+        </a>
+        <a
+          href="index.html?tab=giochi"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border-2 border-amber-200 hover:bg-amber-100 font-bold text-xs sm:text-sm shadow-sm transition"
+        >
+          🎮 Tutti i Giochi
+        </a>
+      </div>
+
+      <div class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 text-xs sm:text-sm shadow-sm">
+        ⏱️ Tempo: <span id="timer" class="font-mono text-[#102a43]">00:00:00</span>
+      </div>
+    </div>
+
+    <!-- Intestazione solo per la stampa -->
+    <div class="print-title text-center mb-4">
+      <h1 class="text-2xl font-extrabold">Sudoku dei Detective</h1>
+      <p id="print-subtitle" class="text-sm text-slate-600"></p>
+    </div>
+
+    <!-- Card principale a 2 colonne -->
+    <div class="bg-white/95 backdrop-blur rounded-3xl border border-sky-100 shadow-md p-3.5 sm:p-5">
+      <div class="main-layout grid grid-cols-1 md:grid-cols-[265px_1fr] gap-4 items-center">
+
+        <!-- COLONNA SINISTRA: Lumi Sudoku + Spiegazione + Controlli -->
+        <aside class="no-print lumi-panel flex flex-col gap-3 rounded-2xl border border-sky-200/80 p-3 text-center">
+          <div class="flex flex-col items-center">
+            <img
+              src="@LUMI_SUDOKU.jpg"
+              alt="Lumi Sudoku"
+              class="w-40 md:w-48 max-h-[210px] object-contain"
+            />
+            <div class="font-extrabold text-teal-800 text-[11px] uppercase tracking-wider mt-1 mb-1">
+              Sudoku dei Detective
+            </div>
+            <p id="lumi-msg" class="text-xs sm:text-[13px] text-slate-700 leading-snug">
+              Completa il <strong>4×4</strong>: ogni numero compare <strong>una sola volta</strong> per riga, colonna e riquadro!
+            </p>
+          </div>
+
+          <hr class="border-sky-200/70" />
+
+          <!-- Selettore Dimensione -->
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Dimensione griglia</span>
+            <div class="grid grid-cols-3 gap-1 bg-white p-1 rounded-xl border border-slate-200/80">
+              <button type="button" data-size="4" class="size-btn px-2 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#102a43] text-white">4×4</button>
+              <button type="button" data-size="5" class="size-btn px-2 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">5×5</button>
+              <button type="button" data-size="6" class="size-btn px-2 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100">6×6</button>
+            </div>
+          </div>
+
+          <!-- Selettore Difficoltà -->
+          <div class="flex flex-col gap-1.5">
+            <label for="difficulty-select" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Difficoltà</label>
+            <select id="difficulty-select" class="px-3 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+              <option value="easy">Livello: Facile</option>
+              <option value="medium">Livello: Medio</option>
+              <option value="hard">Livello: Difficile</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- COLONNA DESTRA: Griglia Sudoku + Tastierino + Pulsanti -->
+        <div class="flex flex-col items-center justify-center">
+          <!-- Griglia Sudoku -->
+          <div id="sudoku-board" class="sudoku-grid mb-3.5" style="max-width: 340px;"></div>
+
+          <!-- Tastierino numerico compatto -->
+          <div id="numpad" class="no-print flex flex-wrap items-center justify-center gap-1.5 mb-3.5"></div>
+
+          <!-- Pulsanti di azione -->
+          <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-lg">
+            <button id="btn-check" type="button" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Controlla
+            </button>
+            <button id="btn-restart" type="button" class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Ricomincia
+            </button>
+            <button id="btn-new" type="button" class="px-3 py-2.5 rounded-xl bg-[#102a43] hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Nuovo gioco
+            </button>
+            <button id="btn-print" type="button" class="px-3 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              Stampa
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('sudoku-board');
+    const numpadEl = document.getElementById('numpad');
+    const timerEl = document.getElementById('timer');
+    const lumiMsg = document.getElementById('lumi-msg');
+    const difficultySelect = document.getElementById('difficulty-select');
+    const printSubtitle = document.getElementById('print-subtitle');
+
+    let currentSize = 4;
+    let solution = [];
+    let initialPuzzle = [];
+    let userBoard = [];
+    let selectedCell = null;
+    let timerInterval = null;
+    let seconds = 0;
+
+    const baseSolutions = {
+      4: [
+        [1, 2, 3, 4],
+        [3, 4, 1, 2],
+        [2, 1, 4, 3],
+        [4, 3, 2, 1],
+      ],
+      5: [
+        [1, 2, 3, 4, 5],
+        [2, 3, 4, 5, 1],
+        [3, 4, 5, 1, 2],
+        [4, 5, 1, 2, 3],
+        [5, 1, 2, 3, 4],
+      ],
+      6: [
+        [1, 2, 3, 4, 5, 6],
+        [4, 5, 6, 1, 2, 3],
+        [2, 3, 1, 5, 6, 4],
+        [5, 6, 4, 2, 3, 1],
+        [3, 1, 2, 6, 4, 5],
+        [6, 4, 5, 3, 1, 2],
+      ],
+    };
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateSolution(size) {
+      const base = baseSolutions[size].map((r) => [...r]);
+      const digits = shuffleArray(Array.from({ length: size }, (_, i) => i + 1));
+      const mapped = base.map((row) => row.map((val) => digits[val - 1]));
+
+      if (size === 5) {
+        const rowOrder = shuffleArray([0, 1, 2, 3, 4]);
+        const colOrder = shuffleArray([0, 1, 2, 3, 4]);
+        return rowOrder.map((r) => colOrder.map((c) => mapped[r][c]));
+      }
+      return mapped;
+    }
+
+    function getEmptyCount(size, diff) {
+      const total = size * size;
+      if (diff === 'easy') return Math.round(total * 0.42);
+      if (diff === 'medium') return Math.round(total * 0.54);
+      return Math.round(total * 0.65);
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      seconds = 0;
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateTimerText();
+      }, 1000);
+    }
+
+    function updateTimerText() {
+      const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timerEl.textContent = `${h}:${m}:${s}`;
+    }
+
+        // Controlla se inserire 'val' in (r, c) rispetta righe, colonne e riquadri
+    function isValidPlacement(board, r, c, val, size) {
+      for (let i = 0; i < size; i++) {
+        if (board[r][i] === val || board[i][c] === val) return false;
+      }
+      if (size === 4 || size === 6) {
+        const boxRows = 2;
+        const boxCols = size === 4 ? 2 : 3;
+        const br = Math.floor(r / boxRows) * boxRows;
+        const bc = Math.floor(c / boxCols) * boxCols;
+        for (let rr = br; rr < br + boxRows; rr++) {
+          for (let cc = bc; cc < bc + boxCols; cc++) {
+            if (board[rr][cc] === val) return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    // Conta le soluzioni possibili (si ferma appena ne trova 2 per essere velocissimo)
+    function countSolutions(board, size, limit = 2) {
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (board[r][c] === 0) {
+            let count = 0;
+            for (let v = 1; v <= size; v++) {
+              if (isValidPlacement(board, r, c, v, size)) {
+                board[r][c] = v;
+                count += countSolutions(board, size, limit - count);
+                board[r][c] = 0;
+                if (count >= limit) return count;
+              }
+            }
+            return count;
+          }
+        }
+      }
+      return 1;
+    }
+
+    function newGame() {
+      const diff = difficultySelect.value;
+      solution = generateSolution(currentSize);
+      initialPuzzle = solution.map((r) => [...r]);
+
+      const coords = [];
+      for (let r = 0; r < currentSize; r++) {
+        for (let c = 0; c < currentSize; c++) {
+          coords.push([r, c]);
+        }
+      }
+
+      const toHide = getEmptyCount(currentSize, diff);
+      let hidden = 0;
+
+      // Rimuove una casella alla volta SOLO se la soluzione resta unica
+      for (const [r, c] of shuffleArray(coords)) {
+        if (hidden >= toHide) break;
+        const backup = initialPuzzle[r][c];
+        initialPuzzle[r][c] = 0;
+
+        const copy = initialPuzzle.map((row) => [...row]);
+        if (countSolutions(copy, currentSize, 2) !== 1) {
+          initialPuzzle[r][c] = backup; // Ripristina: creava un'ambiguità!
+        } else {
+          hidden++;
+        }
+      }
+
+      userBoard = initialPuzzle.map((r) => [...r]);
+      selectedCell = null;
+
+      const diffLabel = difficultySelect.options[difficultySelect.selectedIndex].text;
+      printSubtitle.textContent = `Griglia ${currentSize}×${currentSize} — ${diffLabel}`;
+
+      if (currentSize === 5) {
+        lumiMsg.innerHTML = 'Nel <strong>5×5</strong> ogni numero da 1 a 5 compare una sola volta in ogni <strong>riga</strong> e <strong>colonna</strong>!';
+      } else {
+        lumiMsg.innerHTML = `Completa il <strong>${currentSize}×${currentSize}</strong>: ogni numero compare <strong>una sola volta</strong> per riga, colonna e riquadro!`;
+      }
+
+      renderBoard();
+      renderNumpad();
+      startTimer();
+    }
+
+
+    function renderBoard() {
+      boardEl.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+      boardEl.style.maxWidth = currentSize === 6 ? '390px' : '335px';
+      boardEl.innerHTML = '';
+
+      for (let r = 0; r < currentSize; r++) {
+        for (let c = 0; c < currentSize; c++) {
+          const cell = document.createElement('div');
+          const isGiven = initialPuzzle[r][c] !== 0;
+          const val = userBoard[r][c];
+
+          cell.className = 'sudoku-cell';
+          if (isGiven) cell.classList.add('given');
+          else cell.classList.add('user-val');
+
+          if (currentSize === 4) {
+            if (c === 1) cell.classList.add('b-right');
+            if (r === 1) cell.classList.add('b-bottom');
+          } else if (currentSize === 6) {
+            if (c === 2) cell.classList.add('b-right');
+            if (r === 1 || r === 3) cell.classList.add('b-bottom');
+          }
+
+          cell.textContent = val !== 0 ? val : '';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+
+          if (!isGiven) {
+            cell.addEventListener('click', () => {
+              document.querySelectorAll('.sudoku-cell.selected').forEach((el) => el.classList.remove('selected'));
+              cell.classList.add('selected');
+              selectedCell = { r, c, el: cell };
+            });
+          }
+
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderNumpad() {
+      numpadEl.innerHTML = '';
+      for (let n = 1; n <= currentSize; n++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = n;
+        btn.className = 'w-11 h-11 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-black text-lg border-2 border-sky-300 shadow-sm active:scale-95 transition cursor-pointer';
+        btn.addEventListener('click', () => fillSelected(n));
+        numpadEl.appendChild(btn);
+      }
+
+      const eraseBtn = document.createElement('button');
+      eraseBtn.type = 'button';
+      eraseBtn.textContent = 'Cancella';
+      eraseBtn.className = 'px-3.5 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border-2 border-slate-300 shadow-sm active:scale-95 transition cursor-pointer';
+      eraseBtn.addEventListener('click', () => fillSelected(0));
+      numpadEl.appendChild(eraseBtn);
+    }
+
+    function fillSelected(num) {
+      if (!selectedCell) return;
+      const { r, c, el } = selectedCell;
+      userBoard[r][c] = num;
+      el.textContent = num !== 0 ? num : '';
+      el.classList.remove('correct', 'wrong');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!selectedCell) return;
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= currentSize) {
+        fillSelected(num);
+      } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+        fillSelected(0);
+      }
+    });
+
+        // Controlla secondo le regole del Sudoku (accetta qualsiasi combinazione valida)
+    document.getElementById('btn-check').addEventListener('click', () => {
+      const n = currentSize;
+      const wrongCells = new Set();
+      let empties = 0;
+
+      // 1. Conta celle vuote
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (userBoard[r][c] === 0) empties++;
+        }
+      }
+
+      // 2. Controlla duplicati in ogni riga
+      for (let r = 0; r < n; r++) {
+        const counts = {};
+        for (let c = 0; c < n; c++) {
+          const v = userBoard[r][c];
+          if (v !== 0) counts[v] = (counts[v] || 0) + 1;
+        }
+        for (let c = 0; c < n; c++) {
+          const v = userBoard[r][c];
+          if (v !== 0 && counts[v] > 1) wrongCells.add(`${r}-${c}`);
+        }
+      }
+
+      // 3. Controlla duplicati in ogni colonna
+      for (let c = 0; c < n; c++) {
+        const counts = {};
+        for (let r = 0; r < n; r++) {
+          const v = userBoard[r][c];
+          if (v !== 0) counts[v] = (counts[v] || 0) + 1;
+        }
+        for (let r = 0; r < n; r++) {
+          const v = userBoard[r][c];
+          if (v !== 0 && counts[v] > 1) wrongCells.add(`${r}-${c}`);
+        }
+      }
+
+      // 4. Controlla duplicati nei riquadri (4x4 -> 2x2, 6x6 -> 2x3)
+      if (n === 4 || n === 6) {
+        const boxRows = 2;
+        const boxCols = n === 4 ? 2 : 3;
+        for (let br = 0; br < n; br += boxRows) {
+          for (let bc = 0; bc < n; bc += boxCols) {
+            const counts = {};
+            for (let r = br; r < br + boxRows; r++) {
+              for (let c = bc; c < bc + boxCols; c++) {
+                const v = userBoard[r][c];
+                if (v !== 0) counts[v] = (counts[v] || 0) + 1;
+              }
+            }
+            for (let r = br; r < br + boxRows; r++) {
+              for (let c = bc; c < bc + boxCols; c++) {
+                const v = userBoard[r][c];
+                if (v !== 0 && counts[v] > 1) wrongCells.add(`${r}-${c}`);
+              }
+            }
+          }
+        }
+      }
+
+      // 5. Aggiorna i colori solo sulle caselle compilate dal bambino
+      document.querySelectorAll('.sudoku-cell').forEach((cell) => {
+        const r = Number(cell.dataset.r);
+        const c = Number(cell.dataset.c);
+        if (initialPuzzle[r][c] !== 0) return;
+
+        cell.classList.remove('correct', 'wrong', 'selected');
+        if (userBoard[r][c] === 0) return;
+
+        if (wrongCells.has(`${r}-${c}`)) {
+          cell.classList.add('wrong');
+        } else {
+          cell.classList.add('correct');
+        }
+      });
+
+      selectedCell = null;
+      const errors = wrongCells.size;
+
+      if (errors === 0 && empties === 0) {
+        clearInterval(timerInterval);
+        lumiMsg.innerHTML = '<strong>🎉 Bravissimo Detective!</strong> Hai completato tutto il Sudoku rispettando tutte le regole!';
+      } else if (errors > 0) {
+        lumiMsg.innerHTML = `Ci sono <strong>${errors}</strong> caselle in rosso da correggere (numeri ripetuti). Riprova!`;
+      } else {
+        lumiMsg.innerHTML = `Fin qui tutto bene! Mancano ancora <strong>${empties}</strong> caselle da riempire.`;
+      }
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      userBoard = initialPuzzle.map((r) => [...r]);
+      selectedCell = null;
+      renderBoard();
+      startTimer();
+      lumiMsg.innerHTML = 'Griglia pulita! Ripartiamo da zero.';
+    });
+
+    document.getElementById('btn-new').addEventListener('click', newGame);
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    document.querySelectorAll('.size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.size-btn').forEach((b) => {
+          b.className = 'size-btn px-2 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'size-btn px-2 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#102a43] text-white';
+        currentSize = Number(btn.dataset.size);
+        newGame();
+      });
+    });
+
+    difficultySelect.addEventListener('change', newGame);
+    newGame();
+  </script>
+</body>
+</html>
+
+

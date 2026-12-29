@@ -293,6 +293,18 @@ body.palestra-bg {
       <!-- =====================================================================
            SEZIONE 1: CONTATORE
       ====================================================================== -->
+      <!-- Sotto-menu visibile SOLO in Numeri & Calcolo (contatore / tappa) -->
+<div id="numeri-subtab-bar" class="hidden flex flex-wrap justify-center gap-2 mb-4">
+  <button type="button" id="subtab-contatore-btn" onclick="switchNumeriSubtab('contatore')"
+    class="px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-[#102a43] text-white shadow-sm">
+    🔢 Contatore
+  </button>
+  <button type="button" id="subtab-tappa-btn" onclick="switchNumeriSubtab('tappa')"
+    class="px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+    🎯 Tappa alla decina
+  </button>
+</div>
+
       <section id="tab-contatore" class="tab-panel space-y-5">
         <!-- Box Mascotte Lumi - Pagina Contatore (Posizione: Giocoliere dei Valori Posizionali) -->
         <div id="lumi-stage-contatore" class="lumi-stage"></div>
@@ -2105,3 +2117,4 @@ body.palestra-bg {
 </body>
 
 </html>
+

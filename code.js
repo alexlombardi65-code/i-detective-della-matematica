@@ -7246,5 +7246,33 @@ function openGiochiSection() {
   const giochi = document.getElementById('section-giochi');
   if (giochi) giochi.classList.remove('hidden');
 }
+function switchNumeriSubtab(mode) {
+  const pCont = document.getElementById('tab-contatore');
+  const pTappa = document.getElementById('tab-tappa');
+  const bCont = document.getElementById('subtab-contatore-btn');
+  const bTappa = document.getElementById('subtab-tappa-btn');
+
+  // Aggiorna lo stile dei due pulsanti in alto
+  if (bCont && bTappa) {
+    const activeCls = 'px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-[#102a43] text-white shadow-sm';
+    const inactiveCls = 'px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+    bCont.className = mode === 'contatore' ? activeCls : inactiveCls;
+    bTappa.className = mode === 'tappa' ? activeCls : inactiveCls;
+  }
+
+  // Mostra/nasconde le sezioni tab-contatore e tab-tappa
+  if (pCont && pTappa) {
+    if (mode === 'contatore') {
+      pCont.classList.remove('hidden');
+      pTappa.classList.add('hidden');
+    } else {
+      pCont.classList.add('hidden');
+      pTappa.classList.remove('hidden');
+    }
+  }
+}
+
+
+
 window.openGiochiSection = openGiochiSection;
 

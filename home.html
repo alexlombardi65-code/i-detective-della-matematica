@@ -222,11 +222,11 @@
     <!-- GRIGLIA DELLE 4 AREE -->
     <main class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
 
-      <!-- 1. CONTATORE -->
+      <!-- 1. NUMERI & CALCOLO (Contatore + Tappa alla decina + Operazioni e proprietà) -->
       <button type="button" onclick="openTab('contatore')"
         class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-sky-400 shadow-lg cursor-pointer h-full">
         <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-sky-600 text-white shadow-xs">
-          0–9999
+          0–9999 • + −
         </span>
         <div class="mt-2 flex flex-col items-center">
           <div class="grid grid-cols-2 gap-1 mb-3 p-1.5 rounded-2xl bg-sky-50 border border-sky-200 shadow-inner">
@@ -235,9 +235,9 @@
             <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white font-black text-sm flex items-center justify-center">3</span>
             <span class="w-7 h-7 rounded-lg bg-purple-500 text-white font-black text-sm flex items-center justify-center">4</span>
           </div>
-          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Contatore</h4>
+          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Numeri &amp; Calcolo</h4>
           <p class="text-xs font-bold text-slate-600 leading-relaxed">
-            Esplora migliaia, centinaia, decine e unità usando le frecce e le regole del numero.
+            Esplora il contatore, scomponi le operazioni e scopri le proprietà dei numeri.
           </p>
         </div>
         <span class="mt-4 inline-flex items-center justify-center px-5 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition">
@@ -245,31 +245,11 @@
         </span>
       </button>
 
-      <!-- 2. TAPPA ALLA DECINA -->
-      <button type="button" onclick="openTab('tappa')"
-        class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-emerald-400 shadow-lg cursor-pointer h-full">
-        <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs">
-          + e −
-        </span>
-        <div class="mt-2 flex flex-col items-center">
-          <div class="w-16 h-16 mb-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-5xl shadow-inner">
-            🎯
-          </div>
-          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Tappa alla decina</h4>
-          <p class="text-xs font-bold text-slate-600 leading-relaxed">
-            Impara a scomporre addizioni e sottrazioni arrivando prima alla decina amica.
-          </p>
-        </div>
-        <span class="mt-4 inline-flex items-center justify-center px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition">
-          Apri laboratorio →
-        </span>
-      </button>
-
-      <!-- 3. PALESTRA -->
+      <!-- 2. PALESTRA -->
       <button type="button" onclick="openTab('palestra')"
         class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-purple-400 shadow-lg cursor-pointer h-full">
         <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-purple-600 text-white shadow-xs">
-          Sfide
+          Allenamento
         </span>
         <div class="mt-2 flex flex-col items-center">
           <div class="w-16 h-16 mb-3 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-4xl shadow-inner">
@@ -285,7 +265,7 @@
         </span>
       </button>
 
-      <!-- 4. GIOCHI -->
+      <!-- 3. GIOCHI -->
       <button type="button" onclick="openTab('giochi')"
         class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-amber-400 shadow-lg cursor-pointer h-full">
         <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-white shadow-xs">
@@ -305,7 +285,28 @@
         </span>
       </button>
 
+      <!-- 4. SFIDE (nuovo contenitore) -->
+      <button type="button" onclick="openTab('sfide')"
+        class="area-card relative flex flex-col items-center text-center justify-between p-5 rounded-3xl bg-white/95 border-[3px] border-rose-400 shadow-lg cursor-pointer h-full">
+        <span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-xs">
+          In arrivo
+        </span>
+        <div class="mt-2 flex flex-col items-center">
+          <div class="w-16 h-16 mb-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-4xl shadow-inner">
+            ⚡
+          </div>
+          <h4 class="title-font text-xl font-bold text-slate-900 mb-1.5">Sfide</h4>
+          <p class="text-xs font-bold text-slate-600 leading-relaxed">
+            Nuove missioni e sfide matematiche per mettere alla prova i veri Detective!
+          </p>
+        </div>
+        <span class="mt-4 inline-flex items-center justify-center px-5 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition">
+          Presto disponibile
+        </span>
+      </button>
+
     </main>
+
 
     <!-- PIÈ DI PAGINA -->
     <footer class="mt-8 text-center text-xs font-bold text-slate-600">
@@ -325,5 +326,3 @@
   </script>
 </body>
 </html>
-
-

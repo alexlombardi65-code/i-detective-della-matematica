@@ -7247,12 +7247,18 @@ function openGiochiSection() {
   if (giochi) giochi.classList.remove('hidden');
 }
 function switchNumeriSubtab(mode) {
+  const bar = document.getElementById('numeri-subtab-bar');
   const pCont = document.getElementById('tab-contatore');
   const pTappa = document.getElementById('tab-tappa');
   const bCont = document.getElementById('subtab-contatore-btn');
   const bTappa = document.getElementById('subtab-tappa-btn');
 
-  // Aggiorna lo stile dei due pulsanti in alto
+  // Mostra la barra solo quando si è in contatore o tappa
+  if (bar) {
+    bar.classList.remove('hidden');
+  }
+
+  // Aggiorna stile pulsanti
   if (bCont && bTappa) {
     const activeCls = 'px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-[#102a43] text-white shadow-sm';
     const inactiveCls = 'px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-slate-100 text-slate-700 hover:bg-slate-200';
@@ -7260,7 +7266,7 @@ function switchNumeriSubtab(mode) {
     bTappa.className = mode === 'tappa' ? activeCls : inactiveCls;
   }
 
-  // Mostra/nasconde le sezioni tab-contatore e tab-tappa
+  // Alterna le due sezioni
   if (pCont && pTappa) {
     if (mode === 'contatore') {
       pCont.classList.remove('hidden');
@@ -7272,7 +7278,21 @@ function switchNumeriSubtab(mode) {
   }
 }
 
+// All'apertura della pagina controlla ?tab=... nell'URL
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const currentTab = params.get('tab');
+  const bar = document.getElementById('numeri-subtab-bar');
+
+  if (currentTab === 'contatore' || currentTab === 'tappa') {
+    if (bar) bar.classList.remove('hidden');
+    switchNumeriSubtab(currentTab);
+  } else {
+    if (bar) bar.classList.add('hidden');
+  }
+});
+
+
 
 
 window.openGiochiSection = openGiochiSection;
-

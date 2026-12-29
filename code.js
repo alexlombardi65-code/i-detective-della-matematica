@@ -1385,9 +1385,8 @@ function renderPalestraGeometria() {
       label: '🔍 Livello 1: Riconoscere',
       tabs: [
         { id: 'ruotati', label: 'Poligoni ruotati' },
-        { id: 'descritta', label: 'Trova la figura descritta' },
-        { id: 'intruso', label: 'Poligono intruso' },
-        { id: 'quadrilateri', label: 'Stesso numero di lati' },
+        { id: 'descritta', label: 'Trova la figura' },
+       
       ],
     },
     {
@@ -1405,7 +1404,7 @@ function renderPalestraGeometria() {
       tabs: [
         { id: 'conta', label: 'Quanti poligoni?' },
         { id: 'possibile', label: 'È un poligono?' },
-        { id: 'reticolo', label: 'Trova nel reticolo' },
+        
       ],
     },
   ];
@@ -1491,7 +1490,10 @@ function renderPalestraGeometria() {
     ];
     const target = pickRandom(shapes);
     let angle = randInt(15, 345);
-    const opts = shuffleArray([target.name, ...shuffleArray(shapes.filter((s) => s.name !== target.name)).slice(0, 3).map((s) => s.name)]);
+    const opts = shuffleArray([
+      target.name,
+      ...shuffleArray(shapes.filter((s) => s.name !== target.name)).slice(0, 3).map((s) => s.name),
+    ]);
 
     area.innerHTML = `
       <div class="space-y-4 text-center">
@@ -1537,50 +1539,86 @@ function renderPalestraGeometria() {
       };
     });
   } else if (geoTab === 'descritta') {
-    const riddles = [
+    const figurePool = [
       {
-        clues: ['Ho 4 lati', 'Ho 4 vertici', 'Tutti i miei lati hanno la stessa lunghezza e ho angoli retti'],
-        answer: 'Quadrato',
-        options: [
-          { name: 'Quadrato', svg: '<rect x="20" y="20" width="60" height="60" fill="#bfdbfe" stroke="#2563eb" stroke-width="4"/>' },
-          { name: 'Rettangolo', svg: '<rect x="10" y="30" width="80" height="40" fill="#bbf7d0" stroke="#16a34a" stroke-width="4"/>' },
-          { name: 'Triangolo', svg: '<polygon points="50,15 85,80 15,80" fill="#fde68a" stroke="#d97706" stroke-width="4"/>' },
-          { name: 'Cerchio', svg: '<circle cx="50" cy="50" r="32" fill="#fecdd3" stroke="#e11d48" stroke-width="4"/>' },
+        name: 'Triangolo',
+        clues: [
+          'Ho 3 lati dritti',
+          'Ho 3 vertici',
+          'Sono il poligono con il minor numero di lati',
         ],
+        svg: '<polygon points="50,15 85,80 15,80" fill="#fde68a" stroke="#d97706" stroke-width="4" stroke-linejoin="round"/>',
       },
       {
-        clues: ['Ho 4 lati', 'I miei lati NON sono tutti uguali: sono uguali a due a due', 'Ho 4 angoli retti'],
-        answer: 'Rettangolo',
-        options: [
-          { name: 'Quadrato', svg: '<rect x="20" y="20" width="60" height="60" fill="#bfdbfe" stroke="#2563eb" stroke-width="4"/>' },
-          { name: 'Rettangolo', svg: '<rect x="10" y="30" width="80" height="40" fill="#bbf7d0" stroke="#16a34a" stroke-width="4"/>' },
-          { name: 'Pentagono', svg: '<polygon points="50,12 88,40 73,82 27,82 12,40" fill="#ddd6fe" stroke="#7c3aed" stroke-width="4"/>' },
-          { name: 'Triangolo', svg: '<polygon points="50,15 85,80 15,80" fill="#fde68a" stroke="#d97706" stroke-width="4"/>' },
+        name: 'Quadrato',
+        clues: [
+          'Ho 4 lati dritti tutti uguali',
+          'Ho 4 vertici',
+          'Ho 4 angoli retti (uguali)',
         ],
+        svg: '<rect x="20" y="20" width="60" height="60" fill="#bfdbfe" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>',
       },
       {
-        clues: ['Ho 3 lati dritti', 'Ho 3 vertici', 'Sono il poligono con il minor numero di lati'],
-        answer: 'Triangolo',
-        options: [
-          { name: 'Triangolo', svg: '<polygon points="50,15 85,80 15,80" fill="#fde68a" stroke="#d97706" stroke-width="4"/>' },
-          { name: 'Quadrato', svg: '<rect x="20" y="20" width="60" height="60" fill="#bfdbfe" stroke="#2563eb" stroke-width="4"/>' },
-          { name: 'Rombo', svg: '<polygon points="50,12 82,50 50,88 18,50" fill="#fbcfe8" stroke="#db2777" stroke-width="4"/>' },
-          { name: 'Cerchio', svg: '<circle cx="50" cy="50" r="32" fill="#fecdd3" stroke="#e11d48" stroke-width="4"/>' },
+        name: 'Rettangolo',
+        clues: [
+          'Ho 4 lati dritti',
+          'I miei lati NON sono tutti uguali: sono uguali a due a due',
+          'Ho 4 angoli retti',
         ],
+        svg: '<rect x="10" y="30" width="80" height="40" fill="#bbf7d0" stroke="#16a34a" stroke-width="4" stroke-linejoin="round"/>',
+      },
+      {
+        name: 'Cerchio',
+        clues: [
+          'Non ho lati dritti',
+          'Non ho vertici né angoli',
+          'Il mio contorno è una linea curva chiusa',
+        ],
+        svg: '<circle cx="50" cy="50" r="32" fill="#fecdd3" stroke="#e11d48" stroke-width="4"/>',
+      },
+      {
+        name: 'Rombo',
+        clues: [
+          'Ho 4 lati dritti tutti uguali',
+          'I miei angoli opposti sono uguali (2 acuti e 2 ottusi)',
+          'Le mie diagonali sono perpendicolari',
+        ],
+        svg: '<polygon points="50,12 82,50 50,88 18,50" fill="#fbcfe8" stroke="#db2777" stroke-width="4" stroke-linejoin="round"/>',
+      },
+      {
+        name: 'Pentagono',
+        clues: [
+          'Ho 5 lati dritti',
+          'Ho 5 vertici',
+          'Ho 5 angoli interni',
+        ],
+        svg: '<polygon points="50,12 88,40 73,82 27,82 12,40" fill="#ddd6fe" stroke="#7c3aed" stroke-width="4" stroke-linejoin="round"/>',
+      },
+      {
+        name: 'Esagono',
+        clues: [
+          'Ho 6 lati dritti',
+          'Ho 6 vertici',
+          'Ho la stessa forma delle celle di un alveare',
+        ],
+        svg: '<polygon points="50,12 84,31 84,69 50,88 16,69 16,31" fill="#e9d5ff" stroke="#7c3aed" stroke-width="4" stroke-linejoin="round"/>',
       },
     ];
-    const q = pickRandom(riddles);
+
+    const target = pickRandom(figurePool);
+    const distractors = shuffleArray(figurePool.filter((f) => f.name !== target.name)).slice(0, 3);
+    const options = shuffleArray([target, ...distractors]);
 
     area.innerHTML = `
       <div class="space-y-4 text-center">
         <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 max-w-lg mx-auto text-left">
           <div class="text-xs font-extrabold text-indigo-700 uppercase mb-1">Chi sono?</div>
           <ul class="list-disc list-inside text-sm text-slate-800 space-y-1 font-medium">
-            ${q.clues.map((c) => `<li>${c}</li>`).join('')}
+            ${target.clues.map((c) => `<li>${c}</li>`).join('')}
           </ul>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
-          ${shuffleArray(q.options).map((o) => `
+          ${options.map((o) => `
             <button type="button" data-val="${o.name}" class="geo-desc-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition flex flex-col items-center">
               <svg viewBox="0 0 100 100" class="w-20 h-20">${o.svg}</svg>
               <span class="text-xs font-bold text-slate-700 mt-1">${o.name}</span>
@@ -1596,268 +1634,40 @@ function renderPalestraGeometria() {
       btn.onclick = () => {
         const fb = document.getElementById('geo-fb');
         fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        if (btn.dataset.val === q.answer) {
+        if (btn.dataset.val === target.name) {
           fb.classList.add('bg-emerald-50', 'text-emerald-800');
-          fb.textContent = `Bravo! La figura descritta è proprio il ${q.answer}.`;
+          fb.textContent = `Bravo! La figura descritta è proprio il ${target.name}.`;
         } else {
           fb.classList.add('bg-red-50', 'text-red-800');
           fb.textContent = `Riprova! Rileggi bene tutti gli indizi e conta lati e angoli.`;
         }
       };
     });
-  } else if (geoTab === 'intruso') {
-    const sets = [
-      {
-        prompt: 'Quale figura NON è un poligono (è l\'intruso)?',
-        why: 'Il cerchio non ha lati dritti né vertici: è una linea curva chiusa.',
-        answer: 'Cerchio',
-        items: [
-          { name: 'Triangolo', svg: '<polygon points="50,15 85,80 15,80" fill="#fde68a" stroke="#d97706" stroke-width="4"/>' },
-          { name: 'Quadrato', svg: '<rect x="20" y="20" width="60" height="60" fill="#bfdbfe" stroke="#2563eb" stroke-width="4"/>' },
-          { name: 'Rettangolo', svg: '<rect x="10" y="30" width="80" height="40" fill="#bbf7d0" stroke="#16a34a" stroke-width="4"/>' },
-          { name: 'Cerchio', svg: '<circle cx="50" cy="50" r="32" fill="#fecdd3" stroke="#e11d48" stroke-width="4"/>' },
-        ],
-      },
-      {
-        prompt: 'Quale figura NON ha 4 lati (è l\'intruso)?',
-        why: 'Il triangolo ha 3 lati, mentre quadrato, rettangolo e rombo ne hanno 4.',
-        answer: 'Triangolo',
-        items: [
-          { name: 'Quadrato', svg: '<rect x="20" y="20" width="60" height="60" fill="#bfdbfe" stroke="#2563eb" stroke-width="4"/>' },
-          { name: 'Rettangolo', svg: '<rect x="10" y="30" width="80" height="40" fill="#bbf7d0" stroke="#16a34a" stroke-width="4"/>' },
-          { name: 'Rombo', svg: '<polygon points="50,12 82,50 50,88 18,50" fill="#fbcfe8" stroke="#db2777" stroke-width="4"/>' },
-          { name: 'Triangolo', svg: '<polygon points="50,15 85,80 15,80" fill="#fde68a" stroke="#d97706" stroke-width="4"/>' },
-        ],
-      },
-    ];
-    const q = pickRandom(sets);
-    area.innerHTML = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm font-bold text-slate-800">${q.prompt}</p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
-          ${shuffleArray(q.items).map((o) => `
-            <button type="button" data-val="${o.name}" class="geo-int-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 cursor-pointer transition flex flex-col items-center">
-              <svg viewBox="0 0 100 100" class="w-20 h-20">${o.svg}</svg>
-              <span class="text-xs font-bold text-slate-700 mt-1">${o.name}</span>
-            </button>
-          `).join('')}
-        </div>
-        <button type="button" id="geo-int-new" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">🔄 Nuovo gruppo</button>
-        <div id="geo-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>
-    `;
-    document.getElementById('geo-int-new').onclick = () => renderPalestraGeometria();
-    area.querySelectorAll('.geo-int-btn').forEach((btn) => {
-      btn.onclick = () => {
-        const fb = document.getElementById('geo-fb');
-        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        if (btn.dataset.val === q.answer) {
-          fb.classList.add('bg-emerald-50', 'text-emerald-800');
-          fb.textContent = `Esatto! L'intruso è il ${q.answer}. ${q.why}`;
-        } else {
-          fb.classList.add('bg-red-50', 'text-red-800');
-          fb.textContent = `Non è questa. Confronta i lati di tutte e quattro le figure!`;
-        }
-      };
-    });
-  } else if (geoTab === 'quadrilateri') {
-    const items = [
-      { id: 'q1', label: 'Quadrato', isQuad: true, svg: '<rect x="20" y="20" width="60" height="60" fill="#bfdbfe" stroke="#2563eb" stroke-width="4"/>' },
-      { id: 'q2', label: 'Rettangolo', isQuad: true, svg: '<rect x="10" y="30" width="80" height="40" fill="#bbf7d0" stroke="#16a34a" stroke-width="4"/>' },
-      { id: 'q3', label: 'Triangolo', isQuad: false, svg: '<polygon points="50,15 85,80 15,80" fill="#fde68a" stroke="#d97706" stroke-width="4"/>' },
-      { id: 'q4', label: 'Trapezio', isQuad: true, svg: '<polygon points="25,25 75,25 90,75 10,75" fill="#ddd6fe" stroke="#7c3aed" stroke-width="4"/>' },
-      { id: 'q5', label: 'Parallelogramma', isQuad: true, svg: '<polygon points="30,25 90,25 70,75 10,75" fill="#fbcfe8" stroke="#db2777" stroke-width="4"/>' },
-      { id: 'q6', label: 'Pentagono', isQuad: false, svg: '<polygon points="50,12 88,40 73,82 27,82 12,40" fill="#fed7aa" stroke="#ea580c" stroke-width="4"/>' },
-    ];
-    const selected = new Set();
+  
 
-    area.innerHTML = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-600">Due figure possono avere lo stesso numero di lati ma forma diversa! <strong>Seleziona tutte le figure che hanno 4 lati (quadrilateri)</strong>.</p>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
-          ${items.map((it) => `
-            <button type="button" data-id="${it.id}" class="geo-quad-btn p-3 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition flex flex-col items-center">
-              <svg viewBox="0 0 100 100" class="w-20 h-20">${it.svg}</svg>
-              <span class="text-xs font-bold text-slate-700 mt-1">${it.label}</span>
-            </button>
-          `).join('')}
-        </div>
-        <button type="button" id="geo-quad-check" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm cursor-pointer">Verifica selezione</button>
-        <div id="geo-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>
-    `;
-    area.querySelectorAll('.geo-quad-btn').forEach((btn) => {
-      btn.onclick = () => {
-        const id = btn.dataset.id;
-        if (selected.has(id)) {
-          selected.delete(id);
-          btn.classList.remove('border-indigo-600', 'bg-indigo-50');
-        } else {
-          selected.add(id);
-          btn.classList.add('border-indigo-600', 'bg-indigo-50');
-        }
-      };
-    });
-    document.getElementById('geo-quad-check').onclick = () => {
-      const ok = items.every((it) => (it.isQuad ? selected.has(it.id) : !selected.has(it.id)));
-      const fb = document.getElementById('geo-fb');
-      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-      if (ok) {
-        fb.classList.add('bg-emerald-50', 'text-emerald-800');
-        fb.textContent = `Perfetto! Quadrato, Rettangolo, Trapezio e Parallelogramma hanno tutti 4 lati: sono tutti quadrilateri!`;
-      } else {
-        fb.classList.add('bg-red-50', 'text-red-800');
-        fb.textContent = `Controlla bene: devi selezionare SOLO le figure che hanno esattamente 4 lati (sono 4 in tutto).`;
-      }
-    };
 
      /* ---------------- LIVELLO 2: COSTRUIRE ---------------- */
-  } else if (geoTab === 'completa') {
-    const tasks = [
-      {
-        name: 'Quadrato',
-        sides: 4,
-        missingLine: { x1: 40, y1: 160, x2: 40, y2: 40 },
-        drawn: '<polyline points="40,40 160,40 160,160 40,160" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: '',
-        options: [
-          { label: 'Verticale a sinistra', ok: true },
-          { label: 'Diagonale interna', ok: false },
-          { label: 'Orizzontale esterna', ok: false },
-        ],
-      },
+    } else if (geoTab === 'punti') {
+    const shapes = [
       {
         name: 'Triangolo',
-        sides: 3,
-        missingLine: { x1: 160, y1: 160, x2: 40, y2: 160 },
-        drawn: '<polyline points="40,160 100,40 160,160" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: '',
-        options: [
-          { label: 'Base orizzontale', ok: true },
-          { label: 'Altezza verticale', ok: false },
-          { label: 'Lato storto in alto', ok: false },
+        opts: ['Triangolo', 'Quadrato', 'Rombo', 'Pentagono'],
+        pts: [
+          { id: 'A', x: 100, y: 35 },
+          { id: 'B', x: 165, y: 155 },
+          { id: 'C', x: 35, y: 155 },
         ],
       },
       {
-        name: 'Rettangolo',
-        sides: 4,
-        missingLine: { x1: 180, y1: 60, x2: 180, y2: 140 },
-        drawn: '<polyline points="180,60 20,60 20,140 180,140" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: '',
-        options: [
-          { label: 'Verticale a destra', ok: true },
-          { label: 'Orizzontale in mezzo', ok: false },
-          { label: 'Diagonale verso il centro', ok: false },
+        name: 'Quadrato',
+        opts: ['Quadrato', 'Rettangolo', 'Rombo', 'Trapezio'],
+        pts: [
+          { id: 'A', x: 40, y: 40 },
+          { id: 'B', x: 160, y: 40 },
+          { id: 'C', x: 160, y: 160 },
+          { id: 'D', x: 40, y: 160 },
         ],
       },
-      {
-        name: 'Quadrato ruotato',
-        sides: 4,
-        missingLine: { x1: 40, y1: 100, x2: 100, y2: 40 },
-        drawn: '<polyline points="100,40 160,100 100,160 40,100" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: ' È un quadrato ruotato di 45° (4 lati uguali e 4 angoli retti), non un rombo con angoli opposti diversi!',
-        options: [
-          { label: 'Obliquo in alto a sinistra', ok: true },
-          { label: 'Orizzontale centrale', ok: false },
-          { label: 'Verticale a sinistra', ok: false },
-        ],
-      },
-      {
-        name: 'Rombo',
-        sides: 4,
-        missingLine: { x1: 50, y1: 100, x2: 100, y2: 30 },
-        drawn: '<polyline points="100,30 150,100 100,170 50,100" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: ' Ha 4 lati uguali e gli angoli opposti uguali a due a due (2 acuti e 2 ottusi)!',
-        options: [
-          { label: 'Obliquo in alto a sinistra', ok: true },
-          { label: 'Orizzontale centrale', ok: false },
-          { label: 'Verticale a sinistra', ok: false },
-        ],
-      },
-      {
-        name: 'Trapezio',
-        sides: 4,
-        missingLine: { x1: 170, y1: 150, x2: 30, y2: 150 },
-        drawn: '<polyline points="30,150 65,60 135,60 170,150" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: '',
-        options: [
-          { label: 'Base maggiore in basso', ok: true },
-          { label: 'Segmento verticale interno', ok: false },
-          { label: 'Lato storto verso l\'alto', ok: false },
-        ],
-      },
-      {
-        name: 'Pentagono',
-        sides: 5,
-        missingLine: { x1: 155, y1: 85, x2: 135, y2: 155 },
-        drawn: '<polyline points="135,155 65,155 45,85 100,40 155,85" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: '',
-        options: [
-          { label: 'Lato inclinato a destra', ok: true },
-          { label: 'Orizzontale in alto', ok: false },
-          { label: 'Verticale al centro', ok: false },
-        ],
-      },
-      {
-        name: 'Esagono',
-        sides: 6,
-        missingLine: { x1: 70, y1: 40, x2: 130, y2: 40 },
-        drawn: '<polyline points="130,40 170,100 130,160 70,160 30,100 70,40" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
-        feedbackExtra: '',
-        options: [
-          { label: 'Base orizzontale in alto', ok: true },
-          { label: 'Diagonale lunga', ok: false },
-          { label: 'Verticale a destra', ok: false },
-        ],
-      },
-    ];
-    const t = pickRandom(tasks);
-    let closed = false;
-
-    const renderComp = () => {
-      area.innerHTML = `
-        <div class="space-y-4 text-center">
-          <p class="text-sm text-slate-600">Manca un segmento per chiudere la figura. Scegli il segmento giusto per completarla!</p>
-          <svg viewBox="0 0 200 200" class="w-48 h-48 mx-auto rounded-2xl border border-slate-300 bg-white">
-            ${drawGridLines(200, 40)}
-            ${t.drawn}
-            ${closed ? `<line x1="${t.missingLine.x1}" y1="${t.missingLine.y1}" x2="${t.missingLine.x2}" y2="${t.missingLine.y2}" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />` : ''}
-          </svg>
-          <div class="flex flex-wrap justify-center gap-2">
-            ${shuffleArray(t.options).map((o) => `
-              <button type="button" data-ok="${o.ok}" class="geo-comp-btn px-4 py-2 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold cursor-pointer">
-                ${o.label}
-              </button>
-            `).join('')}
-          </div>
-          <button type="button" id="geo-comp-new" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">🔄 Nuova figura</button>
-          <div id="geo-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-        </div>
-      `;
-      document.getElementById('geo-comp-new').onclick = () => renderPalestraGeometria();
-      area.querySelectorAll('.geo-comp-btn').forEach((btn) => {
-        btn.onclick = () => {
-          const ok = btn.dataset.ok === 'true';
-          const fb = document.getElementById('geo-fb');
-          if (ok) {
-            closed = true;
-            renderComp();
-            const fb2 = document.getElementById('geo-fb');
-            fb2.classList.remove('hidden');
-            fb2.classList.add('bg-emerald-50', 'text-emerald-800');
-            fb2.textContent = `Esatto! Hai chiuso la figura: è un ${t.name} (${t.sides} lati e ${t.sides} vertici).${t.feedbackExtra || ''}`;
-          } else {
-            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800');
-            fb.classList.add('bg-red-50', 'text-red-800');
-            fb.textContent = `Questo segmento non chiude correttamente la figura. Riprova!`;
-          }
-        };
-      });
-    };
-    renderComp();
-
-  } else if (geoTab === 'punti') {
-    const shapes = [
       {
         name: 'Rettangolo',
         opts: ['Quadrato', 'Rettangolo', 'Rombo', 'Trapezio'],
@@ -1912,7 +1722,13 @@ function renderPalestraGeometria() {
         ],
       },
     ];
-    const current = pickRandom(shapes);
+
+    // Coda a rotazione: garantisce che escano tutte e 7 le figure (compresi Triangolo e Quadrato)
+    if (!window._geoPuntiQueue || window._geoPuntiQueue.length === 0) {
+      window._geoPuntiQueue = shuffleArray(shapes.map((s) => s.name));
+    }
+    const nextName = window._geoPuntiQueue.shift();
+    const current = shapes.find((s) => s.name === nextName) || shapes[0];
     const pts = current.pts;
     let connected = [];
 
@@ -1983,125 +1799,7 @@ function renderPalestraGeometria() {
     };
     drawPts();
 
-  }   else if (geoTab === 'disegna') {
-    const missions = [
-      { id: 'triangolo', label: 'Disegna un triangolo (3 vertici)', n: 3 },
-      { id: 'rettangolo', label: 'Disegna un rettangolo (4 vertici, angoli retti e lati diversi)', n: 4 },
-      { id: 'rombo', label: 'Disegna un rombo (4 vertici, lati uguali e angoli opposti uguali a due a due)', n: 4 },
-      { id: 'trapezio', label: 'Disegna un trapezio (4 vertici, due lati paralleli)', n: 4 },
-      { id: 'pentagono', label: 'Disegna un pentagono (5 vertici)', n: 5 },
-      { id: 'esagono', label: 'Disegna un esagono (6 vertici)', n: 6 },
-    ];
-    const mission = pickRandom(missions);
-    let nodes = [];
 
-    // Helper geometrici
-    const distSq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-    const isParallel = (a, b, c, d) => {
-      const dx1 = b.x - a.x, dy1 = b.y - a.y;
-      const dx2 = d.x - c.x, dy2 = d.y - c.y;
-      return Math.abs(dx1 * dy2 - dy1 * dx2) === 0;
-    };
-    const isRightAngle = (a, b, c) => {
-      const dx1 = a.x - b.x, dy1 = a.y - b.y;
-      const dx2 = c.x - b.x, dy2 = c.y - b.y;
-      return Math.abs(dx1 * dx2 + dy1 * dy2) === 0;
-    };
-
-    const verifyShape = (id, pts) => {
-      if (pts.length !== mission.n) {
-        return { ok: false, msg: `Hai inserito ${pts.length} vertici, ma la consegna ne chiede ${mission.n}.` };
-      }
-      if (id === 'triangolo' || id === 'pentagono' || id === 'esagono') {
-        return { ok: true, msg: `Ottimo lavoro! Hai costruito un ${id} con ${mission.n} vertici e ${mission.n} lati!` };
-      }
-
-      // Per i quadrilateri (4 vertici)
-      const [A, B, C, D] = pts;
-      const s1 = distSq(A, B);
-      const s2 = distSq(B, C);
-      const s3 = distSq(C, D);
-      const s4 = distSq(D, A);
-      const d1 = distSq(A, C);
-      const d2 = distSq(B, D);
-      const allSidesEqual = s1 === s2 && s2 === s3 && s3 === s4 && s1 > 0;
-      const allRightAngles = isRightAngle(D, A, B) && isRightAngle(A, B, C) && isRightAngle(B, C, D);
-
-      if (id === 'rombo') {
-        if (!allSidesEqual) {
-          return { ok: false, msg: 'Non è un rombo: i 4 lati devono essere tutti della stessa lunghezza.' };
-        }
-        if (allRightAngles || d1 === d2) {
-          return { ok: false, msg: 'Questo è un quadrato (ha tutti gli angoli retti)! Un rombo ha 4 lati uguali ma gli angoli opposti uguali a due a due (due acuti e due ottusi).' };
-        }
-        return { ok: true, msg: 'Esatto! Hai costruito un vero rombo: 4 lati uguali e angoli opposti uguali a due a due!' };
-      }
-
-      if (id === 'rettangolo') {
-        if (!allRightAngles) {
-          return { ok: false, msg: 'Non è un rettangolo: deve avere 4 angoli retti (90°).' };
-        }
-        if (allSidesEqual) {
-          return { ok: false, msg: 'Questo è un quadrato perché ha tutti i lati uguali! Prova a fare due lati più lunghi e due più corti.' };
-        }
-        return { ok: true, msg: 'Esatto! Hai costruito un rettangolo con 4 angoli retti e lati opposti uguali!' };
-      }
-
-      if (id === 'trapezio') {
-        const parAB_CD = isParallel(A, B, C, D);
-        const parBC_DA = isParallel(B, C, D, A);
-        if (!parAB_CD && !parBC_DA) {
-          return { ok: false, msg: 'Non è un trapezio: deve avere almeno una coppia di lati opposti paralleli.' };
-        }
-        return { ok: true, msg: 'Esatto! Hai costruito un trapezio!' };
-      }
-
-      return { ok: true, msg: `Ottimo lavoro! Hai costruito un poligono con ${mission.n} vertici.` };
-    };
-
-    const drawCanvas = () => {
-      const poly = nodes.map((p) => `${p.x},${p.y}`).join(' ');
-      let dots = '';
-      for (let x = 40; x <= 200; x += 40) {
-        for (let y = 40; y <= 200; y += 40) {
-          dots += `<circle cx="${x}" cy="${y}" r="5" fill="#94a3b8" class="geo-grid-dot cursor-pointer hover:fill-indigo-600" data-x="${x}" data-y="${y}" />`;
-        }
-      }
-      area.innerHTML = `
-        <div class="space-y-4 text-center">
-          <p class="text-sm font-bold text-slate-800">Consegna: <span class="text-indigo-700">${mission.label}</span></p>
-          <p class="text-xs text-slate-500">Clicca sui puntini della griglia per aggiungere i vertici del tuo poligono.</p>
-          <svg viewBox="0 0 240 240" class="w-56 h-56 mx-auto rounded-2xl border-2 border-slate-300 bg-white">
-            ${drawGridLines(240, 40)}
-            ${nodes.length >= 2 ? `<polygon points="${poly}" fill="#c7d2fe" fill-opacity="0.5" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round" />` : ''}
-            ${dots}
-            ${nodes.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#4f46e5" stroke="#ffffff" stroke-width="2" />`).join('')}
-          </svg>
-          <div class="flex flex-wrap justify-center gap-2">
-            <button type="button" id="geo-draw-check" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs cursor-pointer">Verifica figura</button>
-            <button type="button" id="geo-draw-clear" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">🔄 Cancella</button>
-            <button type="button" id="geo-draw-new" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs cursor-pointer">➡️ Nuova consegna</button>
-          </div>
-          <div id="geo-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-        </div>
-      `;
-      area.querySelectorAll('.geo-grid-dot').forEach((d) => {
-        d.onclick = () => {
-          nodes.push({ x: Number(d.dataset.x), y: Number(d.dataset.y) });
-          drawCanvas();
-        };
-      });
-      document.getElementById('geo-draw-clear').onclick = () => { nodes = []; drawCanvas(); };
-      document.getElementById('geo-draw-new').onclick = () => renderPalestraGeometria();
-      document.getElementById('geo-draw-check').onclick = () => {
-        const res = verifyShape(mission.id, nodes);
-        const fb = document.getElementById('geo-fb');
-        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        fb.classList.add(res.ok ? 'bg-emerald-50' : 'bg-red-50', res.ok ? 'text-emerald-800' : 'text-red-800');
-        fb.textContent = res.msg;
-      };
-    };
-    drawCanvas();
 
 
 
@@ -2110,7 +1808,7 @@ function renderPalestraGeometria() {
   } else if (geoTab === 'conta') {
     const q = pickRandom([
       {
-        text: 'Quanti QUADRATI riesci a trovare in tutto (contando anche quello grande esterno)?',
+        text: 'Quanti QUADRATI riesci a trovare in tutto?',
         ans: 5,
         opts: [4, 5, 6, 3],
         svg: `
@@ -2121,7 +1819,7 @@ function renderPalestraGeometria() {
         why: 'Ci sono 4 quadrati piccoli più 1 quadrato grande esterno = 5 quadrati!',
       },
       {
-        text: 'Quanti TRIANGOLI riesci a individuare nella figura (piccoli + grande)?',
+        text: 'Quanti TRIANGOLI riesci a individuare nella figura?',
         ans: 3,
         opts: [2, 3, 4, 5],
         svg: `
@@ -2131,48 +1829,74 @@ function renderPalestraGeometria() {
         why: 'Ci sono 2 triangoli piccoli affiancati che insieme formano 1 triangolo grande = 3 triangoli!',
       },
       {
-        text: 'Quanti RETTANGOLI riesci a trovare in tutto (singoli + composti)?',
-        ans: 6,
+        text: 'Quanti RETTANGOLI riesci a trovare in tutto?',
+        ans: 4,
         opts: [3, 5, 6, 4],
         svg: `
           <rect x="25" y="65" width="150" height="70" fill="#dcfce7" stroke="#15803d" stroke-width="4" />
           <line x1="75" y1="65" x2="75" y2="135" stroke="#15803d" stroke-width="4" />
           <line x1="125" y1="65" x2="125" y2="135" stroke="#15803d" stroke-width="4" />
         `,
-        why: '3 rettangoli singoli + 2 formati da coppie affiancate + 1 grande totale = 6 rettangoli!',
+        why: '3 rettangoli singoli + 1 esterno = 4 rettangoli!',
       },
       {
         text: 'Quanti TRIANGOLI riesci a trovare in questo quadrato diviso dalle diagonali?',
-        ans: 8,
+        ans: 4,
         opts: [4, 6, 8, 9],
         svg: `
           <rect x="35" y="35" width="130" height="130" fill="#fce7f3" stroke="#be185d" stroke-width="4" />
           <line x1="35" y1="35" x2="165" y2="165" stroke="#be185d" stroke-width="4" />
           <line x1="165" y1="35" x2="35" y2="165" stroke="#be185d" stroke-width="4" />
         `,
-        why: 'Ci sono 4 triangoli piccoli al centro + 4 triangoli grandi formati a due a due = 8 triangoli!',
+        why: 'Ci sono 4 triangoli piccoli al centro ',
       },
-      {
-        text: 'Quanti TRIANGOLI ci sono in questa figura (con due linee interne)?',
-        ans: 6,
-        opts: [3, 5, 6, 4],
+            {
+        text: 'Quanti TRIANGOLI riesci a trovare in questo quadrato diviso dalle diagonali?',
+        ans: 4,
+        opts: [3, 4, 6, 8],
         svg: `
-          <polygon points="100,25 180,165 20,165" fill="#ede9fe" stroke="#6d28d9" stroke-width="4" />
-          <line x1="100" y1="25" x2="73" y2="165" stroke="#6d28d9" stroke-width="4" />
-          <line x1="100" y1="25" x2="127" y2="165" stroke="#6d28d9" stroke-width="4" />
+          <rect x="35" y="35" width="130" height="130" fill="#fce7f3" stroke="#be185d" stroke-width="4" />
+          <line x1="35" y1="35" x2="165" y2="165" stroke="#be185d" stroke-width="4" />
+          <line x1="165" y1="35" x2="35" y2="165" stroke="#be185d" stroke-width="4" />
         `,
-        why: '3 triangoli singoli + 2 composti a coppie + 1 triangolo grande esterno = 6 triangoli!',
+        why: 'Ci sono esattamente 4 triangoli interni non sovrapposti!',
       },
+
       {
         text: 'Quanti RETTANGOLI riesci a trovare in questa striscia divisa in 2x2?',
-        ans: 9,
-        opts: [4, 6, 8, 9],
+        ans: 5,
+        opts: [4, 5, 6, 8],
         svg: `
           <rect x="25" y="45" width="150" height="110" fill="#ffedd5" stroke="#c2410c" stroke-width="4" />
           <line x1="100" y1="45" x2="100" y2="155" stroke="#c2410c" stroke-width="4" />
           <line x1="25" y1="100" x2="175" y2="100" stroke="#c2410c" stroke-width="4" />
         `,
-        why: '4 piccoli + 2 orizzontali doppi + 2 verticali doppi + 1 grande esterno = 9 rettangoli (anche se i singoli fossero quadrati)!',
+        why: 'Ci sono 4 rettangoli interni + 1 rettangolo grande esterno = 5 rettangoli!',
+      },
+            {
+        text: 'Quanti QUADRATI riesci a trovare in questa griglia 3×2?',
+        ans: 6,
+        opts: [6, 7, 8, 9],
+        svg: `
+          <rect x="25" y="50" width="150" height="100" fill="#e0e7ff" stroke="#4338ca" stroke-width="4" />
+          <line x1="75" y1="50" x2="75" y2="150" stroke="#4338ca" stroke-width="4" />
+          <line x1="125" y1="50" x2="125" y2="150" stroke="#4338ca" stroke-width="4" />
+          <line x1="25" y1="100" x2="175" y2="100" stroke="#4338ca" stroke-width="4" />
+        `,
+        why: 'Ci sono 6 quadrati piccoli interni!',
+      },
+
+      {
+        text: 'Quanti RETTANGOLI riesci a trovare in questa striscia divisa in 4 parti?',
+        ans: 5,
+        opts: [4, 7, 9, 10],
+        svg: `
+          <rect x="20" y="68" width="160" height="64" fill="#ccfbf1" stroke="#0f766e" stroke-width="4" />
+          <line x1="60" y1="68" x2="60" y2="132" stroke="#0f766e" stroke-width="4" />
+          <line x1="100" y1="68" x2="100" y2="132" stroke="#0f766e" stroke-width="4" />
+          <line x1="140" y1="68" x2="140" y2="132" stroke="#0f766e" stroke-width="4" />
+        `,
+        why: '4 singoli + 1 grande esterno = 5 rettangoli!',
       },
     ]);
     area.innerHTML = `
@@ -2223,6 +1947,18 @@ function renderPalestraGeometria() {
         { id: 'p11', ok: true, desc: 'Figura a L (concava)', svg: '<polygon points="20,18 50,18 50,52 82,52 82,82 20,82" fill="#fde68a" stroke="#d97706" stroke-width="4" />' },
         { id: 'p12', ok: false, desc: 'Rettangolo arrotondato', svg: '<rect x="18" y="26" width="64" height="48" rx="16" fill="#fecdd3" stroke="#e11d48" stroke-width="4" />' },
       ],
+      [
+        { id: 'p13', ok: false, desc: 'Finestra ad arco (linea mista)', svg: '<path d="M 22 82 L 22 48 A 28 28 0 0 1 78 48 L 78 82 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="4" />' },
+        { id: 'p14', ok: false, desc: 'Goccia (linea mista)', svg: '<path d="M 50 14 Q 84 54 50 86 Q 16 54 50 14 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="4" />' },
+        { id: 'p15', ok: true, desc: 'Freccia (spezzata chiusa)', svg: '<polygon points="16,38 54,38 54,20 86,50 54,80 54,62 16,62" fill="#bbf7d0" stroke="#16a34a" stroke-width="4" stroke-linejoin="round" />' },
+        { id: 'p16', ok: true, desc: 'Rombo chiuso', svg: '<polygon points="50,14 82,50 50,86 18,50" fill="#fbcfe8" stroke="#db2777" stroke-width="4" />' },
+      ],
+      [
+        { id: 'p17', ok: false, desc: 'Cuore (linea mista)', svg: '<path d="M 50 84 C 20 62 14 34 32 22 C 42 16 50 26 50 26 C 50 26 58 16 68 22 C 86 34 80 62 50 84 Z" fill="#fecdd3" stroke="#e11d48" stroke-width="4" />' },
+        { id: 'p18', ok: false, desc: 'Ovale (linea curva)', svg: '<ellipse cx="50" cy="50" rx="36" ry="22" fill="#fde68a" stroke="#d97706" stroke-width="4" />' },
+        { id: 'p19', ok: false, desc: 'Triangolo con base curva', svg: '<path d="M 50 18 L 82 74 Q 50 92 18 74 Z" fill="#e9d5ff" stroke="#7c3aed" stroke-width="4" />' },
+        { id: 'p20', ok: true, desc: 'Parallelogramma chiuso', svg: '<polygon points="28,26 84,26 70,74 14,74" fill="#bfdbfe" stroke="#2563eb" stroke-width="4" />' },
+      ],
     ];
     const cards = pickRandom(sets);
     const picked = new Set();
@@ -2270,83 +2006,9 @@ function renderPalestraGeometria() {
         fb.textContent = `Riprova! Scarta le linee aperte, quelle con parti curve/miste e quelle che si incrociano.`;
       }
     };
-
-  } else if (geoTab === 'reticolo') {
-    const grids = [
-      {
-        hint: 'Bravissimo! Hai colorato solo il quadrato e il triangolo, gli unici poligoni presenti.',
-        shapes: [
-          { id: 'r1', isPoly: true, el: '<polygon points="20,20 75,20 75,70 20,70" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'r2', isPoly: false, el: '<circle cx="135" cy="50" r="28" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'r3', isPoly: true, el: '<polygon points="45,105 90,175 15,175" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'r4', isPoly: false, el: '<ellipse cx="145" cy="145" rx="35" ry="22" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-        ],
-      },
-      {
-        hint: 'Esatto! Hai riconosciuto il trapezio e il pentagono, scartando le figure con linee curve e miste.',
-        shapes: [
-          { id: 'm1', isPoly: false, el: '<path d="M 20 75 A 30 30 0 0 1 80 75 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'm2', isPoly: true, el: '<polygon points="120,25 170,25 185,75 105,75" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'm3', isPoly: true, el: '<polygon points="50,105 85,130 72,175 28,175 15,130" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'm4', isPoly: false, el: '<path d="M 115 175 L 115 135 A 30 30 0 0 1 175 135 L 175 175 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-        ],
-      },
-      {
-        hint: 'Ottimo lavoro! Hai scelto solo l\'esagono e il rettangolo: la goccia e il rettangolo arrotondato hanno linee curve!',
-        shapes: [
-          { id: 'n1', isPoly: true, el: '<polygon points="35,20 68,20 84,48 68,76 35,76 19,48" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'n2', isPoly: false, el: '<rect x="112" y="24" width="68" height="48" rx="18" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'n3', isPoly: false, el: '<path d="M 50 102 Q 86 142 50 176 Q 14 142 50 102 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-          { id: 'n4', isPoly: true, el: '<polygon points="110,120 182,120 182,170 110,170" fill="#e2e8f0" stroke="#334155" stroke-width="3" />' },
-        ],
-      },
-    ];
-    const currentGrid = pickRandom(grids);
-    const shapes = currentGrid.shapes;
-    const colored = new Set();
-
-    area.innerHTML = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-600">Clicca <strong>SOLO i poligoni</strong> nel reticolo per colorarli di <strong>rosso</strong> (lascia grigie le figure con linee curve o miste).</p>
-        <svg viewBox="0 0 200 200" class="w-56 h-56 mx-auto rounded-2xl border-2 border-slate-300 bg-white">
-          ${drawGridLines(200, 25)}
-          ${shapes.map((s) => `<g data-id="${s.id}" class="geo-ret-item cursor-pointer">${s.el}</g>`).join('')}
-        </svg>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button type="button" id="geo-ret-check" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm cursor-pointer">Verifica</button>
-          <button type="button" id="geo-ret-new" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">🔄 Nuovo reticolo</button>
-        </div>
-        <div id="geo-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>
-    `;
-    document.getElementById('geo-ret-new').onclick = () => renderPalestraGeometria();
-    area.querySelectorAll('.geo-ret-item').forEach((g) => {
-      g.onclick = () => {
-        const id = g.dataset.id;
-        const shape = g.firstElementChild;
-        if (colored.has(id)) {
-          colored.delete(id);
-          shape.setAttribute('fill', '#e2e8f0');
-        } else {
-          colored.add(id);
-          shape.setAttribute('fill', '#fca5a5');
-        }
-      };
-    });
-    document.getElementById('geo-ret-check').onclick = () => {
-      const ok = shapes.every((s) => (s.isPoly ? colored.has(s.id) : !colored.has(s.id)));
-      const fb = document.getElementById('geo-fb');
-      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-      if (ok) {
-        fb.classList.add('bg-emerald-50', 'text-emerald-800');
-        fb.textContent = currentGrid.hint;
-      } else {
-        fb.classList.add('bg-red-50', 'text-red-800');
-        fb.textContent = `Riprova! Ricorda che le figure con linee curve o miste non sono poligoni.`;
-      }
-    };
   }
 }
+
 
 
 
@@ -2619,7 +2281,7 @@ function renderPalestraDoppi() {
       };
     }, 0);
 
-  /* -------------------------------------------------------------------
+ /* -------------------------------------------------------------------
      2. TRAVASI E CAPACITÀ (Proprietà transitiva tra contenitori)
   ------------------------------------------------------------------- */
   } else if (palestraDoppiMode === 'travasi') {
@@ -2627,10 +2289,16 @@ function renderPalestraDoppi() {
       { c1: 'tazza', c1p: 'tazze', e1: '☕', c2: 'pentolino', c2p: 'pentolini', e2: '🍲', c3: 'bottiglia', e3: '🧴' },
       { c1: 'bicchiere', c1p: 'bicchieri', e1: '🥛', c2: 'caraffa', c2p: 'caraffe', e2: '🫗', c3: 'secchio', e3: '🪣' },
       { c1: 'cucchiaino', c1p: 'cucchiaini', e1: '🥄', c2: 'tazza', c2p: 'tazze', e2: '☕', c3: 'pentola', e3: '🍲' },
+      // 5 nuovi scenari con oggetti diversi
+      { c1: 'tazzina', c1p: 'tazzine', e1: '🍵', c2: 'tazza', c2p: 'tazze', e2: '☕', c3: 'teiera', e3: '🫖' },
+      { c1: 'goccia', c1p: 'gocce', e1: '💧', c2: 'bicchiere', c2p: 'bicchieri', e2: '🥛', c3: 'brocca', e3: '🫗' },
+      { c1: 'lattina', c1p: 'lattine', e1: '🥫', c2: 'bottiglia', c2p: 'bottiglie', e2: '🍾', c3: 'tanica', e3: '🛢️' },
+      { c1: 'ciotola', c1p: 'ciotole', e1: '🥣', c2: 'secchiello', c2p: 'secchielli', e2: '🪣', c3: 'vasca', e3: '🛁' },
+      { c1: 'vasetto', c1p: 'vasetti', e1: '🫙', c2: 'cartone', c2p: 'cartoni', e2: '🧃', c3: 'cassetta', e3: '📦' },
     ];
     const s = pickRandom(scenarios);
-    const potInCups = randInt(2, 4);
-    const bottleInPots = randInt(2, 3);
+    const potInCups = randInt(2, 6);
+    const bottleInPots = randInt(2, 6);
     const expected = potInCups * bottleInPots;
 
     bodyHtml = `
@@ -2683,6 +2351,7 @@ function renderPalestraDoppi() {
         }
       };
     }, 0);
+
 
   /* -------------------------------------------------------------------
      3. CATENE DI RELAZIONI (Ricavare una quantità in 2 o più passaggi)
@@ -2767,18 +2436,23 @@ function renderPalestraDoppi() {
 
     const renderPropTricycleSVG = () => `
       <svg viewBox="0 0 96 68" class="w-24 h-16 sm:w-28 sm:h-20 inline-block drop-shadow-sm">
-        <!-- Telaio rosso -->
         <line x1="20" y1="48" x2="54" y2="28" stroke="#e11d48" stroke-width="5" stroke-linecap="round" />
         <line x1="54" y1="28" x2="72" y2="48" stroke="#e11d48" stroke-width="5" stroke-linecap="round" />
         <line x1="68" y1="16" x2="72" y2="48" stroke="#475569" stroke-width="4" stroke-linecap="round" />
-        <!-- Manubrio -->
         <path d="M58,16 L76,16" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
-        <!-- Sellino -->
         <rect x="40" y="21" width="18" height="6" rx="3" fill="#1e293b" />
-        <!-- 3 ruote ben chiare e vuote all'interno (2 posteriori + 1 anteriore) -->
         <circle cx="16" cy="48" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
         <circle cx="34" cy="52" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
         <circle cx="72" cy="48" r="13" fill="#ffffff" stroke="#1e293b" stroke-width="4.2" />
+      </svg>`;
+
+    const renderPropCarSVG = () => `
+      <svg viewBox="0 0 88 56" class="w-20 h-14 sm:w-24 sm:h-16 inline-block drop-shadow-sm">
+        <path d="M12,34 L20,16 Q24,10 34,10 L56,10 Q66,10 70,18 L76,34 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M24,30 L29,18 Q31,15 36,15 L52,15 Q58,15 61,20 L65,30 Z" fill="#bae6fd" stroke="#1e3a8a" stroke-width="1.8" />
+        <rect x="8" y="30" width="72" height="14" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5" />
+        <circle cx="24" cy="44" r="9" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
+        <circle cx="64" cy="44" r="9" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
       </svg>`;
 
     const renderPropWheelSVG = () => `
@@ -2812,6 +2486,50 @@ function renderPalestraDoppi() {
         <line x1="29" y1="29" x2="40" y2="29" stroke="#93c5fd" stroke-width="1.5" />
       </svg>`;
 
+    const renderPropPencilCaseSVG = () => `
+      <svg viewBox="0 0 76 48" class="w-18 h-12 sm:w-20 sm:h-14 inline-block drop-shadow-sm">
+        <rect x="6" y="10" width="64" height="30" rx="12" fill="#10b981" stroke="#065f46" stroke-width="2.5" />
+        <line x1="12" y1="21" x2="64" y2="21" stroke="#065f46" stroke-width="2" stroke-dasharray="4,2" />
+        <rect x="52" y="17" width="8" height="8" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="1.5" />
+      </svg>`;
+
+    const renderPropIceCreamSVG = () => `
+      <svg viewBox="0 0 54 74" class="w-14 h-18 sm:w-16 sm:h-20 inline-block drop-shadow-sm">
+        <polygon points="15,34 39,34 27,68" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round" />
+        <circle cx="27" cy="24" r="13" fill="#f472b6" stroke="#9d174d" stroke-width="2.2" />
+        <circle cx="27" cy="12" r="5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" />
+      </svg>`;
+
+    const renderPropBagSVG = () => `
+      <svg viewBox="0 0 58 66" class="w-14 h-16 sm:w-16 sm:h-18 inline-block drop-shadow-sm">
+        <path d="M18,22 Q29,6 40,22 L48,54 Q48,62 29,62 Q10,62 10,54 Z" fill="#a855f7" stroke="#581c87" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M20,22 L38,22" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="29" cy="42" r="6" fill="#f3e8ff" opacity="0.8" />
+      </svg>`;
+
+    const renderPropCandySVG = () => `
+      <svg viewBox="0 0 32 22" class="w-7 h-5 sm:w-8 sm:h-6 inline-block">
+        <polygon points="2,4 10,11 2,18" fill="#fb7185" stroke="#9f1239" stroke-width="1.5" stroke-linejoin="round" />
+        <polygon points="30,4 22,11 30,18" fill="#fb7185" stroke="#9f1239" stroke-width="1.5" stroke-linejoin="round" />
+        <ellipse cx="16" cy="11" rx="8" ry="6.5" fill="#f43f5e" stroke="#9f1239" stroke-width="1.6" />
+      </svg>`;
+
+    const renderPropFlowerSVG = () => `
+      <svg viewBox="0 0 58 64" class="w-14 h-16 sm:w-16 sm:h-18 inline-block drop-shadow-sm">
+        <line x1="29" y1="32" x2="29" y2="60" stroke="#16a34a" stroke-width="4" stroke-linecap="round" />
+        <circle cx="29" cy="12" r="9" fill="#f472b6" stroke="#9d174d" stroke-width="1.8" />
+        <circle cx="43" cy="22" r="9" fill="#f472b6" stroke="#9d174d" stroke-width="1.8" />
+        <circle cx="38" cy="36" r="9" fill="#f472b6" stroke="#9d174d" stroke-width="1.8" />
+        <circle cx="20" cy="36" r="9" fill="#f472b6" stroke="#9d174d" stroke-width="1.8" />
+        <circle cx="15" cy="22" r="9" fill="#f472b6" stroke="#9d174d" stroke-width="1.8" />
+        <circle cx="29" cy="26" r="8" fill="#facc15" stroke="#a16207" stroke-width="2" />
+      </svg>`;
+
+    const renderPropPetalSVG = () => `
+      <svg viewBox="0 0 24 28" class="w-5 h-6 sm:w-6 sm:h-7 inline-block">
+        <ellipse cx="12" cy="14" rx="8" ry="11" fill="#f472b6" stroke="#9d174d" stroke-width="1.8" />
+      </svg>`;
+
     const renderPropEuroSVG = () => `
       <svg viewBox="0 0 36 36" class="w-8 h-8 sm:w-9 sm:h-9 inline-block drop-shadow-sm">
         <circle cx="18" cy="18" r="15" fill="#facc15" stroke="#854d0e" stroke-width="2.2" />
@@ -2819,16 +2537,57 @@ function renderPalestraDoppi() {
         <text x="18" y="23" text-anchor="middle" font-size="13" font-weight="900" fill="#713f12">1€</text>
       </svg>`;
 
+    const renderPropEggCartonSVG = () => `
+      <svg viewBox="0 0 70 50" class="w-16 h-12 sm:w-20 sm:h-14 inline-block drop-shadow-sm">
+        <rect x="6" y="14" width="58" height="30" rx="6" fill="#d6d3d1" stroke="#57534e" stroke-width="2.5" />
+        <circle cx="21" cy="24" r="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.5" />
+        <circle cx="35" cy="24" r="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.5" />
+        <circle cx="49" cy="24" r="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.5" />
+        <circle cx="21" cy="36" r="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.5" />
+        <circle cx="35" cy="36" r="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.5" />
+        <circle cx="49" cy="36" r="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.5" />
+      </svg>`;
+
+    const renderPropEggSVG = () => `
+      <svg viewBox="0 0 24 28" class="w-5 h-6 sm:w-6 sm:h-7 inline-block">
+        <ellipse cx="12" cy="15" rx="8.5" ry="10.5" fill="#fef3c7" stroke="#92400e" stroke-width="1.8" />
+      </svg>`;
+
     const props = [
-      { id: 'quaderni', item: 'quaderni', sing: 'quaderno', unit: 'euro', renderItem: renderPropNotebookSVG, renderUnit: renderPropEuroSVG, perOne: randInt(2, 4), baseQty: 2, mult: randInt(2, 4) },
-      { id: 'tricicli', item: 'tricicli', sing: 'triciclo', unit: 'ruote', renderItem: renderPropTricycleSVG, renderUnit: renderPropWheelSVG, perOne: 3, baseQty: 2, mult: randInt(2, 4) },
-      { id: 'camicie', item: 'camicie', sing: 'camicia', unit: 'bottoni', renderItem: renderPropShirtSVG, renderUnit: renderPropButtonSVG, perOne: randInt(4, 6), baseQty: 2, mult: randInt(2, 3) },
-      { id: 'scatole', item: 'scatole', sing: 'scatola', unit: 'biscotti', renderItem: renderPropBoxSVG, renderUnit: renderPropCookieSVG, perOne: randInt(3, 6), baseQty: 2, mult: randInt(2, 3) },
+      { id: 'quaderni', item: 'quaderni', sing: 'quaderno', unit: 'euro', renderItem: renderPropNotebookSVG, renderUnit: renderPropEuroSVG, perOne: randInt(2, 5), baseQty: randInt(2, 4), mult: randInt(2, 5) },
+      { id: 'astucci', item: 'astucci', sing: 'astuccio', unit: 'euro', renderItem: renderPropPencilCaseSVG, renderUnit: renderPropEuroSVG, perOne: randInt(5, 10), baseQty: randInt(2, 4), mult: randInt(2, 4) },
+      { id: 'gelati', item: 'gelati', sing: 'gelato', unit: 'euro', renderItem: renderPropIceCreamSVG, renderUnit: renderPropEuroSVG, perOne: randInt(2, 4), baseQty: randInt(2, 5), mult: randInt(2, 4) },
+      { id: 'tricicli', item: 'tricicli', sing: 'triciclo', unit: 'ruote', renderItem: renderPropTricycleSVG, renderUnit: renderPropWheelSVG, perOne: 3, baseQty: randInt(2, 5), mult: randInt(2, 4) },
+      { id: 'macchinine', item: 'macchinine', sing: 'macchinina', unit: 'ruote', renderItem: renderPropCarSVG, renderUnit: renderPropWheelSVG, perOne: 4, baseQty: randInt(2, 4), mult: randInt(2, 4) },
+      { id: 'camicie', item: 'camicie', sing: 'camicia', unit: 'bottoni', renderItem: renderPropShirtSVG, renderUnit: renderPropButtonSVG, perOne: randInt(4, 7), baseQty: randInt(2, 4), mult: randInt(2, 3) },
+      { id: 'scatole', item: 'scatole', sing: 'scatola', unit: 'biscotti', renderItem: renderPropBoxSVG, renderUnit: renderPropCookieSVG, perOne: randInt(3, 8), baseQty: randInt(2, 4), mult: randInt(2, 3) },
+      { id: 'sacchetti', item: 'sacchetti', sing: 'sacchetto', unit: 'caramelle', renderItem: renderPropBagSVG, renderUnit: renderPropCandySVG, perOne: randInt(4, 10), baseQty: randInt(2, 3), mult: randInt(2, 4) },
+      { id: 'fiori', item: 'fiori', sing: 'fiore', unit: 'petali', renderItem: renderPropFlowerSVG, renderUnit: renderPropPetalSVG, perOne: 5, baseQty: randInt(2, 5), mult: randInt(2, 4) },
+      { id: 'uova', item: 'confezioni', sing: 'confezione', unit: 'uova', renderItem: renderPropEggCartonSVG, renderUnit: renderPropEggSVG, perOne: 6, baseQty: randInt(2, 4), mult: randInt(2, 3) },
     ];
     const p = pickRandom(props);
     const baseTotal = p.baseQty * p.perOne;
     const targetQty = p.baseQty * p.mult;
     const expected = targetQty * p.perOne;
+
+    // Se le icone unitarie sono troppe (es. > 16), mostra un badge compatto con il valore
+    const unitVisualHtml = baseTotal <= 16
+      ? `<div class="flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 max-w-xs sm:max-w-sm">
+          ${Array.from({ length: baseTotal }).map(() => p.renderUnit()).join('')}
+        </div>`
+      : `<div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200">
+          ${p.renderUnit()}
+          <span class="text-xl font-black text-slate-800">× ${baseTotal} ${p.unit}</span>
+        </div>`;
+
+    const targetItemVisualHtml = targetQty <= 10
+      ? `<div class="flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 max-w-sm">
+          ${Array.from({ length: targetQty }).map(() => p.renderItem()).join('')}
+        </div>`
+      : `<div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-200">
+          ${p.renderItem()}
+          <span class="text-xl font-black text-blue-800">× ${targetQty} ${p.item}</span>
+        </div>`;
 
     bodyHtml = `
       <div class="space-y-4 text-center">
@@ -2846,14 +2605,10 @@ function renderPalestraDoppi() {
                 ${Array.from({ length: p.baseQty }).map(() => p.renderItem()).join('')}
               </div>
               <span class="text-2xl font-black text-slate-500">=</span>
-              <div class="flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 max-w-xs sm:max-w-sm">
-                ${Array.from({ length: baseTotal }).map(() => p.renderUnit()).join('')}
-              </div>
+              ${unitVisualHtml}
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3">
-              <div class="flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200">
-                ${Array.from({ length: targetQty }).map(() => p.renderItem()).join('')}
-              </div>
+              ${targetItemVisualHtml}
               <span class="text-2xl font-black text-blue-600">=</span>
               <span class="px-5 py-2.5 rounded-xl bg-blue-50 border-2 border-dashed border-blue-400 text-lg font-black text-blue-700">? ${p.unit}</span>
             </div>
@@ -2939,6 +2694,7 @@ function renderPalestraDoppi() {
     btn.onclick = () => { palestraDoppiMode = btn.dataset.mode; renderPalestraDoppi(); };
   });
 }
+
 
 
 
@@ -3324,9 +3080,10 @@ function renderDigitalClockHTML(hours, minutes, label, accentClass = 'border-sla
 
 
 /* =========================================================================
-   AREA 11: Orologi (analogico/digitale/durate), termometri e altezze
+   AREA 11: Orologi (analogico/digitale: durata, fine, inizio) e altezze
 ========================================================================= */
-let palestraTempoMode = 'orologio';
+let palestraTempoMode = 'orologio';   // 'orologio' | 'termometro'
+let tempoClockTask = 'durata';        // 'durata' | 'fine' | 'inizio'
 let isDigitalClock = false;
 let currentTempoQ = null;
 let currentPalazzoQ = null;
@@ -3335,12 +3092,12 @@ let showPalazzoHelp = false;
 function generateTempoQuestion() {
   const startH = randInt(13, 18);
   const startM = pickRandom([0, 10, 15, 20, 30, 45]);
-  const durM = pickRandom([20, 30, 40, 60, 70, 90]);
+  const durM = pickRandom([20, 30, 40, 45, 60, 70, 75, 90, 105, 120]);
   const endTotal = startH * 60 + startM + durM;
   const endH = Math.floor(endTotal / 60);
   const endM = endTotal % 60;
   const options = shuffleArray([durM, durM + 10, Math.max(10, durM - 10), durM + 30]);
-  return { startH, startM, durM, endH, endM, options };
+  return { startH, startM, durM, endH, endM, options, solved: false };
 }
 
 function generatePalazzoQuestion() {
@@ -3349,11 +3106,30 @@ function generatePalazzoQuestion() {
   return { floors, floorH, expected: floors * floorH };
 }
 
+function formatDurationLabel(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `${m} minuti`;
+  if (m === 0) return `${h} ${h === 1 ? 'ora' : 'ore'}`;
+  return `${h} ${h === 1 ? 'ora' : 'ore'} e ${m} minuti`;
+}
+
+function renderMysteryClockPlaceholder(label, borderClass = 'border-slate-300') {
+  return `
+    <div class="flex flex-col items-center gap-2">
+      <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-full border-4 border-dashed ${borderClass} bg-slate-50 flex items-center justify-center shadow-inner">
+        <span class="text-5xl font-black text-slate-300">?</span>
+      </div>
+      <span class="text-xs font-extrabold text-slate-600">${label}</span>
+    </div>
+  `;
+}
+
 function renderPalestraTempo(forceNew = false) {
   const box = document.getElementById('palestra-content');
   const tabs = [
     { id: 'orologio', label: '🕒 Orologio e durate' },
-    { id: 'termometro', label: '🌡️ Termometro e altezze' },
+    { id: 'termometro', label: '🏢 Altezze e piani' },
   ];
 
   let bodyHtml = '';
@@ -3361,45 +3137,144 @@ function renderPalestraTempo(forceNew = false) {
     if (!currentTempoQ || forceNew) {
       currentTempoQ = generateTempoQuestion();
     }
-    const { startH, startM, durM, endH, endM, options } = currentTempoQ;
+    const q = currentTempoQ;
+    const { startH, startM, durM, endH, endM, options, solved } = q;
     const fmt = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    const durLabel = formatDurationLabel(durM);
 
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <!-- Pulsante per alternare Lancette / Digitale -->
-        <div class="flex justify-center">
-          <button type="button" id="toggle-clock-mode"
-            class="px-4 py-2 rounded-xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs sm:text-sm font-bold cursor-pointer transition">
-            ${isDigitalClock ? '🕰️ Passa agli orologi a lancette' : '🔢 Passa agli orologi digitali'}
-          </button>
-        </div>
+    const taskTabs = [
+      { id: 'durata', label: '1. Quanto dura?' },
+      { id: 'fine', label: '2. Quando finisce?' },
+      { id: 'inizio', label: '3. Quando è iniziata?' },
+    ];
 
-        <!-- I due orologi: Inizio (sinistra) e Fine (destra) -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12 my-4">
-          ${isDigitalClock
-            ? renderDigitalClockHTML(startH, startM, 'Inizio attività', 'border-blue-500')
-            : renderAnalogClockSVG(startH, startM, 'Inizio attività', '#2563eb')}
-          <div class="hidden sm:flex text-3xl font-black text-slate-300">→</div>
-          ${isDigitalClock
-            ? renderDigitalClockHTML(endH, endM, 'Fine attività', 'border-emerald-500')
-            : renderAnalogClockSVG(endH, endM, 'Fine attività', '#059669')}
-        </div>
+    const subTabsHtml = `
+      <div class="flex flex-wrap justify-center gap-2">
+        ${taskTabs.map((t) => `
+          <button type="button" data-task="${t.id}"
+            class="tempo-task-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition border ${
+              tempoClockTask === t.id
+                ? 'bg-teal-700 border-teal-800 text-white shadow-xs'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }">${t.label}</button>
+        `).join('')}
+      </div>
+    `;
 
-        <p class="text-sm text-slate-600">
-          L'attività inizia alle <strong class="text-slate-900">${fmt(startH, startM)}</strong> e finisce alle <strong class="text-slate-900">${fmt(endH, endM)}</strong>.
-        </p>
-        <p class="text-sm font-bold text-slate-800">Quanti <strong>minuti</strong> dura in tutto?</p>
-        <div class="flex flex-wrap justify-center gap-3">
-          ${options.map((opt) => `
-            <button type="button" data-val="${opt}" class="tempo-opt-btn px-5 py-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-black text-base cursor-pointer transition">
-              ${opt} min
-            </button>`).join('')}
-        </div>
-        <button type="button" id="tempo-new-btn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">🔄 Nuovo orario</button>
-        <div id="tempo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
+    const toggleClockBtnHtml = `
+      <div class="flex justify-center">
+        <button type="button" id="toggle-clock-mode"
+          class="px-4 py-2 rounded-xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs sm:text-sm font-bold cursor-pointer transition">
+          ${isDigitalClock ? '🕰️ Passa agli orologi a lancette' : '🔢 Passa agli orologi digitali'}
+        </button>
+      </div>
+    `;
+
+    const startClockHtml = isDigitalClock
+      ? renderDigitalClockHTML(startH, startM, 'Inizio attività', 'border-blue-500')
+      : renderAnalogClockSVG(startH, startM, 'Inizio attività', '#2563eb');
+
+    const endClockHtml = isDigitalClock
+      ? renderDigitalClockHTML(endH, endM, 'Fine attività', 'border-emerald-500')
+      : renderAnalogClockSVG(endH, endM, 'Fine attività', '#059669');
+
+    if (tempoClockTask === 'durata') {
+      // --- ESERCIZIO 1: QUANTO DURA? ---
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          ${subTabsHtml}
+          ${toggleClockBtnHtml}
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12 my-4">
+            ${startClockHtml}
+            <div class="hidden sm:flex text-3xl font-black text-slate-300">→</div>
+            ${endClockHtml}
+          </div>
+
+          <p class="text-sm text-slate-600">
+            L'attività inizia alle <strong class="text-slate-900">${fmt(startH, startM)}</strong> e finisce alle <strong class="text-slate-900">${fmt(endH, endM)}</strong>.
+          </p>
+          <p class="text-sm font-bold text-slate-800">Quanti <strong>minuti</strong> dura in tutto?</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            ${options.map((opt) => `
+              <button type="button" data-val="${opt}" class="tempo-opt-btn px-5 py-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-black text-base cursor-pointer transition">
+                ${opt} min
+              </button>`).join('')}
+          </div>
+          <button type="button" id="tempo-new-btn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">🔄 Nuovo orario</button>
+          <div id="tempo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+    } else if (tempoClockTask === 'fine') {
+      // --- ESERCIZIO 2: QUANDO FINISCE? ---
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          ${subTabsHtml}
+          ${toggleClockBtnHtml}
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-8 my-4">
+            ${startClockHtml}
+            <div class="flex flex-col items-center gap-1 px-4 py-2 rounded-2xl bg-amber-50 border-2 border-amber-200">
+              <span class="text-xs font-extrabold uppercase text-amber-800">Aggiungi</span>
+              <span class="text-base sm:text-lg font-black text-amber-900">+ ${durLabel}</span>
+            </div>
+            ${solved ? endClockHtml : renderMysteryClockPlaceholder('Fine attività', 'border-emerald-400')}
+          </div>
+
+          <p class="text-sm text-slate-700">
+            L'attività inizia alle <strong class="text-slate-900">${fmt(startH, startM)}</strong> e dura <strong class="text-amber-800">${durLabel}</strong>.<br>
+            <strong class="text-slate-900">A che ora finisce?</strong>
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <input id="tempo-h-input" type="number" min="0" max="23" placeholder="hh" class="w-16 h-12 text-center rounded-xl border-2 border-emerald-400 bg-emerald-50/40 font-black text-xl" />
+            <span class="font-black text-2xl text-slate-700">:</span>
+            <input id="tempo-m-input" type="number" min="0" max="59" placeholder="mm" class="w-16 h-12 text-center rounded-xl border-2 border-emerald-400 bg-emerald-50/40 font-black text-xl" />
+            <button type="button" id="tempo-check-btn" class="px-5 py-2.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm cursor-pointer">Verifica</button>
+            <button type="button" id="tempo-new-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">🔄 Nuovo orario</button>
+          </div>
+          <div id="tempo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+    } else {
+      // --- ESERCIZIO 3: QUANDO È INIZIATA? (Livello difficile) ---
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          ${subTabsHtml}
+          ${toggleClockBtnHtml}
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-8 my-4">
+            ${solved ? startClockHtml : renderMysteryClockPlaceholder('Inizio attività', 'border-blue-400')}
+            <div class="flex flex-col items-center gap-1 px-4 py-2 rounded-2xl bg-rose-50 border-2 border-rose-200">
+              <span class="text-xs font-extrabold uppercase text-rose-800">Indietro di</span>
+              <span class="text-base sm:text-lg font-black text-rose-900">− ${durLabel}</span>
+            </div>
+            ${endClockHtml}
+          </div>
+
+          <p class="text-sm text-slate-700">
+            L'attività è finita alle <strong class="text-slate-900">${fmt(endH, endM)}</strong> ed è durata <strong class="text-rose-800">${durLabel}</strong>.<br>
+            <strong class="text-slate-900">A che ora è iniziata?</strong>
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <input id="tempo-h-input" type="number" min="0" max="23" placeholder="hh" class="w-16 h-12 text-center rounded-xl border-2 border-blue-400 bg-blue-50/40 font-black text-xl" />
+            <span class="font-black text-2xl text-slate-700">:</span>
+            <input id="tempo-m-input" type="number" min="0" max="59" placeholder="mm" class="w-16 h-12 text-center rounded-xl border-2 border-blue-400 bg-blue-50/40 font-black text-xl" />
+            <button type="button" id="tempo-check-btn" class="px-5 py-2.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm cursor-pointer">Verifica</button>
+            <button type="button" id="tempo-new-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">🔄 Nuovo orario</button>
+          </div>
+          <div id="tempo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+    }
 
     setTimeout(() => {
+      // Sotto-menu 3 esercizi
+      box.querySelectorAll('.tempo-task-btn').forEach((btn) => {
+        btn.onclick = () => {
+          tempoClockTask = btn.dataset.task;
+          renderPalestraTempo(true);
+        };
+      });
+
       const toggleClockBtn = document.getElementById('toggle-clock-mode');
       if (toggleClockBtn) {
         toggleClockBtn.onclick = () => {
@@ -3410,19 +3285,52 @@ function renderPalestraTempo(forceNew = false) {
 
       document.getElementById('tempo-new-btn').onclick = () => renderPalestraTempo(true);
 
-      box.querySelectorAll('.tempo-opt-btn').forEach((btn) => {
-        btn.onclick = () => {
-          const fb = document.getElementById('tempo-feedback');
-          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-          if (Number(btn.dataset.val) === durM) {
-            fb.classList.add('bg-emerald-50', 'text-emerald-800');
-            fb.textContent = `Esatto! Da ${fmt(startH, startM)} a ${fmt(endH, endM)} passano ${durM} minuti.`;
+      // Gestione verifica Esercizio 1 (Quanto dura?)
+      if (tempoClockTask === 'durata') {
+        box.querySelectorAll('.tempo-opt-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const fb = document.getElementById('tempo-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+            if (Number(btn.dataset.val) === durM) {
+              fb.classList.add('bg-emerald-50', 'text-emerald-800');
+              fb.textContent = `Esatto! Da ${fmt(startH, startM)} a ${fmt(endH, endM)} passano ${durM} minuti.`;
+            } else {
+              fb.classList.add('bg-red-50', 'text-red-800');
+              fb.textContent = `Riprova! Conta prima fino all'ora piena e poi i minuti rimanenti.`;
+            }
+          };
+        });
+      }
+
+      // Gestione verifica Esercizio 2 (Fine) ed Esercizio 3 (Inizio)
+      const checkBtn = document.getElementById('tempo-check-btn');
+      if (checkBtn) {
+        checkBtn.onclick = () => {
+          const hVal = parseInt(document.getElementById('tempo-h-input').value, 10);
+          const mVal = parseInt(document.getElementById('tempo-m-input').value, 10);
+          const isFine = tempoClockTask === 'fine';
+          const targetH = isFine ? endH : startH;
+          const targetM = isFine ? endM : startM;
+
+          if (hVal === targetH && mVal === targetM) {
+            q.solved = true;
+            renderPalestraTempo(false);
+            const fb2 = document.getElementById('tempo-feedback');
+            fb2.classList.remove('hidden', 'bg-red-50', 'text-red-800');
+            fb2.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb2.textContent = isFine
+              ? `Esatto! ${fmt(startH, startM)} + ${durLabel} = ${fmt(endH, endM)}.`
+              : `Bravissimo! ${fmt(endH, endM)} − ${durLabel} = ${fmt(startH, startM)}.`;
           } else {
+            const fb = document.getElementById('tempo-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800');
             fb.classList.add('bg-red-50', 'text-red-800');
-            fb.textContent = `Riprova! Conta prima fino all'ora piena e poi i minuti rimanenti.`;
+            fb.textContent = isFine
+              ? `Riprova! Aggiungi prima le ore (se ci sono) e poi i minuti a ${fmt(startH, startM)}.`
+              : `Riprova! Torna indietro partendo da ${fmt(endH, endM)}: togli prima i minuti fino all'ora piena!`;
           }
         };
-      });
+      }
     }, 0);
   } else {
     if (!currentPalazzoQ || forceNew) {
@@ -3436,10 +3344,7 @@ function renderPalestraTempo(forceNew = false) {
       const isGround = i === 0;
       return `
         <div class="flex items-center justify-center gap-3">
-          <!-- Numero del piano all'esterno a sinistra -->
           <div class="w-8 text-right text-sm font-black text-slate-700">${numPiano}</div>
-
-          <!-- Piano del palazzo realistico (senza scritte interne) -->
           <div class="relative w-40 h-9 ${isGround ? 'bg-amber-200' : 'bg-amber-100'} border-x-2 border-t border-slate-700 flex items-center justify-around px-3 shadow-inner">
             ${isGround
               ? `
@@ -3453,8 +3358,6 @@ function renderPalestraTempo(forceNew = false) {
                 <div class="w-6 h-5 rounded-sm bg-sky-300 border-2 border-slate-700 shadow-sm"></div>
               `}
           </div>
-
-          <!-- Altezza del piano a destra (visibile solo cliccando "Aiuto") -->
           <div class="w-16 text-left text-xs font-extrabold ${showPalazzoHelp ? 'text-indigo-700' : 'invisible'}">
             ${floorH} m
           </div>
@@ -3468,38 +3371,30 @@ function renderPalestraTempo(forceNew = false) {
           Un palazzo ha <strong>${floors} piani</strong>. Se ogni piano è alto circa <strong>${floorH} metri</strong>, quanto è alto il palazzo?
         </p>
 
-                <!-- Disegno del palazzo -->
         <div class="flex flex-col items-center py-2">
-          <!-- Tetto a spioventi allineato esattamente sopra i piani -->
           <div class="flex items-center justify-center gap-3">
             <div class="w-8"></div>
             <div class="relative w-40 flex flex-col items-center -mb-[2px]">
               <svg viewBox="0 0 180 42" class="w-44 h-10 block">
-                <!-- Camino -->
                 <rect x="128" y="4" width="16" height="22" rx="2" fill="#9a3412" stroke="#1e293b" stroke-width="2.5" />
                 <rect x="125" y="2" width="22" height="5" rx="1" fill="#7c2d12" stroke="#1e293b" stroke-width="2" />
-                <!-- Falda triangolare del tetto -->
                 <polygon points="4,40 90,4 176,40" fill="#be123c" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" />
-                <!-- Linea di cornicione -->
                 <line x1="2" y1="39" x2="178" y2="39" stroke="#881337" stroke-width="3" stroke-linecap="round" />
               </svg>
             </div>
             <div class="w-16"></div>
           </div>
 
-          <!-- Piani dal basso verso l'alto -->
           <div class="flex flex-col-reverse">
             ${floorRowsHtml}
           </div>
 
-          <!-- Base / prato allineato esattamente sotto i piani -->
           <div class="flex items-center justify-center gap-3">
             <div class="w-8"></div>
             <div class="w-48 h-2.5 bg-emerald-600 rounded-full border border-emerald-800"></div>
             <div class="w-16"></div>
           </div>
         </div>
-
 
         <div class="flex flex-wrap items-center justify-center gap-2">
           <input id="alt-input" type="number" placeholder="?" class="w-20 h-12 text-center rounded-xl border-2 border-amber-400 bg-amber-50/40 font-black text-xl" />
@@ -3555,6 +3450,7 @@ function renderPalestraTempo(forceNew = false) {
     btn.onclick = () => { palestraTempoMode = btn.dataset.mode; renderPalestraTempo(); };
   });
 }
+
 
 
 
@@ -4697,29 +4593,27 @@ function renderPalestraIndovinelli() {
 /* =========================================================================
    AREA 16: Laboratorio del Caso e Quantificatori (Probabilità V/F e INVALSI)
 ========================================================================= */
-let palestraCasoMode = 'sacchetto'; // 'sacchetto' | 'pacchetti' | 'caramelle' | 'giocattoli' | 'giorni' | 'ruota' | 'numeri'
+let palestraCasoMode = 'sacchetto'; // 'sacchetto' | 'verifica'
+let _casoVerificaQueue = [];
+let _casoCurrentVerify = 'pacchetti';
 
-function renderPalestraCaso() {
+function renderPalestraCaso(forceNextVerify = false) {
   const box = document.getElementById('palestra-content');
 
+  // --- Due soli sottomenù principali ---
   const tabs = [
     { id: 'sacchetto', label: '🎒 Sacchetto' },
-    { id: 'pacchetti', label: '🎁 Pacchetti' },
-    { id: 'caramelle', label: '🍬 Caramelle' },
-    { id: 'giocattoli', label: '🧸 Giocattoli' },
-    { id: 'giorni', label: '📅 Giorni' },
-    { id: 'ruota', label: '🎡 Ruota' },
-    { id: 'numeri', label: '🔢 Numeri' },
+    { id: 'verifica', label: '🎯 Verifica' },
   ];
 
   const tabsHtml = `
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
       <h3 class="text-lg font-extrabold text-slate-900">Laboratorio del Caso</h3>
-      <div class="flex flex-wrap gap-1.5">
+      <div class="flex flex-wrap gap-2">
         ${tabs.map((t) => `
           <button type="button" data-mode="${t.id}"
-            class="caso-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
-              palestraCasoMode === t.id ? 'bg-[#102a43] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            class="caso-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer transition ${
+              palestraCasoMode === t.id ? 'bg-[#102a43] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }">${t.label}</button>`).join('')}
       </div>
     </div>
@@ -4772,20 +4666,14 @@ function renderPalestraCaso() {
 
   const renderWheelSVG = () => `
     <svg viewBox="0 0 220 220" class="w-48 h-48 sm:w-56 sm:h-56 mx-auto drop-shadow-md">
-      <!-- 2 settori rossi (meta superiore) -->
       <path d="M110,110 L110,18 A92,92 0 0,1 202,110 Z" fill="#ef4444" stroke="#ffffff" stroke-width="3" />
       <path d="M110,110 L18,110 A92,92 0 0,1 110,18 Z" fill="#ef4444" stroke="#ffffff" stroke-width="3" />
-      <!-- 1 settore blu (basso destra) -->
       <path d="M110,110 L202,110 A92,92 0 0,1 110,202 Z" fill="#3b82f6" stroke="#ffffff" stroke-width="3" />
-      <!-- 1 settore giallo (basso sinistra) -->
       <path d="M110,110 L110,202 A92,92 0 0,1 18,110 Z" fill="#facc15" stroke="#ffffff" stroke-width="3" />
-      <!-- Bordo esterno -->
       <circle cx="110" cy="110" r="92" fill="none" stroke="#1e293b" stroke-width="5" />
-      <!-- Centro e freccia -->
       <circle cx="110" cy="110" r="12" fill="#1e293b" />
       <circle cx="110" cy="110" r="5" fill="#ffffff" />
       <polygon points="110,2 100,26 120,26" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
-      <!-- Etichette -->
       <text x="64" y="76" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">ROSSO</text>
       <text x="156" y="76" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">ROSSO</text>
       <text x="154" y="156" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">BLU</text>
@@ -4794,25 +4682,76 @@ function renderPalestraCaso() {
 
   let bodyHtml = '';
 
-  /* -------------------------------------------------------------------
-     1. IL SACCHETTO MISTERIOSO (originale + Aiuto)
-  ------------------------------------------------------------------- */
+  /* ===================================================================
+     SOTTOMENÙ 1: SACCHETTO (palline + oggetti random per i concetti)
+  =================================================================== */
   if (palestraCasoMode === 'sacchetto') {
-    const blacks = pickRandom([0, 2, 5, 6]);
-    const whites = pickRandom([0, 2, 4]);
-    const safeBlacks = blacks === 0 && whites === 0 ? 4 : blacks;
-    const safeWhites = blacks === 0 && whites === 0 ? 0 : whites;
-    const correct = safeBlacks === 0 ? 'impossibile' : safeWhites === 0 ? 'certo' : 'possibile';
+    const bagItems = [
+      {
+        targetLabel: 'pallina nera',
+        otherLabel: 'pallina bianca',
+        targetPlural: 'palline nere',
+        otherPlural: 'bianche',
+        renderTarget: () => `<span class="w-9 h-9 rounded-full bg-slate-900 border-2 border-slate-700 inline-block shadow-inner"></span>`,
+        renderOther: () => `<span class="w-9 h-9 rounded-full bg-white border-2 border-slate-400 inline-block shadow-inner"></span>`,
+      },
+      {
+        targetLabel: 'caramella rossa',
+        otherLabel: 'caramella gialla',
+        targetPlural: 'caramelle rosse',
+        otherPlural: 'gialle',
+        renderTarget: () => renderCandySVG('#ef4444', '#991b1b'),
+        renderOther: () => renderCandySVG('#facc15', '#a16207'),
+      },
+      {
+        targetLabel: 'macchinina blu',
+        otherLabel: 'macchinina rossa',
+        targetPlural: 'macchinine blu',
+        otherPlural: 'rosse',
+        renderTarget: () => renderCarSVG('#3b82f6'),
+        renderOther: () => renderCarSVG('#ef4444'),
+      },
+      {
+        targetLabel: 'stella d’oro',
+        otherLabel: 'stella d’argento',
+        targetPlural: 'stelle d’oro',
+        otherPlural: 'd’argento',
+        renderTarget: () => `<span class="text-3xl leading-none">⭐</span>`,
+        renderOther: () => `<span class="text-3xl leading-none opacity-60 grayscale">⭐</span>`,
+      },
+      {
+        targetLabel: 'mela rossa',
+        otherLabel: 'mela verde',
+        targetPlural: 'mele rosse',
+        otherPlural: 'verdi',
+        renderTarget: () => `<span class="text-3xl leading-none">🍎</span>`,
+        renderOther: () => `<span class="text-3xl leading-none">🍏</span>`,
+      },
+    ];
+
+    const theme = pickRandom(bagItems);
+    const tCount = pickRandom([0, 2, 4, 5, 6]);
+    const oCount = pickRandom([0, 2, 3, 4]);
+    const safeT = tCount === 0 && oCount === 0 ? 4 : tCount;
+    const safeO = tCount === 0 && oCount === 0 ? 0 : oCount;
+    const correct = safeT === 0 ? 'impossibile' : safeO === 0 ? 'certo' : 'possibile';
+
+    const itemsInBag = shuffleArray([
+      ...Array.from({ length: safeT }).map(() => theme.renderTarget()),
+      ...Array.from({ length: safeO }).map(() => theme.renderOther()),
+    ]);
 
     bodyHtml = `
       <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-600">Nel sacchetto ci sono queste palline. Senza guardare, pescare una <strong>pallina nera</strong> è:</p>
-        <div class="flex flex-wrap justify-center gap-2 p-5 rounded-2xl bg-slate-100 border-2 border-slate-300 max-w-md mx-auto">
-          ${Array.from({ length: safeBlacks }).map(() => `<span class="w-9 h-9 rounded-full bg-slate-900 border-2 border-slate-700 inline-block shadow-inner"></span>`).join('')}
-          ${Array.from({ length: safeWhites }).map(() => `<span class="w-9 h-9 rounded-full bg-white border-2 border-slate-400 inline-block shadow-inner"></span>`).join('')}
+        <p class="text-sm sm:text-base text-slate-600">
+          Nel sacchetto ci sono questi oggetti. Senza guardare, pescare una <strong>${theme.targetLabel}</strong> è:
+        </p>
+        <div class="flex flex-wrap justify-center items-center gap-2.5 p-5 rounded-2xl bg-slate-100 border-2 border-slate-300 max-w-md mx-auto">
+          ${itemsInBag.join('')}
         </div>
-        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
-          Ci sono <strong>${safeBlacks} palline nere</strong> e <strong>${safeWhites} bianche</strong>: controlla se ci sono solo nere (certo), solo bianche (impossibile) o entrambe (possibile).
+        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 max-w-md mx-auto">
+          Ci sono <strong>${safeT} ${theme.targetPlural}</strong> e <strong>${safeO} ${theme.otherPlural}</strong>:
+          se ci sono solo ${theme.targetPlural} è <strong>certo</strong>; se non ce n’è nessuna è <strong>impossibile</strong>; se ci sono entrambi i tipi è <strong>possibile</strong>.
         </div>
         <div class="flex flex-wrap justify-center gap-3">
           <button type="button" data-ans="certo" class="caso-btn px-4 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-bold text-sm cursor-pointer hover:bg-emerald-100">Certo</button>
@@ -4835,420 +4774,512 @@ function renderPalestraCaso() {
           fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
           if (btn.dataset.ans === correct) {
             fb.classList.add('bg-emerald-50', 'text-emerald-800');
-            fb.textContent = `Esatto! Con ${safeBlacks} nere e ${safeWhites} bianche, pescare una nera è ${correct}.`;
+            fb.textContent = `Esatto! Con ${safeT} ${theme.targetPlural} e ${safeO} ${theme.otherPlural}, pescare una ${theme.targetLabel} è ${correct}.`;
           } else {
             fb.classList.add('bg-red-50', 'text-red-800');
-            fb.textContent = `Riprova! Conta bene se nel sacchetto ci sono solo nere, solo bianche o entrambe.`;
+            fb.textContent = `Riprova! Conta bene cosa c’è dentro il sacchetto.`;
           }
         };
       });
     }, 0);
 
-    
-    
-  /* -------------------------------------------------------------------
-     2. LA SITUAZIONE DEI PACCHETTI (INVALSI)
-  ------------------------------------------------------------------- */
-  } else if (palestraCasoMode === 'pacchetti') {
-    const giftColors = ['#f43f5e', '#3b82f6', '#10b981', '#a855f7', '#f59e0b'];
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-700 max-w-xl mx-auto">
-          In una cesta ci sono <strong>10 pacchetti chiusi</strong>. <strong>Solo un pacchetto</strong> contiene una macchinina. Giulia prende un pacchetto dalla cesta senza guardare.
-        </p>
-        <div class="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-300 max-w-xl mx-auto">
-          <div class="grid grid-cols-5 gap-2 justify-items-center">
-            ${Array.from({ length: 10 }).map((_, i) => renderGiftBoxSVG(giftColors[i % giftColors.length], '#fef08a')).join('')}
-          </div>
-          <div class="mt-2 flex items-center justify-center gap-2 text-xs font-bold text-amber-900">
-            ${renderCarSVG('#ef4444')} <span>(1 macchinina nascosta in uno dei 10 pacchetti)</span>
-          </div>
-        </div>
-        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
-          La macchinina c'è nella cesta, ma i pacchetti sono 10: può succedere che Giulia la prenda, ma non è sicuro!
-        </div>
-        <p class="text-sm font-bold text-slate-800">Una sola delle seguenti affermazioni è vera. Quale?</p>
-        <div class="flex flex-col gap-2 max-w-lg mx-auto text-left">
-          <button type="button" data-ok="false" class="pkg-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
-            A. È <strong>certo</strong> che Giulia prenda il pacchetto che contiene la macchinina.
-          </button>
-          <button type="button" data-ok="true" class="pkg-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
-            B. È <strong>possibile</strong> che Giulia prenda il pacchetto che contiene la macchinina.
-          </button>
-          <button type="button" data-ok="false" class="pkg-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
-            C. È <strong>impossibile</strong> che Giulia prenda il pacchetto che contiene la macchinina.
-          </button>
-        </div>
-        <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-        <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
-
-    setTimeout(() => {
-      document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
-      box.querySelectorAll('.pkg-btn').forEach((btn) => {
-        btn.onclick = () => {
-          const fb = document.getElementById('caso-fb');
-          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-          if (btn.dataset.ok === 'true') {
-            fb.classList.add('bg-emerald-50', 'text-emerald-800');
-            fb.textContent = 'Esatto! B – È possibile: la macchinina è presente nella cesta, ma non è garantito che venga estratto proprio quel pacchetto.';
-          } else {
-            fb.classList.add('bg-red-50', 'text-red-800');
-            fb.textContent = 'Riprova! Ricorda che "possibile" non significa "certo" né "impossibile".';
-          }
-        };
-      });
-    }, 0);
-
-  /* -------------------------------------------------------------------
-     3. LE CARAMELLE COLORATE
-  ------------------------------------------------------------------- */
-  } else if (palestraCasoMode === 'caramelle') {
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-700">
-          In un sacchetto ci sono <strong>5 caramelle rosse</strong>, <strong>3 caramelle gialle</strong> e <strong>nessuna caramella verde</strong>.<br>
-          Un bambino prende una caramella senza guardare.
-        </p>
-        <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-300 max-w-lg mx-auto flex flex-wrap justify-center gap-2">
-          ${Array.from({ length: 5 }).map(() => renderCandySVG('#ef4444', '#991b1b')).join('')}
-          ${Array.from({ length: 3 }).map(() => renderCandySVG('#facc15', '#a16207')).join('')}
-        </div>
-        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
-          Ci sono rosse e gialle (quindi possono uscire), mentre di verdi non ce ne sono proprio (0)!
-        </div>
-        <div class="space-y-2.5 max-w-lg mx-auto text-sm font-bold text-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>1. Prendere una caramella <span class="text-red-600">rossa</span>:</span>
-            <select id="car-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
-            </select>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>2. Prendere una caramella <span class="text-emerald-600">verde</span>:</span>
-            <select id="car-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
-            </select>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>3. Prendere una caramella <span class="text-amber-600">gialla</span>:</span>
-            <select id="car-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-center gap-2">
-          <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-          <button type="button" id="car-check-btn" class="px-5 py-2 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white text-sm font-bold cursor-pointer">Verifica</button>
-        </div>
-        <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
-
-    setTimeout(() => {
-      document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
-      document.getElementById('car-check-btn').onclick = () => {
-        const a1 = document.getElementById('car-1').value;
-        const a2 = document.getElementById('car-2').value;
-        const a3 = document.getElementById('car-3').value;
-        const fb = document.getElementById('caso-fb');
-        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        if (a1 === 'possibile' && a2 === 'impossibile' && a3 === 'possibile') {
-          fb.classList.add('bg-emerald-50', 'text-emerald-800');
-          fb.textContent = 'Esatto! Rossa: possibile, Verde: impossibile, Gialla: possibile!';
-        } else {
-          fb.classList.add('bg-red-50', 'text-red-800');
-          fb.textContent = 'Controlla bene ogni colore: ci sono solo rosse e gialle nel sacchetto.';
-        }
-      };
-    }, 0);
-
-  /* -------------------------------------------------------------------
-     4. LA SCATOLA DEI GIOCATTOLI
-  ------------------------------------------------------------------- */
-  } else if (palestraCasoMode === 'giocattoli') {
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-700">
-          In una scatola ci sono <strong>4 macchinine</strong>, <strong>2 palline</strong> e <strong>3 bambole</strong>. Luca prende un giocattolo senza guardare.
-        </p>
-        <div class="p-4 rounded-2xl bg-indigo-50/60 border-2 border-indigo-200 max-w-xl mx-auto flex flex-wrap justify-center items-center gap-3">
-          ${Array.from({ length: 4 }).map(() => renderCarSVG('#3b82f6')).join('')}
-          ${Array.from({ length: 2 }).map(() => renderBallSVG()).join('')}
-          ${Array.from({ length: 3 }).map(() => renderDollSVG()).join('')}
-        </div>
-        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
-          Nella scatola sono presenti tutti e 3 i tipi di giocattoli: nessuno è "certo" e nessuno è "impossibile"!
-        </div>
-        <p class="text-sm font-bold text-slate-800">Quale affermazione è corretta?</p>
-        <div class="flex flex-col gap-2 max-w-md mx-auto text-left">
-          <button type="button" data-ok="false" class="toy-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
-            A. È certo che prenda una bambola.
-          </button>
-          <button type="button" data-ok="true" class="toy-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
-            B. È possibile che prenda una macchinina.
-          </button>
-          <button type="button" data-ok="false" class="toy-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
-            C. È impossibile che prenda una pallina.
-          </button>
-        </div>
-        <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-        <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
-
-    setTimeout(() => {
-      document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
-      box.querySelectorAll('.toy-btn').forEach((btn) => {
-        btn.onclick = () => {
-          const fb = document.getElementById('caso-fb');
-          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-          if (btn.dataset.ok === 'true') {
-            fb.classList.add('bg-emerald-50', 'text-emerald-800');
-            fb.textContent = 'Esatto! B – È possibile che prenda una macchinina perché nella scatola ce ne sono 4 insieme ad altri giochi.';
-          } else {
-            fb.classList.add('bg-red-50', 'text-red-800');
-            fb.textContent = 'Riprova! Ci sono giocattoli di tre tipi diversi nella scatola.';
-          }
-        };
-      });
-    }, 0);
-
-  /* -------------------------------------------------------------------
-     5. IL GIORNO DELLA SETTIMANA
-  ------------------------------------------------------------------- */
-  } else if (palestraCasoMode === 'giorni') {
-    const days = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-700 font-semibold">Completa ogni frase scegliendo tra <strong>CERTO</strong>, <strong>POSSIBILE</strong> oppure <strong>IMPOSSIBILE</strong>.</p>
-        <div class="flex flex-wrap justify-center gap-1.5 max-w-lg mx-auto py-1">
-          ${days.map((d, i) => `
-            <div class="w-14 rounded-xl border-2 ${i >= 5 ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-sky-300 bg-sky-50 text-sky-900'} p-1.5 shadow-sm">
-              <div class="text-[10px] font-bold opacity-70">Giorno ${i + 1}</div>
-              <div class="text-sm font-black">${d}</div>
-            </div>`).join('')}
-        </div>
-        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
-          Guarda l'ordine dei 7 giorni nel calendario qui sopra: lunedì→martedì è sempre così, dopo venerdì c'è sabato, e i giorni sono solo 7!
-        </div>
-        <div class="space-y-2.5 max-w-lg mx-auto text-sm font-bold text-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>1. Dopo lunedì viene martedì:</span>
-            <select id="day-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">CERTO</option><option value="possibile">POSSIBILE</option><option value="impossibile">IMPOSSIBILE</option>
-            </select>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>2. Domani sarà domenica, se oggi è venerdì:</span>
-            <select id="day-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">CERTO</option><option value="possibile">POSSIBILE</option><option value="impossibile">IMPOSSIBILE</option>
-            </select>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>3. Una settimana ha otto giorni:</span>
-            <select id="day-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">CERTO</option><option value="possibile">POSSIBILE</option><option value="impossibile">IMPOSSIBILE</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-center gap-2">
-          <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-          <button type="button" id="day-check-btn" class="px-5 py-2 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white text-sm font-bold cursor-pointer">Verifica</button>
-        </div>
-        <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
-
-    setTimeout(() => {
-      document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
-      document.getElementById('day-check-btn').onclick = () => {
-        const a1 = document.getElementById('day-1').value;
-        const a2 = document.getElementById('day-2').value;
-        const a3 = document.getElementById('day-3').value;
-        const fb = document.getElementById('caso-fb');
-        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        if (a1 === 'certo' && a2 === 'impossibile' && a3 === 'impossibile') {
-          fb.classList.add('bg-emerald-50', 'text-emerald-800');
-          fb.textContent = 'Esatto! 1. CERTO, 2. IMPOSSIBILE (dopo venerdì viene sabato), 3. IMPOSSIBILE (i giorni sono 7)!';
-        } else {
-          fb.classList.add('bg-red-50', 'text-red-800');
-          fb.textContent = 'Riprova! Controlla bene la sequenza dei giorni della settimana nel disegno.';
-        }
-      };
-    }, 0);
-
-  /* -------------------------------------------------------------------
-     6. LA RUOTA DELLA FORTUNA
-  ------------------------------------------------------------------- */
-  } else if (palestraCasoMode === 'ruota') {
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-700">
-          La ruota è divisa in quattro settori: <strong>2 rossi</strong>, <strong>1 blu</strong> e <strong>1 giallo</strong>.<br>
-          Se fai girare la ruota, indica se ogni evento è <strong>certo</strong>, <strong>possibile</strong> o <strong>impossibile</strong>:
-        </p>
-        ${renderWheelSVG()}
-        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
-          I colori presenti sono rosso, blu e giallo. Non esiste alcun settore verde sulla ruota!
-        </div>
-        <div class="space-y-2.5 max-w-lg mx-auto text-sm font-bold text-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>1. La freccia si ferma sul rosso:</span>
-            <select id="whl-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
-            </select>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>2. La freccia si ferma sul verde:</span>
-            <select id="whl-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
-            </select>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>3. Si ferma su uno dei 4 settori presenti:</span>
-            <select id="whl-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-center gap-2">
-          <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-          <button type="button" id="whl-check-btn" class="px-5 py-2 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white text-sm font-bold cursor-pointer">Verifica</button>
-        </div>
-        <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
-
-    setTimeout(() => {
-      document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
-      document.getElementById('whl-check-btn').onclick = () => {
-        const a1 = document.getElementById('whl-1').value;
-        const a2 = document.getElementById('whl-2').value;
-        const a3 = document.getElementById('whl-3').value;
-        const fb = document.getElementById('caso-fb');
-        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        if (a1 === 'possibile' && a2 === 'impossibile' && a3 === 'certo') {
-          fb.classList.add('bg-emerald-50', 'text-emerald-800');
-          fb.textContent = 'Esatto! 1. possibile, 2. impossibile (manca il verde), 3. certo!';
-        } else {
-          fb.classList.add('bg-red-50', 'text-red-800');
-          fb.textContent = 'Riprova! Osserva bene quali colori compaiono nella ruota.';
-        }
-      };
-    }, 0);
-
-    /* -------------------------------------------------------------------
-     7. INDOVINA IL NUMERO (Vero / Falso con numeri random da 0 a 20)
-  ------------------------------------------------------------------- */
+  /* ===================================================================
+     SOTTOMENÙ 2: VERIFICA (tutti gli esercizi richiamati random)
+  =================================================================== */
   } else {
-    // Genera 3 numeri distinti casuali da 0 a 20 e li ordina
-    const numsSet = new Set();
-    while (numsSet.size < 3) {
-      numsSet.add(randInt(0, 20));
+    const verifyPool = ['pacchetti', 'caramelle', 'giocattoli', 'giorni', 'ruota', 'numeri', 'frutta', 'dado'];
+
+    if (forceNextVerify || !_casoCurrentVerify || !verifyPool.includes(_casoCurrentVerify)) {
+      if (_casoVerificaQueue.length === 0) {
+        _casoVerificaQueue = shuffleArray([...verifyPool]);
+      }
+      _casoCurrentVerify = _casoVerificaQueue.shift();
     }
-    const cards = Array.from(numsSet).sort((a, b) => a - b);
 
-    const allEven = cards.every((n) => n % 2 === 0);
-    const allOdd = cards.every((n) => n % 2 !== 0);
+    const active = _casoCurrentVerify;
+    const nextBtnHtml = `<button type="button" id="caso-next-verify-btn" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-900 text-xs font-extrabold cursor-pointer">🔄 Nuovo esercizio</button>`;
 
-    // Afferma 1: possibile pescare uno dei numeri (a volte vero, a volte falso)
-    const askPresent = Math.random() < 0.7;
-    let absentNum = randInt(0, 20);
-    while (cards.includes(absentNum)) absentNum = randInt(0, 20);
-    const q1Num = askPresent ? pickRandom(cards) : absentNum;
-    const q1Text = `È possibile pescare il numero ${q1Num}.`;
-    const q1Ans = askPresent ? 'V' : 'F';
-
-    // Afferma 2: parità (certo che sia pari / dispari)
-    const askEven = Math.random() < 0.5;
-    const q2Text = askEven
-      ? 'È certo pescare un numero pari.'
-      : 'È certo pescare un numero dispari.';
-    const q2Ans = (askEven ? allEven : allOdd) ? 'V' : 'F';
-
-    // Afferma 3: impossibile pescare un numero (a volte assente=V, a volte presente=F)
-    const askAbsent = Math.random() < 0.7;
-    let absentNum2 = randInt(0, 20);
-    while (cards.includes(absentNum2)) absentNum2 = randInt(0, 20);
-    const q3Num = askAbsent ? absentNum2 : pickRandom(cards);
-    const q3Text = `È impossibile pescare il numero ${q3Num}.`;
-    const q3Ans = askAbsent ? 'V' : 'F';
-
-    // Testo di aiuto dinamico
-    const parityHelp = allEven
-      ? 'sono <strong>tutti pari</strong>'
-      : allOdd
-        ? 'sono <strong>tutti dispari</strong>'
-        : 'sono <strong>sia pari che dispari</strong>';
-
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-700">
-          In un sacchetto ci sono tre cartoncini con i numeri <strong>${cards[0]}</strong>, <strong>${cards[1]}</strong> e <strong>${cards[2]}</strong>.<br>
-          Pesco un cartoncino senza guardare. Indica se le affermazioni sono <strong>Vere (V)</strong> o <strong>False (F)</strong>.
-        </p>
-        <div class="flex justify-center gap-4 p-4 rounded-2xl bg-slate-100 border-2 border-slate-300 max-w-md mx-auto">
-          ${cards.map((n) => `
-            <div class="w-16 h-20 rounded-xl bg-white border-4 border-indigo-500 shadow-md flex items-center justify-center text-3xl font-black text-indigo-900">
-              ${n}
-            </div>`).join('')}
-        </div>
-        <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
-          I numeri nel sacchetto (${cards.join(', ')}) ${parityHelp}. Controlla se il numero richiesto è presente oppure no!
-        </div>
-        <div class="space-y-2.5 max-w-lg mx-auto text-sm font-bold text-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>• ${q1Text}</span>
-            <select id="num-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">V / F</option><option value="V">Vero</option><option value="F">Falso</option>
-            </select>
+    /* --- A. PACCHETTI --- */
+    if (active === 'pacchetti') {
+      const giftColors = ['#f43f5e', '#3b82f6', '#10b981', '#a855f7', '#f59e0b'];
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🎁 Esercizio: Pacchetti</div>
+          <p class="text-sm text-slate-700 max-w-xl mx-auto">
+            In una cesta ci sono <strong>10 pacchetti chiusi</strong>. <strong>Solo un pacchetto</strong> contiene una macchinina. Giulia prende un pacchetto dalla cesta senza guardare.
+          </p>
+          <div class="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-300 max-w-xl mx-auto">
+            <div class="grid grid-cols-5 gap-2 justify-items-center">
+              ${Array.from({ length: 10 }).map((_, i) => renderGiftBoxSVG(giftColors[i % giftColors.length], '#fef08a')).join('')}
+            </div>
+            <div class="mt-2 flex items-center justify-center gap-2 text-xs font-bold text-amber-900">
+              ${renderCarSVG('#ef4444')} <span>(1 macchinina nascosta in uno dei 10 pacchetti)</span>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>• ${q2Text}</span>
-            <select id="num-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">V / F</option><option value="V">Vero</option><option value="F">Falso</option>
-            </select>
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            La macchinina c'è nella cesta, ma i pacchetti sono 10: può succedere che Giulia la prenda, ma non è sicuro!
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span>• ${q3Text}</span>
-            <select id="num-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
-              <option value="">V / F</option><option value="V">Vero</option><option value="F">Falso</option>
-            </select>
+          <p class="text-sm font-bold text-slate-800">Una sola delle seguenti affermazioni è vera. Quale?</p>
+          <div class="flex flex-col gap-2 max-w-lg mx-auto text-left">
+            <button type="button" data-ok="false" class="pkg-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+              A. È <strong>certo</strong> che Giulia prenda il pacchetto che contiene la macchinina.
+            </button>
+            <button type="button" data-ok="true" class="pkg-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+              B. È <strong>possibile</strong> che Giulia prenda il pacchetto che contiene la macchinina.
+            </button>
+            <button type="button" data-ok="false" class="pkg-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+              C. È <strong>impossibile</strong> che Giulia prenda il pacchetto che contiene la macchinina.
+            </button>
           </div>
-        </div>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-          <button type="button" id="num-check-btn" class="px-5 py-2 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white text-sm font-bold cursor-pointer">Verifica</button>
-          <button type="button" id="num-new-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">🔄 Nuovi numeri</button>
-        </div>
-        <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
 
-    setTimeout(() => {
-      document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
-      document.getElementById('num-new-btn').onclick = () => renderPalestraCaso();
-      document.getElementById('num-check-btn').onclick = () => {
-        const a1 = document.getElementById('num-1').value;
-        const a2 = document.getElementById('num-2').value;
-        const a3 = document.getElementById('num-3').value;
-        const fb = document.getElementById('caso-fb');
-        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        if (a1 === q1Ans && a2 === q2Ans && a3 === q3Ans) {
-          fb.classList.add('bg-emerald-50', 'text-emerald-800');
-          fb.textContent = `Esatto! Tutte le risposte sono corrette (${q1Ans}, ${q2Ans}, ${q3Ans})!`;
-        } else {
-          fb.classList.add('bg-red-50', 'text-red-800');
-          fb.textContent = `Riprova! Osserva bene i tre cartoncini (${cards.join(', ')}) e controlla il suggerimento.`;
-        }
-      };
-    }, 0);
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        box.querySelectorAll('.pkg-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const fb = document.getElementById('caso-fb');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+            if (btn.dataset.ok === 'true') {
+              fb.classList.add('bg-emerald-50', 'text-emerald-800');
+              fb.textContent = 'Esatto! B – È possibile: la macchinina è presente nella cesta, ma non è garantito che venga estratto proprio quel pacchetto.';
+            } else {
+              fb.classList.add('bg-red-50', 'text-red-800');
+              fb.textContent = 'Riprova! Ricorda che "possibile" non significa "certo" né "impossibile".';
+            }
+          };
+        });
+      }, 0);
+
+    /* --- B. CARAMELLE --- */
+    } else if (active === 'caramelle') {
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🍬 Esercizio: Caramelle</div>
+          <p class="text-sm text-slate-700">
+            In un sacchetto ci sono <strong>5 caramelle rosse</strong>, <strong>3 caramelle gialle</strong> e <strong>nessuna caramella verde</strong>.<br>
+            Un bambino prende una caramella senza guardare.
+          </p>
+          <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-300 max-w-lg mx-auto flex flex-wrap justify-center gap-2">
+            ${Array.from({ length: 5 }).map(() => renderCandySVG('#ef4444', '#991b1b')).join('')}
+            ${Array.from({ length: 3 }).map(() => renderCandySVG('#facc15', '#a16207')).join('')}
+          </div>
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            Ci sono rosse e gialle (quindi possono uscire), mentre di verdi non ce ne sono proprio (0)!
+          </div>
+          <div class="space-y-2.5 max-w-lg mx-auto text-sm font-bold text-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>1. Prendere una caramella <span class="text-red-600">rossa</span>:</span>
+              <select id="car-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>2. Prendere una caramella <span class="text-emerald-600">verde</span>:</span>
+              <select id="car-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>3. Prendere una caramella <span class="text-amber-600">gialla</span>:</span>
+              <select id="car-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            <button type="button" id="car-check-btn" class="px-5 py-2 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white text-sm font-bold cursor-pointer">Verifica</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        document.getElementById('car-check-btn').onclick = () => {
+          const a1 = document.getElementById('car-1').value;
+          const a2 = document.getElementById('car-2').value;
+          const a3 = document.getElementById('car-3').value;
+          const fb = document.getElementById('caso-fb');
+          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+          if (a1 === 'possibile' && a2 === 'impossibile' && a3 === 'possibile') {
+            fb.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb.textContent = 'Esatto! Rossa: possibile, Verde: impossibile, Gialla: possibile!';
+          } else {
+            fb.classList.add('bg-red-50', 'text-red-800');
+            fb.textContent = 'Controlla bene ogni colore: ci sono solo rosse e gialle nel sacchetto.';
+          }
+        };
+      }, 0);
+
+    /* --- C. GIOCATTOLI --- */
+    } else if (active === 'giocattoli') {
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🧸 Esercizio: Giocattoli</div>
+          <p class="text-sm text-slate-700">
+            In una scatola ci sono <strong>4 macchinine</strong>, <strong>2 palline</strong> e <strong>3 bambole</strong>. Luca prende un giocattolo senza guardare.
+          </p>
+          <div class="p-4 rounded-2xl bg-indigo-50/60 border-2 border-indigo-200 max-w-xl mx-auto flex flex-wrap justify-center items-center gap-3">
+            ${Array.from({ length: 4 }).map(() => renderCarSVG('#3b82f6')).join('')}
+            ${Array.from({ length: 2 }).map(() => renderBallSVG()).join('')}
+            ${Array.from({ length: 3 }).map(() => renderDollSVG()).join('')}
+          </div>
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            Nella scatola sono presenti tutti e 3 i tipi di giocattoli: nessuno è "certo" e nessuno è "impossibile"!
+          </div>
+          <p class="text-sm font-bold text-slate-800">Quale affermazione è corretta?</p>
+          <div class="flex flex-col gap-2 max-w-md mx-auto text-left">
+            <button type="button" data-ok="false" class="toy-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+              A. È certo che prenda una bambola.
+            </button>
+            <button type="button" data-ok="true" class="toy-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+              B. È possibile che prenda una macchinina.
+            </button>
+            <button type="button" data-ok="false" class="toy-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+              C. È impossibile che prenda una pallina.
+            </button>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        box.querySelectorAll('.toy-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const fb = document.getElementById('caso-fb');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+            if (btn.dataset.ok === 'true') {
+              fb.classList.add('bg-emerald-50', 'text-emerald-800');
+              fb.textContent = 'Esatto! B – È possibile che prenda una macchinina perché nella scatola ce ne sono 4 insieme ad altri giochi.';
+            } else {
+              fb.classList.add('bg-red-50', 'text-red-800');
+              fb.textContent = 'Riprova! Ci sono giocattoli di tre tipi diversi nella scatola.';
+            }
+          };
+        });
+      }, 0);
+
+    /* --- D. GIORNI DELLA SETTIMANA (aggiunto) --- */
+    } else if (active === 'giorni') {
+      const daysQ = pickRandom([
+        { prompt: 'Oggi è lunedì. Domani sarà martedì.', ans: 'certo', why: 'Dopo lunedì viene sempre martedì!' },
+        { prompt: 'Scegliendo un giorno a caso della settimana, è domenica.', ans: 'possibile', why: 'Domenica è uno dei 7 giorni della settimana.' },
+        { prompt: 'Oggi è mercoledì. Domani sarà sabato.', ans: 'impossibile', why: 'Dopo mercoledì viene giovedì, non sabato!' },
+        { prompt: 'Un giorno della settimana dura 24 ore.', ans: 'certo', why: 'Tutti i giorni durano esattamente 24 ore.' },
+      ]);
+
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">📅 Esercizio: Giorni</div>
+          <p class="text-sm sm:text-base font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-2xl p-4 max-w-md mx-auto">
+            "${daysQ.prompt}"
+          </p>
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            Pensa all’ordine dei 7 giorni della settimana: lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica.
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" data-ans="certo" class="day-btn px-4 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-bold text-sm cursor-pointer hover:bg-emerald-100">Certo</button>
+            <button type="button" data-ans="possibile" class="day-btn px-4 py-2 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold text-sm cursor-pointer hover:bg-amber-100">Possibile</button>
+            <button type="button" data-ans="impossibile" class="day-btn px-4 py-2 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 font-bold text-sm cursor-pointer hover:bg-rose-100">Impossibile</button>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        box.querySelectorAll('.day-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const fb = document.getElementById('caso-fb');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+            if (btn.dataset.ans === daysQ.ans) {
+              fb.classList.add('bg-emerald-50', 'text-emerald-800');
+              fb.textContent = `Esatto! È ${daysQ.ans}. ${daysQ.why}`;
+            } else {
+              fb.classList.add('bg-red-50', 'text-red-800');
+              fb.textContent = `Riprova! Pensa bene all’ordine dei giorni della settimana.`;
+            }
+          };
+        });
+      }, 0);
+
+    /* --- E. LA RUOTA DELLA FORTUNA --- */
+    } else if (active === 'ruota') {
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🎡 Esercizio: Ruota</div>
+          <p class="text-sm text-slate-700">
+            La ruota è divisa in quattro settori: <strong>2 rossi</strong>, <strong>1 blu</strong> e <strong>1 giallo</strong>.<br>
+            Se fai girare la ruota, indica se ogni evento è <strong>certo</strong>, <strong>possibile</strong> o <strong>impossibile</strong>:
+          </p>
+          ${renderWheelSVG()}
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            I colori presenti sono rosso, blu e giallo. Non esiste alcun settore verde sulla ruota!
+          </div>
+          <div class="space-y-2.5 max-w-lg mx-auto text-sm font-bold text-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>1. La freccia si ferma sul rosso:</span>
+              <select id="whl-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>2. La freccia si ferma sul verde:</span>
+              <select id="whl-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>3. Si ferma su uno dei 4 settori presenti:</span>
+              <select id="whl-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">Scegli...</option><option value="certo">certo</option><option value="possibile">possibile</option><option value="impossibile">impossibile</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            <button type="button" id="whl-check-btn" class="px-5 py-2 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white text-sm font-bold cursor-pointer">Verifica</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        document.getElementById('whl-check-btn').onclick = () => {
+          const a1 = document.getElementById('whl-1').value;
+          const a2 = document.getElementById('whl-2').value;
+          const a3 = document.getElementById('whl-3').value;
+          const fb = document.getElementById('caso-fb');
+          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+          if (a1 === 'possibile' && a2 === 'impossibile' && a3 === 'certo') {
+            fb.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb.textContent = 'Esatto! 1. possibile, 2. impossibile (manca il verde), 3. certo!';
+          } else {
+            fb.classList.add('bg-red-50', 'text-red-800');
+            fb.textContent = 'Riprova! Osserva bene quali colori compaiono nella ruota.';
+          }
+        };
+      }, 0);
+
+    /* --- F. FRUTTA (nuovo esercizio) --- */
+    } else if (active === 'frutta') {
+      const apples = randInt(3, 5);
+      const bananas = randInt(1, 3);
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🍎 Esercizio: Frutta</div>
+          <p class="text-sm text-slate-700">
+            In un cestino ci sono <strong>${apples} mele</strong> e <strong>${banane} banane</strong> (nessuna pera).<br>
+            Se prendi un frutto a occhi chiusi, pescare una <strong>pera</strong> è:
+          </p>
+          <div class="p-4 rounded-2xl bg-lime-50 border-2 border-lime-200 max-w-md mx-auto flex flex-wrap justify-center gap-2 text-3xl">
+            ${'🍎'.repeat(apples)}${'🍌'.repeat(bananas)}
+          </div>
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            Guarda dentro il cestino: ci sono mele e banane, ma quante pere vedi? Zero!
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" data-ans="certo" class="fru-btn px-4 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-bold text-sm cursor-pointer hover:bg-emerald-100">Certo</button>
+            <button type="button" data-ans="possibile" class="fru-btn px-4 py-2 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold text-sm cursor-pointer hover:bg-amber-100">Possibile</button>
+            <button type="button" data-ans="impossibile" class="fru-btn px-4 py-2 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 font-bold text-sm cursor-pointer hover:bg-rose-100">Impossibile</button>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        box.querySelectorAll('.fru-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const fb = document.getElementById('caso-fb');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+            if (btn.dataset.ans === 'impossibile') {
+              fb.classList.add('bg-emerald-50', 'text-emerald-800');
+              fb.textContent = 'Esatto! È impossibile perché nel cestino non ci sono pere!';
+            } else {
+              fb.classList.add('bg-red-50', 'text-red-800');
+              fb.textContent = 'Riprova! Nel cestino ci sono solo mele e banane.';
+            }
+          };
+        });
+      }, 0);
+
+    /* --- G. IL DADO (nuovo esercizio) --- */
+    } else if (active === 'dado') {
+      const diceQ = pickRandom([
+        { prompt: 'Lanciando un dado normale (con i numeri da 1 a 6), esce un numero minore di 7.', ans: 'certo', why: 'Tutti i numeri del dado (1, 2, 3, 4, 5, 6) sono minori di 7!' },
+        { prompt: 'Lanciando un dado normale (da 1 a 6), esce il numero 8.', ans: 'impossibile', why: 'Sul dado normale il numero più grande è 6!' },
+        { prompt: 'Lanciando un dado normale (da 1 a 6), esce il numero 4.', ans: 'possibile', why: 'Il 4 è una delle 6 facce del dado.' },
+      ]);
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🎲 Esercizio: Il Dado</div>
+          <div class="text-5xl">🎲</div>
+          <p class="text-sm sm:text-base font-bold text-slate-800 max-w-md mx-auto">${diceQ.prompt}</p>
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            Su un dado normale ci sono solo i numeri: <strong>1, 2, 3, 4, 5, 6</strong>.
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" data-ans="certo" class="dice-btn px-4 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-bold text-sm cursor-pointer hover:bg-emerald-100">Certo</button>
+            <button type="button" data-ans="possibile" class="dice-btn px-4 py-2 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold text-sm cursor-pointer hover:bg-amber-100">Possibile</button>
+            <button type="button" data-ans="impossibile" class="dice-btn px-4 py-2 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 font-bold text-sm cursor-pointer hover:bg-rose-100">Impossibile</button>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        box.querySelectorAll('.dice-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const fb = document.getElementById('caso-fb');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+            if (btn.dataset.ans === diceQ.ans) {
+              fb.classList.add('bg-emerald-50', 'text-emerald-800');
+              fb.textContent = `Esatto! È ${diceQ.ans}. ${diceQ.why}`;
+            } else {
+              fb.classList.add('bg-red-50', 'text-red-800');
+              fb.textContent = `Riprova! Ricorda quali numeri ci sono su un dado normale.`;
+            }
+          };
+        });
+      }, 0);
+
+    /* --- H. INDOVINA IL NUMERO --- */
+    } else {
+      const numsSet = new Set();
+      while (numsSet.size < 3) {
+        numsSet.add(randInt(0, 20));
+      }
+      const cards = Array.from(numsSet).sort((a, b) => a - b);
+      const allEven = cards.every((n) => n % 2 === 0);
+      const allOdd = cards.every((n) => n % 2 !== 0);
+
+      const askPresent = Math.random() < 0.7;
+      let absentNum = randInt(0, 20);
+      while (cards.includes(absentNum)) absentNum = randInt(0, 20);
+      const q1Num = askPresent ? pickRandom(cards) : absentNum;
+      const q1Text = `È possibile pescare il numero ${q1Num}.`;
+      const q1Ans = askPresent ? 'V' : 'F';
+
+      const askEven = Math.random() < 0.5;
+      const q2Text = askEven ? 'È certo pescare un numero pari.' : 'È certo pescare un numero dispari.';
+      const q2Ans = (askEven ? allEven : allOdd) ? 'V' : 'F';
+
+      const askAbsent = Math.random() < 0.7;
+      let absentNum2 = randInt(0, 20);
+      while (cards.includes(absentNum2)) absentNum2 = randInt(0, 20);
+      const q3Num = askAbsent ? absentNum2 : pickRandom(cards);
+      const q3Text = `È impossibile pescare il numero ${q3Num}.`;
+      const q3Ans = askAbsent ? 'V' : 'F';
+
+      const parityHelp = allEven
+        ? 'sono <strong>tutti pari</strong>'
+        : allOdd
+          ? 'sono <strong>tutti dispari</strong>'
+          : 'sono <strong>sia pari che dispari</strong>';
+
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🔢 Esercizio: Numeri</div>
+          <p class="text-sm text-slate-700">
+            In un sacchetto ci sono tre cartoncini con i numeri <strong>${cards[0]}</strong>, <strong>${cards[1]}</strong> e <strong>${cards[2]}</strong>.<br>
+            Pesco un cartoncino senza guardare. Indica se le affermazioni sono <strong>Vere (V)</strong> o <strong>False (F)</strong>.
+          </p>
+          <div class="flex justify-center gap-4 p-4 rounded-2xl bg-slate-100 border-2 border-slate-300 max-w-md mx-auto">
+            ${cards.map((n) => `
+              <div class="w-16 h-20 rounded-xl bg-white border-4 border-indigo-500 shadow-md flex items-center justify-center text-3xl font-black text-indigo-900">
+                ${n}
+              </div>`).join('')}
+          </div>
+          <div id="caso-help" class="hidden text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 max-w-md mx-auto">
+            I numeri nel sacchetto (${cards.join(', ')}) ${parityHelp}. Controlla se il numero richiesto è presente oppure no!
+          </div>
+          <div class="space-y-2.5 max-w-lg mx-auto text-sm font-bold text-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>• ${q1Text}</span>
+              <select id="num-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">V / F</option><option value="V">Vero</option><option value="F">Falso</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>• ${q2Text}</span>
+              <select id="num-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">V / F</option><option value="V">Vero</option><option value="F">Falso</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+              <span>• ${q3Text}</span>
+              <select id="num-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-white">
+                <option value="">V / F</option><option value="V">Vero</option><option value="F">Falso</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="caso-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            <button type="button" id="num-check-btn" class="px-5 py-2 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white text-sm font-bold cursor-pointer">Verifica</button>
+            ${nextBtnHtml}
+          </div>
+          <div id="caso-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('caso-help-btn').onclick = () => document.getElementById('caso-help').classList.toggle('hidden');
+        document.getElementById('caso-next-verify-btn').onclick = () => renderPalestraCaso(true);
+        document.getElementById('num-check-btn').onclick = () => {
+          const a1 = document.getElementById('num-1').value;
+          const a2 = document.getElementById('num-2').value;
+          const a3 = document.getElementById('num-3').value;
+          const fb = document.getElementById('caso-fb');
+          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+          if (a1 === q1Ans && a2 === q2Ans && a3 === q3Ans) {
+            fb.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb.textContent = `Esatto! Tutte le risposte sono corrette (${q1Ans}, ${q2Ans}, ${q3Ans})!`;
+          } else {
+            fb.classList.add('bg-red-50', 'text-red-800');
+            fb.textContent = `Riprova! Osserva bene i tre cartoncini (${cards.join(', ')}) e controlla il suggerimento.`;
+          }
+        };
+      }, 0);
+    }
   }
 
   box.innerHTML = `<div class="space-y-4">${tabsHtml}${bodyHtml}</div>`;
   box.querySelectorAll('.caso-tab-btn').forEach((btn) => {
     btn.onclick = () => {
       palestraCasoMode = btn.dataset.mode;
-      renderPalestraCaso();
+      renderPalestraCaso(palestraCasoMode === 'verifica');
     };
   });
 }
+
 
 
 
@@ -5472,11 +5503,11 @@ function renderPalestraCaccia() {
 /* =========================================================================
    AREA 18: Costruzioni impossibili
    Doppio menu:
-   1) Simmetria assiale (5 attività random con "Aiuto")
+   1) Simmetria assiale (4 attività random con "Aiuto" + rotazione 3D libro)
    2) Mattoncini impossibili (stile INVALSI: quale costruzione NON si può fare?)
 ========================================================================= */
 let palestraCostruzioniSection = 'simmetria'; // 'simmetria' | 'mattoncini'
-let palestraCostruzioniMode = 'macchie';      // 'macchie' | 'quadretti' | 'figure' | 'oggetti' | 'esterno'
+let palestraCostruzioniMode = 'macchie';      // 'macchie' | 'oggetti' | 'quadretti' | 'figure'
 let palestraMattonciniMode = 'quale-no';      // 'quale-no' | 'quanti-mancano'
 
 function renderPalestraCostruzioni() {
@@ -5512,16 +5543,19 @@ function renderPalestraCostruzioni() {
   const letters = ['A', 'B', 'C'];
 
   /* ===================================================================
-     SEZIONE A: SIMMETRIA ASSIALE (5 attività originali)
+     SEZIONE A: SIMMETRIA ASSIALE (4 attività, senza "Asse esterno")
   =================================================================== */
   if (palestraCostruzioniSection === 'simmetria') {
     const tabs = [
       { id: 'macchie', label: '🎨 Macchie simmetriche' },
+      { id: 'oggetti', label: '🦋 Animali e oggetti' },
       { id: 'quadretti', label: '🔲 Quadretti simmetrici' },
       { id: 'figure', label: '🔷 Figure geometriche' },
-      { id: 'oggetti', label: '🦋 Animali e oggetti' },
-      { id: 'esterno', label: '〰️ Asse esterno' },
     ];
+
+    if (!tabs.some((t) => t.id === palestraCostruzioniMode)) {
+      palestraCostruzioniMode = 'macchie';
+    }
 
     subMenuHtml = `
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pb-2 border-b border-slate-100">
@@ -5541,9 +5575,9 @@ function renderPalestraCostruzioni() {
       const childName = pickRandom(names);
       const palette = shuffleArray(['#475569', '#94a3b8', '#0f172a', '#2563eb', '#dc2626', '#059669']).slice(0, 3);
       const blobs = [
-        { x: randInt(16, 40), y: randInt(18, 36), r: randInt(10, 14), color: palette[0], kind: 'big' },
-        { x: randInt(52, 82), y: randInt(44, 62), r: randInt(9, 12), color: palette[1], kind: 'oval' },
-        { x: randInt(18, 42), y: randInt(72, 86), r: randInt(6, 8), color: palette[2], kind: 'dot' },
+        { x: randInt(16, 40), y: randInt(18, 34), r: randInt(10, 14), color: palette[0], kind: 'big' },
+        { x: randInt(54, 82), y: randInt(44, 60), r: randInt(9, 12), color: palette[1], kind: 'oval' },
+        { x: randInt(18, 42), y: randInt(74, 88), r: randInt(6, 8), color: palette[2], kind: 'dot' },
       ];
 
       const drawBlobSvg = (b, offsetX = 0, mirrorX = false, flipY = false) => {
@@ -5618,16 +5652,161 @@ function renderPalestraCostruzioni() {
         </div>
       `;
 
-    /* --- 2. QUADRETTI SIMMETRICI --- */
+    /* --- 2. ANIMALI E OGGETTI (con rotazione 3D a pagina di libro) --- */
+    } else if (palestraCostruzioniMode === 'oggetti') {
+      const items = [
+        {
+          name: 'la farfalla',
+          leftPath: `
+            <ellipse cx="64" cy="36" rx="28" ry="18" transform="rotate(-18 64 36)" fill="#ec4899" stroke="#831843" stroke-width="2.2" />
+            <ellipse cx="68" cy="64" rx="22" ry="15" transform="rotate(15 68 64)" fill="#f472b6" stroke="#831843" stroke-width="2.2" />
+            <circle cx="58" cy="34" r="6" fill="#fef08a" />
+            <path d="M98,20 Q92,6 84,12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+            <rect x="94" y="20" width="6" height="60" rx="3" fill="#1e293b" />
+          `,
+        },
+        {
+          name: 'la casetta',
+          leftPath: `
+            <polygon points="100,14 36,46 100,46" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round" />
+            <rect x="48" y="46" width="52" height="40" fill="#fef3c7" stroke="#92400e" stroke-width="2.5" />
+            <rect x="58" y="54" width="16" height="16" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
+            <rect x="84" y="64" width="16" height="22" fill="#92400e" />
+          `,
+        },
+        {
+          name: 'l’albero di Natale',
+          leftPath: `
+            <rect x="92" y="76" width="8" height="14" fill="#78350f" />
+            <polygon points="100,12 58,42 78,42 44,64 68,64 36,78 100,78" fill="#16a34a" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="72" cy="52" r="4" fill="#ef4444" />
+            <circle cx="62" cy="70" r="4" fill="#facc15" />
+          `,
+        },
+        {
+          name: 'il cuore',
+          leftPath: `
+            <path d="M100,82 C62,62 32,44 38,24 C44,10 66,10 82,22 C92,29 98,36 100,40 Z" fill="#e11d48" stroke="#881337" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="58" cy="28" r="5" fill="#fda4af" opacity="0.85" />
+          `,
+        },
+        {
+          name: 'il pesciolino',
+          leftPath: `
+            <path d="M100,24 C68,24 44,36 32,50 C44,64 68,76 100,76 Z" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="32,50 12,30 12,70" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="76" cy="44" r="4.5" fill="#0f172a" />
+            <circle cx="77" cy="42.5" r="1.5" fill="#ffffff" />
+          `,
+        },
+      ];
+      const obj = pickRandom(items);
+
+      // Card 3D interattiva: la metà sinistra ruota in 3D con l'asse centrale come fulcro
+      const prompt3dHtml = `
+        <div class="relative w-[260px] h-[130px] mx-auto rounded-lg border-2 border-slate-400 bg-white overflow-visible" style="perspective: 700px;">
+          <svg viewBox="0 0 100 100" class="absolute left-0 top-0 w-1/2 h-full opacity-30 pointer-events-none">
+            ${obj.leftPath}
+          </svg>
+          <div id="cost-book-page"
+            class="absolute left-0 top-0 w-1/2 h-full pointer-events-none"
+            style="transform-origin: 100% 50%; transform: rotateY(0deg); transition: transform 1.1s cubic-bezier(0.4, 0.0, 0.2, 1); transform-style: preserve-3d;">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              ${obj.leftPath}
+            </svg>
+          </div>
+          <div class="absolute left-1/2 top-0 h-full -translate-x-1/2 border-l-[3px] border-dashed border-red-600 z-10 pointer-events-none"></div>
+        </div>
+      `;
+
+      const renderObjCard = (mode) => {
+        let rightG = '';
+        if (mode === 'sym') rightG = `<g transform="translate(200,0) scale(-1,1)">${obj.leftPath}</g>`;
+        if (mode === 'shift') rightG = `<g transform="translate(100,0)">${obj.leftPath}</g>`;
+        if (mode === 'vflip') rightG = `<g transform="translate(200,100) scale(-1,-1)">${obj.leftPath}</g>`;
+        return `
+          <svg viewBox="0 0 200 100" class="w-full max-w-[260px] h-auto rounded-lg border-2 border-slate-400 bg-white mx-auto">
+            ${obj.leftPath}
+            <line x1="100" y1="0" x2="100" y2="100" stroke="#0f172a" stroke-width="2" stroke-dasharray="5,4" />
+            ${rightG}
+          </svg>
+        `;
+      };
+
+      const options = shuffleArray([
+        { id: 'sym', correct: true },
+        { id: 'shift', correct: false },
+        { id: 'vflip', correct: false },
+      ]);
+
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <p class="text-sm sm:text-base font-bold text-slate-800">
+            Quale disegno completa correttamente <strong>${obj.name}</strong> in modo simmetrico rispetto alla linea tratteggiata?
+          </p>
+          <div class="inline-flex flex-col items-center gap-3 p-3 rounded-2xl bg-slate-50 border-2 border-slate-200">
+            ${prompt3dHtml}
+            <button type="button" id="cost-flip-btn"
+              class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold cursor-pointer transition shadow-xs">
+              📖 Ruota come un libro
+            </button>
+          </div>
+          <div id="cost-help" class="hidden text-xs sm:text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 max-w-xl mx-auto">
+            💡 Prova il pulsante <strong>"Ruota come un libro"</strong>! L'asse rosso funziona come la rilegatura di un libro: la parte sinistra si ribalta specularmente a destra mantenendo la stessa altezza.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
+            ${options.map((opt, idx) => `
+              <button type="button" data-correct="${opt.correct}"
+                class="cost-opt-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-300 cursor-pointer transition shadow-xs space-y-2">
+                <div class="text-sm font-extrabold text-slate-800">${letters[idx]}.</div>
+                ${renderObjCard(opt.id)}
+              </button>`).join('')}
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="cost-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+            <button type="button" id="cost-new-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">🔄 Nuova attività</button>
+          </div>
+          <div id="cost-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-lg mx-auto"></div>
+        </div>
+      `;
+
+    /* --- 3. QUADRETTI SIMMETRICI (garantisce 3 opzioni sempre diverse!) --- */
     } else if (palestraCostruzioniMode === 'quadretti') {
-      const shape = new Set();
-      const pool = shuffleArray([
+      const allCells = [
         '0,0', '0,1', '0,2', '0,3',
         '1,1', '1,2', '1,3',
         '2,0', '2,2', '2,3',
         '3,1', '3,2',
-      ]);
-      pool.slice(0, 6).forEach((k) => shape.add(k));
+      ];
+
+      const getRightSignature = (shapeSet, mode) => {
+        const res = [];
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            let filled = false;
+            if (mode === 'sym') filled = shapeSet.has(`${r},${3 - c}`);
+            if (mode === 'shift') filled = shapeSet.has(`${r},${c}`);
+            if (mode === 'vflip') filled = shapeSet.has(`${3 - r},${3 - c}`);
+            if (filled) res.push(`${r},${c}`);
+          }
+        }
+        return res.join('|');
+      };
+
+      let shape = new Set();
+      let tries = 0;
+      while (tries < 50) {
+        const candidate = new Set(shuffleArray(allCells).slice(0, 6));
+        const sigSym = getRightSignature(candidate, 'sym');
+        const sigShift = getRightSignature(candidate, 'shift');
+        const sigVflip = getRightSignature(candidate, 'vflip');
+        if (sigSym !== sigShift && sigSym !== sigVflip && sigShift !== sigVflip) {
+          shape = candidate;
+          break;
+        }
+        tries++;
+      }
+
       const baseColor = pickRandom(['#2563eb', '#0d9488', '#7c3aed', '#ea580c']);
 
       const renderGrid = (mode) => {
@@ -5696,7 +5875,7 @@ function renderPalestraCostruzioni() {
         </div>
       `;
 
-    /* --- 3. FIGURE GEOMETRICHE --- */
+    /* --- 4. FIGURE GEOMETRICHE --- */
     } else if (palestraCostruzioniMode === 'figure') {
       const color = pickRandom(['#2563eb', '#dc2626', '#059669', '#7c3aed', '#d97706']);
       const shapes = [
@@ -5708,7 +5887,7 @@ function renderPalestraCostruzioni() {
       ];
       const fig = pickRandom(shapes);
 
-            const renderGeoCard = (mode) => {
+      const renderGeoCard = (mode) => {
         let rightG = '';
         if (mode === 'sym')   rightG = `<g transform="translate(200,0) scale(-1,1)">${fig.leftPath}</g>`;
         if (mode === 'shift') rightG = `<g transform="translate(100,0)">${fig.leftPath}</g>`;
@@ -5721,7 +5900,6 @@ function renderPalestraCostruzioni() {
           </svg>
         `;
       };
-
 
       const options = shuffleArray([
         { id: 'sym', correct: true },
@@ -5754,167 +5932,12 @@ function renderPalestraCostruzioni() {
           <div id="cost-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-lg mx-auto"></div>
         </div>
       `;
-
-    /* --- 4. ANIMALI E OGGETTI --- */
-    } else if (palestraCostruzioniMode === 'oggetti') {
-      const items = [
-        {
-          name: 'la farfalla',
-          leftPath: `
-            <ellipse cx="64" cy="36" rx="28" ry="18" transform="rotate(-18 64 36)" fill="#ec4899" stroke="#831843" stroke-width="2.2" />
-            <ellipse cx="68" cy="64" rx="22" ry="15" transform="rotate(15 68 64)" fill="#f472b6" stroke="#831843" stroke-width="2.2" />
-            <circle cx="58" cy="34" r="6" fill="#fef08a" />
-            <path d="M98,20 Q92,6 84,12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
-            <rect x="94" y="20" width="6" height="60" rx="3" fill="#1e293b" />
-          `,
-        },
-        {
-          name: 'la casetta',
-          leftPath: `
-            <polygon points="100,14 36,46 100,46" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round" />
-            <rect x="48" y="46" width="52" height="40" fill="#fef3c7" stroke="#92400e" stroke-width="2.5" />
-            <rect x="58" y="54" width="16" height="16" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
-            <rect x="84" y="64" width="16" height="22" fill="#92400e" />
-          `,
-        },
-        {
-          name: 'l’albero di Natale',
-          leftPath: `
-            <rect x="92" y="76" width="8" height="14" fill="#78350f" />
-            <polygon points="100,12 58,42 78,42 44,64 68,64 36,78 100,78" fill="#16a34a" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round" />
-            <circle cx="72" cy="52" r="4" fill="#ef4444" />
-            <circle cx="62" cy="70" r="4" fill="#facc15" />
-          `,
-        },
-        {
-          name: 'il cuore',
-          leftPath: `
-            <path d="M100,82 C62,62 32,44 38,24 C44,10 66,10 82,22 C92,29 98,36 100,40 Z" fill="#e11d48" stroke="#881337" stroke-width="2.5" stroke-linejoin="round" />
-            <circle cx="58" cy="28" r="5" fill="#fda4af" opacity="0.85" />
-          `,
-        },
-        {
-          name: 'il pesciolino',
-          leftPath: `
-            <path d="M100,24 C68,24 44,36 32,50 C44,64 68,76 100,76 Z" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2.5" stroke-linejoin="round" />
-            <polygon points="32,50 12,30 12,70" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.2" stroke-linejoin="round" />
-            <circle cx="76" cy="44" r="4.5" fill="#0f172a" />
-            <circle cx="77" cy="42.5" r="1.5" fill="#ffffff" />
-          `,
-        },
-      ];
-      const obj = pickRandom(items);
-
-      const renderObjCard = (mode) => {
-        let rightG = '';
-        if (mode === 'sym') rightG = `<g transform="translate(200,0) scale(-1,1)">${obj.leftPath}</g>`;
-        if (mode === 'shift') rightG = `<g transform="translate(100,0)">${obj.leftPath}</g>`;
-        if (mode === 'vflip') rightG = `<g transform="translate(200,100) scale(-1,-1)">${obj.leftPath}</g>`;
-        return `
-          <svg viewBox="0 0 200 100" class="w-full max-w-[260px] h-auto rounded-lg border-2 border-slate-400 bg-white mx-auto">
-            ${obj.leftPath}
-            <line x1="100" y1="0" x2="100" y2="100" stroke="#0f172a" stroke-width="2" stroke-dasharray="5,4" />
-            ${rightG}
-          </svg>
-        `;
-      };
-
-      const options = shuffleArray([
-        { id: 'sym', correct: true },
-        { id: 'shift', correct: false },
-        { id: 'vflip', correct: false },
-      ]);
-
-      bodyHtml = `
-        <div class="space-y-4 text-center">
-          <p class="text-sm sm:text-base font-bold text-slate-800">
-            Quale disegno completa correttamente <strong>${obj.name}</strong> in modo simmetrico rispetto alla linea tratteggiata?
-          </p>
-          <div class="inline-block p-3 rounded-2xl bg-slate-50 border-2 border-slate-200">${renderObjCard('prompt')}</div>
-          <div id="cost-help" class="hidden text-xs sm:text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 max-w-xl mx-auto">
-            💡 Ragiona così: le due metà devono <strong>combaciare perfettamente</strong> se pieghi il foglio a metà. Controlla la posizione di tutti i dettagli (colori, pallini, occhi o punte)!
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
-            ${options.map((opt, idx) => `
-              <button type="button" data-correct="${opt.correct}"
-                class="cost-opt-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-300 cursor-pointer transition shadow-xs space-y-2">
-                <div class="text-sm font-extrabold text-slate-800">${letters[idx]}.</div>
-                ${renderObjCard(opt.id)}
-              </button>`).join('')}
-          </div>
-          <div class="flex flex-wrap justify-center gap-2">
-            <button type="button" id="cost-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-            <button type="button" id="cost-new-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">🔄 Nuova attività</button>
-          </div>
-          <div id="cost-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-lg mx-auto"></div>
-        </div>
-      `;
-
-    /* --- 5. ASSE ESTERNO --- */
-    } else {
-      const color = pickRandom(['#0d9488', '#6366f1', '#e11d48', '#d97706']);
-      const irregularPaths = [
-        `<polygon points="24,22 68,18 56,50 74,78 28,84 40,52" fill="${color}" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />`,
-        `<polygon points="22,74 34,24 72,34 60,54 76,78 46,84" fill="${color}" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />`,
-        `<polygon points="26,28 54,16 74,40 52,58 70,82 22,74" fill="${color}" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />`,
-        `<polygon points="30,18 72,26 56,48 76,66 44,86 24,62" fill="${color}" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />`,
-      ];
-      const poly = pickRandom(irregularPaths);
-
-      const renderExtCard = (mode) => {
-        let rightG = '';
-        if (mode === 'sym') rightG = `<g transform="translate(200,0) scale(-1,1)">${poly}</g>`;
-        if (mode === 'wrong-dist') rightG = `<g transform="translate(178,0) scale(-1,1)">${poly}</g>`;
-        if (mode === 'shift') rightG = `<g transform="translate(100,0)">${poly}</g>`;
-        return `
-          <svg viewBox="0 0 200 100" class="w-full max-w-[260px] h-auto rounded-lg border-2 border-slate-400 bg-white mx-auto">
-            ${[20,40,60,80,120,140,160,180].map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="100" stroke="#e2e8f0" stroke-width="1" />`).join('')}
-            ${[20,40,60,80].map((y) => `<line x1="0" y1="${y}" x2="200" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`).join('')}
-            ${poly}
-            <line x1="100" y1="0" x2="100" y2="100" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,3" />
-            ${rightG}
-          </svg>
-        `;
-      };
-
-      const options = shuffleArray([
-        { id: 'sym', correct: true },
-        { id: 'wrong-dist', correct: false },
-        { id: 'shift', correct: false },
-      ]);
-
-      bodyHtml = `
-        <div class="space-y-4 text-center">
-          <p class="text-sm sm:text-base font-bold text-slate-800">
-            L'asse rosso è <strong>esterno</strong> alla figura irregolare.<br>
-            In quale disegno le due figure sono davvero <strong>simmetriche</strong> rispetto all'asse rosso?
-          </p>
-          <div class="inline-block p-3 rounded-2xl bg-slate-50 border-2 border-slate-200">${renderExtCard('prompt')}</div>
-          <div id="cost-help" class="hidden text-xs sm:text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 max-w-xl mx-auto">
-            💡 Ragiona così: con l'asse <strong>esterno</strong> controlla due cose insieme:<br>
-            1. La figura di destra deve essere <strong>ribaltata come allo specchio</strong> (non solo spostata).<br>
-            2. Ogni punta deve trovarsi alla <strong>stessa distanza</strong> dall'asse rosso (conta le linee grigie!).
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
-            ${options.map((opt, idx) => `
-              <button type="button" data-correct="${opt.correct}"
-                class="cost-opt-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-300 cursor-pointer transition shadow-xs space-y-2">
-                <div class="text-sm font-extrabold text-slate-800">${letters[idx]}.</div>
-                ${renderExtCard(opt.id)}
-              </button>`).join('')}
-          </div>
-          <div class="flex flex-wrap justify-center gap-2">
-            <button type="button" id="cost-help-btn" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">💡 Aiuto</button>
-            <button type="button" id="cost-new-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">🔄 Nuova attività</button>
-          </div>
-          <div id="cost-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-lg mx-auto"></div>
-        </div>
-      `;
     }
-
-    /* ===================================================================
+  
+  /* ===================================================================
      SEZIONE B: MATTONCINI IMPOSSIBILI (stile INVALSI: 2D e 3D)
   =================================================================== */
+
   } else {
     const subTabs = [
       { id: 'quale-no', label: '🚫 Mattoncini 2D' },
@@ -6281,9 +6304,21 @@ function renderPalestraCostruzioni() {
     document.getElementById('cost-help').classList.toggle('hidden');
   };
 
-  document.getElementById('cost-new-btn').onclick = () => {
+    document.getElementById('cost-new-btn').onclick = () => {
     renderPalestraCostruzioni();
   };
+
+  // --- PULSANTE ROTAZIONE 3D A PAGINA DI LIBRO ---
+  const flipBtn = document.getElementById('cost-flip-btn');
+  const bookPage = document.getElementById('cost-book-page');
+  if (flipBtn && bookPage) {
+    let flipped = false;
+    flipBtn.addEventListener('click', () => {
+      flipped = !flipped;
+      bookPage.style.transform = flipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+      flipBtn.textContent = flipped ? '↩️ Chiudi la pagina' : '📖 Ruota come un libro';
+    });
+  }
 
   box.querySelectorAll('.cost-opt-btn').forEach((btn) => {
     btn.onclick = () => {
@@ -6311,6 +6346,7 @@ function renderPalestraCostruzioni() {
     };
   });
 }
+
 /* =========================================================================
    AREA 19: Frecce e relazioni (in stile INVALSI D15)
    4 attività random con SVG dinamici e pulsante "Aiuto"

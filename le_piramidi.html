@@ -664,7 +664,7 @@
         do {
           b0 = randInt(2, maxVal);
           b1 = randInt(1, maxVal);
-          b2 = randInt(2, maxVal);
+          b2 = randInt(1, maxVal);
           m0 = Math.abs(b0 - b1);
           m1 = Math.abs(b1 - b2);
           top = Math.abs(m0 - m1);
@@ -695,10 +695,29 @@
       };
 
       const keys = ['cima', '2-0', '2-1', '1-0', '1-1', '1-2'];
-      const hiddenKeys = keys.sort(() => Math.random() - 0.5).slice(0, 3);
+
+      // Solo combinazioni di 3 mattoni NASCOSTI sempre risolvibili passo dopo passo
+      // (esclude i casi indeterminati come ['cima','2-0','1-0'] e quelli da equazione come ['2-0','2-1','1-1'])
+      const validHiddenMasks = [
+        ['cima', '2-0', '2-1'], // vedi tutta la base (1-0, 1-1, 1-2)
+        ['cima', '2-0', '1-2'], // vedi 1-0, 1-1, 2-1
+        ['cima', '2-1', '1-0'], // vedi 1-1, 1-2, 2-0
+        ['cima', '2-1', '1-1'], // vedi 1-0, 1-2, 2-0
+        ['cima', '2-0', '1-1'], // vedi 1-0, 1-2, 2-1
+        ['cima', '1-1', '1-2'], // vedi 2-0, 2-1, 1-0
+        ['cima', '1-0', '1-2'], // vedi 2-0, 2-1, 1-1
+        ['cima', '1-0', '1-1'], // vedi 2-0, 2-1, 1-2
+        ['2-1', '1-1', '1-2'],  // vedi cima, 2-0, 1-0
+        ['2-1', '1-0', '1-2'],  // vedi cima, 2-0, 1-1
+        ['2-0', '1-0', '1-2'],  // vedi cima, 2-1, 1-1
+        ['2-0', '1-0', '1-1'],  // vedi cima, 2-1, 1-2
+      ];
+
+      const hiddenKeys = validHiddenMasks[Math.floor(Math.random() * validHiddenMasks.length)];
       keys.forEach(k => setupCell(k === 'cima' ? 'm-cima' : `m-${k}`, k, hiddenKeys.includes(k)));
       lumiMsg.textContent = 'Nuova piramide pronta! Completa i mattoni con il punto di domanda.';
     }
+
 
     function setupCell(id, key, isHidden) {
       const el = document.getElementById(id);

@@ -287,6 +287,17 @@ body.palestra-bg {
 
     <!-- CONTENITORE PRINCIPALE DELLE SCHEDE -->
     <main class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-7">
+      <!-- Sotto-menu di Numeri & Calcolo -->
+<div class="flex flex-wrap justify-center gap-2 mb-4">
+  <button type="button" id="subtab-contatore-btn" onclick="switchNumeriSubtab('contatore')"
+    class="px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-[#102a43] text-white shadow-sm">
+    🔢 Contatore
+  </button>
+  <button type="button" id="subtab-tappa-btn" onclick="switchNumeriSubtab('tappa')"
+    class="px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+    🎯 Tappa alla decina
+  </button>
+</div>
 
 
       <!-- =====================================================================
@@ -1885,13 +1896,18 @@ body.palestra-bg {
         updateDefaultSeqBanner();
       }
 
-      seqCreateBtn.addEventListener('click', () => {
-        generateSequence(true);
-      });
+      if (seqCreateBtn) {
+        seqCreateBtn.addEventListener('click', () => {
+          generateSequence(true);
+        });
+      }
 
-      seqToggleRuleBtn.addEventListener('click', () => {
-        isRuleHidden = !isRuleHidden;
-        applyRuleVisibilityUI();
+      if (seqToggleRuleBtn) {
+        seqToggleRuleBtn.addEventListener('click', () => {
+          isRuleHidden = !isRuleHidden;
+          applyRuleVisibilityUI();
+        
+
         updateDefaultSeqBanner();
         if (isRuleHidden) {
           triggerLumiCelebrate(
@@ -1905,7 +1921,7 @@ body.palestra-bg {
           );
         }
       });
-
+      }
       seqModeButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           desiredMissingCount = parseInt(btn.dataset.missing, 10);
@@ -1916,21 +1932,25 @@ body.palestra-bg {
             hiddenIndices = pickRandomMissingIndices(currentSequence.length, desiredMissingCount);
           }
           renderSequenceTiles();
-          updateDefaultSeqBanner();
+                    updateDefaultSeqBanner();
         });
       });
 
-      seqShuffleMissingBtn.addEventListener('click', () => {
-        const countToPick = hiddenIndices.size > 0 ? hiddenIndices.size : 1;
-        hiddenIndices = pickRandomMissingIndices(currentSequence.length, countToPick);
-        renderSequenceTiles();
-        updateDefaultSeqBanner();
-      });
-
-      seqCheckBtn.addEventListener('click', () => {
-        const inputs = seqTilesContainer.querySelectorAll('.seq-missing-input');
-        let allCorrect = true;
-        let anyEmpty = false;
+      if (seqShuffleMissingBtn) {
+        seqShuffleMissingBtn.addEventListener('click', () => {
+          const countToPick = hiddenIndices.size > 0 ? hiddenIndices.size : 1;
+          hiddenIndices = pickRandomMissingIndices(currentSequence.length, countToPick);
+          renderSequenceTiles();
+          updateDefaultSeqBanner();
+        });
+      }
+      
+      if (seqCheckBtn) {
+        seqCheckBtn.addEventListener('click', () => {
+          const inputs = seqTilesContainer.querySelectorAll('.seq-missing-input');
+          let allCorrect = true;
+          let anyEmpty = false;
+          // ... lascia il resto del codice invariato ...
 
         inputs.forEach((inp) => {
           const expected = parseInt(inp.dataset.expected, 10);
@@ -1963,7 +1983,7 @@ body.palestra-bg {
             inp.classList.add('border-red-500', 'bg-red-50', 'text-red-800', 'animate-shake');
           }
         });
-
+        
         if (allCorrect) {
           seqBanner.className = 'rounded-xl bg-emerald-50 border-l-4 border-emerald-500 px-5 py-4 text-emerald-900 font-bold text-sm sm:text-base';
           const step = parseInt(seqStepSelect.value, 10);
@@ -1983,19 +2003,24 @@ body.palestra-bg {
           seqBanner.className = 'rounded-xl bg-red-50 border-l-4 border-red-500 px-5 py-4 text-red-900 font-semibold text-sm sm:text-base';
           seqBanner.textContent = 'Alcuni numeri evidenziati in rosso non seguono la regola. Riprova!';
         }
-      });
-
-      seqRevealBtn.addEventListener('click', () => {
-        hiddenIndices.clear();
-        desiredMissingCount = 0;
-        updateSeqModeButtonsUI();
-        renderSequenceTiles();
-        updateDefaultSeqBanner();
-      });
-
+        });
+        }
+           if (seqRevealBtn) {
+        seqRevealBtn.addEventListener('click', () => {
+          hiddenIndices.clear();
+          desiredMissingCount = 0;
+          updateSeqModeButtonsUI();
+          renderSequenceTiles();
+          updateDefaultSeqBanner();
+        });
+      }
       // Inizializzazione della sequenza predefinita (12, 14, 16, 18, 20, 22)
-      generateSequence(false);
+      if (seqTilesContainer) {
+        generateSequence(false);
+      }
     });
+
+    
   </script>
   
 
@@ -2080,11 +2105,12 @@ body.palestra-bg {
       });
     });
   </script>
-  <footer class="text-center py-2 px-4 text-[8px] leading-tight text-slate-300">
-  Sito a scopo didattico realizzato anche con il supporto di strumenti di Intelligenza Artificiale (sotto la supervisione del docente).<br>
-  <a href="privacy.html" class="underline hover:text-slate-600">Privacy Policy e Trasparenza AI</a>
+  <footer style="margin-top: 40px; padding: 16px; text-align: center; font-size: 0.85rem; color: #555; border-top: 1px solid #ddd;">
+  <p>
+    Sito a scopo didattico realizzato anche con il supporto di strumenti di Intelligenza Artificiale (sotto la supervisione del docente).<br>
+    <a href="privacy.html" style="color: #2b6cb0;">Privacy Policy e Trasparenza AI</a>
+  </p>
 </footer>
-
 
 </body>
 

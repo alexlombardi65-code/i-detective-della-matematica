@@ -1647,7 +1647,151 @@ function renderPalestraGeometria() {
 
 
      /* ---------------- LIVELLO 2: COSTRUIRE ---------------- */
-    } else if (geoTab === 'punti') {
+  } else if (geoTab === 'completa') {
+    const tasks = [
+      {
+        name: 'Quadrato',
+        sides: 4,
+        missingLine: { x1: 40, y1: 160, x2: 40, y2: 40 },
+        drawn: '<polyline points="40,40 160,40 160,160 40,160" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: '',
+        options: [
+          { label: 'Verticale a sinistra', ok: true },
+          { label: 'Diagonale interna', ok: false },
+          { label: 'Orizzontale esterna', ok: false },
+        ],
+      },
+      {
+        name: 'Triangolo',
+        sides: 3,
+        missingLine: { x1: 160, y1: 160, x2: 40, y2: 160 },
+        drawn: '<polyline points="40,160 100,40 160,160" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: '',
+        options: [
+          { label: 'Base orizzontale', ok: true },
+          { label: 'Altezza verticale', ok: false },
+          { label: 'Lato storto in alto', ok: false },
+        ],
+      },
+      {
+        name: 'Rettangolo',
+        sides: 4,
+        missingLine: { x1: 180, y1: 60, x2: 180, y2: 140 },
+        drawn: '<polyline points="180,60 20,60 20,140 180,140" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: '',
+        options: [
+          { label: 'Verticale a destra', ok: true },
+          { label: 'Orizzontale in mezzo', ok: false },
+          { label: 'Diagonale verso il centro', ok: false },
+        ],
+      },
+      {
+        name: 'Quadrato ruotato',
+        sides: 4,
+        missingLine: { x1: 40, y1: 100, x2: 100, y2: 40 },
+        drawn: '<polyline points="100,40 160,100 100,160 40,100" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: ' È un quadrato ruotato di 45° (4 lati uguali e 4 angoli retti), non un rombo con angoli opposti diversi!',
+        options: [
+          { label: 'Obliquo in alto a sinistra', ok: true },
+          { label: 'Orizzontale centrale', ok: false },
+          { label: 'Verticale a sinistra', ok: false },
+        ],
+      },
+      {
+        name: 'Rombo',
+        sides: 4,
+        missingLine: { x1: 50, y1: 100, x2: 100, y2: 30 },
+        drawn: '<polyline points="100,30 150,100 100,170 50,100" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: ' Ha 4 lati uguali e gli angoli opposti uguali a due a due (2 acuti e 2 ottusi)!',
+        options: [
+          { label: 'Obliquo in alto a sinistra', ok: true },
+          { label: 'Orizzontale centrale', ok: false },
+          { label: 'Verticale a sinistra', ok: false },
+        ],
+      },
+      {
+        name: 'Trapezio',
+        sides: 4,
+        missingLine: { x1: 170, y1: 150, x2: 30, y2: 150 },
+        drawn: '<polyline points="30,150 65,60 135,60 170,150" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: '',
+        options: [
+          { label: 'Base maggiore in basso', ok: true },
+          { label: 'Segmento verticale interno', ok: false },
+          { label: 'Lato storto verso l\'alto', ok: false },
+        ],
+      },
+      {
+        name: 'Pentagono',
+        sides: 5,
+        missingLine: { x1: 155, y1: 85, x2: 135, y2: 155 },
+        drawn: '<polyline points="135,155 65,155 45,85 100,40 155,85" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: '',
+        options: [
+          { label: 'Lato inclinato a destra', ok: true },
+          { label: 'Orizzontale in alto', ok: false },
+          { label: 'Verticale al centro', ok: false },
+        ],
+      },
+      {
+        name: 'Esagono',
+        sides: 6,
+        missingLine: { x1: 70, y1: 40, x2: 130, y2: 40 },
+        drawn: '<polyline points="130,40 170,100 130,160 70,160 30,100 70,40" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />',
+        feedbackExtra: '',
+        options: [
+          { label: 'Base orizzontale in alto', ok: true },
+          { label: 'Diagonale lunga', ok: false },
+          { label: 'Verticale a destra', ok: false },
+        ],
+      },
+    ];
+    const t = pickRandom(tasks);
+    let closed = false;
+
+    const renderComp = () => {
+      area.innerHTML = `
+        <div class="space-y-4 text-center">
+          <p class="text-sm text-slate-600">Manca un segmento per chiudere la figura. Scegli il segmento giusto per completarla!</p>
+          <svg viewBox="0 0 200 200" class="w-48 h-48 mx-auto rounded-2xl border border-slate-300 bg-white">
+            ${drawGridLines(200, 40)}
+            ${t.drawn}
+            ${closed ? `<line x1="${t.missingLine.x1}" y1="${t.missingLine.y1}" x2="${t.missingLine.x2}" y2="${t.missingLine.y2}" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />` : ''}
+          </svg>
+          <div class="flex flex-wrap justify-center gap-2">
+            ${shuffleArray(t.options).map((o) => `
+              <button type="button" data-ok="${o.ok}" class="geo-comp-btn px-4 py-2 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold cursor-pointer">
+                ${o.label}
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" id="geo-comp-new" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">🔄 Nuova figura</button>
+          <div id="geo-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>
+      `;
+      document.getElementById('geo-comp-new').onclick = () => renderPalestraGeometria();
+      area.querySelectorAll('.geo-comp-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const ok = btn.dataset.ok === 'true';
+          const fb = document.getElementById('geo-fb');
+          if (ok) {
+            closed = true;
+            renderComp();
+            const fb2 = document.getElementById('geo-fb');
+            fb2.classList.remove('hidden');
+            fb2.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb2.textContent = `Esatto! Hai chiuso la figura: è un ${t.name} (${t.sides} lati e ${t.sides} vertici).${t.feedbackExtra || ''}`;
+          } else {
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800');
+            fb.classList.add('bg-red-50', 'text-red-800');
+            fb.textContent = `Questo segmento non chiude correttamente la figura. Riprova!`;
+          }
+        };
+      });
+    };
+    renderComp();
+
+  } else if (geoTab === 'punti') {
     const shapes = [
       {
         name: 'Triangolo',
@@ -1799,12 +1943,128 @@ function renderPalestraGeometria() {
     };
     drawPts();
 
+  } else if (geoTab === 'disegna') {
+    const missions = [
+      { id: 'triangolo', label: 'Disegna un triangolo (3 vertici)', n: 3 },
+      { id: 'rettangolo', label: 'Disegna un rettangolo (4 vertici, angoli retti e lati diversi)', n: 4 },
+      { id: 'rombo', label: 'Disegna un rombo (4 vertici, lati uguali e angoli opposti uguali a due a due)', n: 4 },
+      { id: 'trapezio', label: 'Disegna un trapezio (4 vertici, due lati paralleli)', n: 4 },
+      { id: 'pentagono', label: 'Disegna un pentagono (5 vertici)', n: 5 },
+      { id: 'esagono', label: 'Disegna un esagono (6 vertici)', n: 6 },
+    ];
+    const mission = pickRandom(missions);
+    let nodes = [];
 
+    // Helper geometrici
+    const distSq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+    const isParallel = (a, b, c, d) => {
+      const dx1 = b.x - a.x, dy1 = b.y - a.y;
+      const dx2 = d.x - c.x, dy2 = d.y - c.y;
+      return Math.abs(dx1 * dy2 - dy1 * dx2) === 0;
+    };
+    const isRightAngle = (a, b, c) => {
+      const dx1 = a.x - b.x, dy1 = a.y - b.y;
+      const dx2 = c.x - b.x, dy2 = c.y - b.y;
+      return Math.abs(dx1 * dx2 + dy1 * dy2) === 0;
+    };
 
+    const verifyShape = (id, pts) => {
+      if (pts.length !== mission.n) {
+        return { ok: false, msg: `Hai inserito ${pts.length} vertici, ma la consegna ne chiede ${mission.n}.` };
+      }
+      if (id === 'triangolo' || id === 'pentagono' || id === 'esagono') {
+        return { ok: true, msg: `Ottimo lavoro! Hai costruito un ${id} con ${mission.n} vertici e ${mission.n} lati!` };
+      }
 
+      // Per i quadrilateri (4 vertici)
+      const [A, B, C, D] = pts;
+      const s1 = distSq(A, B);
+      const s2 = distSq(B, C);
+      const s3 = distSq(C, D);
+      const s4 = distSq(D, A);
+      const d1 = distSq(A, C);
+      const d2 = distSq(B, D);
+      const allSidesEqual = s1 === s2 && s2 === s3 && s3 === s4 && s1 > 0;
+      const allRightAngles = isRightAngle(D, A, B) && isRightAngle(A, B, C) && isRightAngle(B, C, D);
 
+      if (id === 'rombo') {
+        if (!allSidesEqual) {
+          return { ok: false, msg: 'Non è un rombo: i 4 lati devono essere tutti della stessa lunghezza.' };
+        }
+        if (allRightAngles || d1 === d2) {
+          return { ok: false, msg: 'Questo è un quadrato (ha tutti gli angoli retti)! Un rombo ha 4 lati uguali ma gli angoli opposti uguali a due a due (due acuti e due ottusi).' };
+        }
+        return { ok: true, msg: 'Esatto! Hai costruito un vero rombo: 4 lati uguali e angoli opposti uguali a due a due!' };
+      }
+
+      if (id === 'rettangolo') {
+        if (!allRightAngles) {
+          return { ok: false, msg: 'Non è un rettangolo: deve avere 4 angoli retti (90°).' };
+        }
+        if (allSidesEqual) {
+          return { ok: false, msg: 'Questo è un quadrato perché ha tutti i lati uguali! Prova a fare due lati più lunghi e due più corti.' };
+        }
+        return { ok: true, msg: 'Esatto! Hai costruito un rettangolo con 4 angoli retti e lati opposti uguali!' };
+      }
+
+      if (id === 'trapezio') {
+        const parAB_CD = isParallel(A, B, C, D);
+        const parBC_DA = isParallel(B, C, D, A);
+        if (!parAB_CD && !parBC_DA) {
+          return { ok: false, msg: 'Non è un trapezio: deve avere almeno una coppia di lati opposti paralleli.' };
+        }
+        return { ok: true, msg: 'Esatto! Hai costruito un trapezio!' };
+      }
+
+      return { ok: true, msg: `Ottimo lavoro! Hai costruito un poligono con ${mission.n} vertici.` };
+    };
+
+    const drawCanvas = () => {
+      const poly = nodes.map((p) => `${p.x},${p.y}`).join(' ');
+      let dots = '';
+      for (let x = 40; x <= 200; x += 40) {
+        for (let y = 40; y <= 200; y += 40) {
+          dots += `<circle cx="${x}" cy="${y}" r="5" fill="#94a3b8" class="geo-grid-dot cursor-pointer hover:fill-indigo-600" data-x="${x}" data-y="${y}" />`;
+        }
+      }
+      area.innerHTML = `
+        <div class="space-y-4 text-center">
+          <p class="text-sm font-bold text-slate-800">Consegna: <span class="text-indigo-700">${mission.label}</span></p>
+          <p class="text-xs text-slate-500">Clicca sui puntini della griglia per aggiungere i vertici del tuo poligono.</p>
+          <svg viewBox="0 0 240 240" class="w-56 h-56 mx-auto rounded-2xl border-2 border-slate-300 bg-white">
+            ${drawGridLines(240, 40)}
+            ${nodes.length >= 2 ? `<polygon points="${poly}" fill="#c7d2fe" fill-opacity="0.5" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round" />` : ''}
+            ${dots}
+            ${nodes.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#4f46e5" stroke="#ffffff" stroke-width="2" />`).join('')}
+          </svg>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="geo-draw-check" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs cursor-pointer">Verifica figura</button>
+            <button type="button" id="geo-draw-clear" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">🔄 Cancella</button>
+            <button type="button" id="geo-draw-new" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs cursor-pointer">➡️ Nuova consegna</button>
+          </div>
+          <div id="geo-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>
+      `;
+      area.querySelectorAll('.geo-grid-dot').forEach((d) => {
+        d.onclick = () => {
+          nodes.push({ x: Number(d.dataset.x), y: Number(d.dataset.y) });
+          drawCanvas();
+        };
+      });
+      document.getElementById('geo-draw-clear').onclick = () => { nodes = []; drawCanvas(); };
+      document.getElementById('geo-draw-new').onclick = () => renderPalestraGeometria();
+      document.getElementById('geo-draw-check').onclick = () => {
+        const res = verifyShape(mission.id, nodes);
+        const fb = document.getElementById('geo-fb');
+        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+        fb.classList.add(res.ok ? 'bg-emerald-50' : 'bg-red-50', res.ok ? 'text-emerald-800' : 'text-red-800');
+        fb.textContent = res.msg;
+      };
+    };
+    drawCanvas();
 
   /* ---------------- LIVELLO 3: RAGIONARE ---------------- */
+
   } else if (geoTab === 'conta') {
     const q = pickRandom([
       {
@@ -5088,7 +5348,7 @@ function renderPalestraCaso(forceNextVerify = false) {
         <div class="space-y-4 text-center">
           <div class="text-xs font-extrabold uppercase tracking-wide text-teal-700">🍎 Esercizio: Frutta</div>
           <p class="text-sm text-slate-700">
-            In un cestino ci sono <strong>${apples} mele</strong> e <strong>${banane} banane</strong> (nessuna pera).<br>
+            In un cestino ci sono <strong>${apples} mele</strong> e <strong>${bananas} banane</strong> (nessuna pera).<br>
             Se prendi un frutto a occhi chiusi, pescare una <strong>pera</strong> è:
           </p>
           <div class="p-4 rounded-2xl bg-lime-50 border-2 border-lime-200 max-w-md mx-auto flex flex-wrap justify-center gap-2 text-3xl">

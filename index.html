@@ -682,10 +682,11 @@
               </div>
 
               <!-- SVG della linea dei numeri -->
-              <div class="overflow-x-auto bg-white rounded-xl border border-slate-200 p-2">
-                <svg id="tappa-numberline-svg" viewBox="0 0 760 155"
-                  class="w-full min-w-[540px] h-auto select-none"></svg>
-              </div>
+<div class="overflow-x-auto bg-white rounded-xl border border-slate-200 p-2 pb-4">
+  <svg id="tappa-numberline-svg" viewBox="0 0 760 190"
+    class="w-full min-w-[540px] h-auto select-none"></svg>
+</div>
+
 
               <!-- Descrizione del passo attivo -->
               <div id="nl-step-desc"
@@ -756,7 +757,7 @@
 
                 <button type="button" data-area="corpo" onclick="openPalestraArea('corpo')"
                   class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
-                  Conta con gli occhi
+                  Stima e raggruppa
                 </button>
 
                 <button type="button" data-area="posto" onclick="openPalestraArea('posto')"
@@ -797,18 +798,18 @@
 
                 <button type="button" data-area="geometria" onclick="openPalestraArea('geometria')"
                   class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-purple-200 bg-purple-50 text-purple-900 hover:bg-purple-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
-                  Poligoni ruotati
+                  Poligoni da costruire
                 </button>
 
                 <!-- Fila 3: Resto, misure, tempo e spazio -->
                 <button type="button" data-area="resto" onclick="openPalestraArea('resto')"
                   class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-900 hover:bg-rose-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
-                  Resto e vasetti
+                  Raggruppa e pareggia
                 </button>
 
                 <button type="button" data-area="doppi" onclick="openPalestraArea('doppi')"
                   class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
-                  Doppi e travasi
+                  Doppi e relazioni
                 </button>
 
                 <button type="button" data-area="righello" onclick="openPalestraArea('righello')"
@@ -818,7 +819,7 @@
 
                 <button type="button" data-area="tempo" onclick="openPalestraArea('tempo')"
                   class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
-                  Orologi e scale
+                  Orologi e altezze
                 </button>
 
                 <!-- Fila 4: Nuovi laboratori -->
@@ -834,7 +835,7 @@
 
                 <button type="button" data-area="sartoria" onclick="openPalestraArea('sartoria')"
                   class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-pink-200 bg-pink-50 text-pink-900 hover:bg-pink-100 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
-                  Sartoria e proporzioni
+                  Proporzioni curiose
                 </button>
 
                 <button type="button" data-area="indovinelli" onclick="openPalestraArea('indovinelli')"
@@ -851,6 +852,11 @@
                   class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-200 p-3 text-center font-bold text-xs sm:text-sm cursor-pointer transition shadow-xs">
                   Caccia al numero
                 </button>
+                <button type="button" data-area="statistica" onclick="openPalestraArea('statistica')"
+                  class="palestra-sub-btn w-full h-full min-h-[56px] rounded-xl border-2 border-cyan-200 bg-cyan-50 text-cyan-900 hover:bg-cyan-100 font-extrabold text-sm cursor-pointer transition">
+                  Statistica e grafici
+</button>
+
               </div>
             </div>
 
@@ -1507,48 +1513,203 @@
       renderCounter();
 
       /* -----------------------------------------------------------------------
-         2. LOGICA PRECEDENTE E SUCCESSIVO
-      ------------------------------------------------------------------------ */
-      const psInput = document.getElementById('ps-input');
-      const psDiscoverBtn = document.getElementById('ps-discover-btn');
-      const psResults = document.getElementById('ps-results');
-      const psPrevVal = document.getElementById('ps-prev-val');
-      const psNextVal = document.getElementById('ps-next-val');
-      const psExplanation = document.getElementById('ps-explanation');
+   2. LOGICA PRECEDENTE E SUCCESSIVO (con esercizio e linea dei numeri)
+------------------------------------------------------------------------ */
+const psInput = document.getElementById('ps-input');
+const psDiscoverBtn = document.getElementById('ps-discover-btn');
+const psResults = document.getElementById('ps-results');
+const psPrevVal = document.getElementById('ps-prev-val');
+const psNextVal = document.getElementById('ps-next-val');
+const psExplanation = document.getElementById('ps-explanation');
 
-      function updatePrecSucc() {
-        const parsed = parseInt(psInput.value, 10);
-        const num = clampNumber(isNaN(parsed) ? 1 : parsed, 0, 9999);
-        psInput.value = num;
+// Nuovi elementi esercizio (Passo 1)
+const exPrevDisplay = document.getElementById('ex-prev-display');
+const exCurrDisplay = document.getElementById('ex-curr-display');
+const exNextDisplay = document.getElementById('ex-next-display');
+const exPrevInput   = document.getElementById('ex-prev-input');
+const exNextInput   = document.getElementById('ex-next-input');
+const exHideBtn     = document.getElementById('ex-hide-btn');
+const exCheckBtn    = document.getElementById('ex-check-btn');
+const exFeedback    = document.getElementById('ex-feedback');
+const exHelpLineBtn = document.getElementById('ex-help-line-btn');
+const exLineBox     = document.getElementById('ex-numberline-box');
+const exLineSvg     = document.getElementById('ex-numberline-svg');
 
-        const prev = num > 0 ? num - 1 : '—';
-        const next = num + 1;
+let exCurrentNum = 60;
+let exStep = 1; // 1 = unità, 10 = decine
+let exHiddenMode = false;
 
-        psPrevVal.textContent = prev;
-        psNextVal.textContent = next;
-        psExplanation.textContent =
-          num === 0
-            ? '0 è il primo numero naturale; il suo successivo è 1.'
-            : `${num} è compreso tra ${prev} e ${next}.`;
+function updateExercise(num, step = 1) {
+  if (!exCurrDisplay) return; // sicurezza se l'HTML non è ancora presente
+  exCurrentNum = Number(num);
+  exStep = Number(step);
 
-        psResults.classList.remove('hidden');
-        triggerLumiCelebrate(
-          document.getElementById('lumi-stage-prec-succ'),
-          num === 0
-            ? `Dopo lo <strong>0</strong> c'è subito l'<strong>1</strong>!`
-            : `Trovati! Prima di <strong>${num}</strong> c'è <strong>${prev}</strong> e dopo c'è <strong>${next}</strong>!`
-        );
-      }
+  const prev = exCurrentNum - exStep;
+  const next = exCurrentNum + exStep;
 
-      if (psDiscoverBtn && psInput) {
-        psDiscoverBtn.addEventListener('click', updatePrecSucc);
-        psInput.addEventListener('input', () => {
-          if (psResults) psResults.classList.add('hidden');
-        });
-        psInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') updatePrecSucc();
-        });
-      }
+  exCurrDisplay.textContent = exCurrentNum;
+  exPrevDisplay.textContent = prev >= 0 ? prev : '—';
+  exNextDisplay.textContent = next;
+  if (exFeedback) exFeedback.textContent = '';
+
+  if (exHiddenMode) {
+    if (exPrevInput) exPrevInput.value = '';
+    if (exNextInput) exNextInput.value = '';
+  }
+  renderExNumberLine();
+}
+
+function renderExNumberLine() {
+  if (!exLineSvg) return;
+  const count = 2; // 2 tacche a sinistra e 2 a destra
+  const values = [];
+  for (let i = -count; i <= count; i++) {
+    values.push(exCurrentNum + i * exStep);
+  }
+
+  const startX = 80;
+  const endX = 620;
+  const lineY = 75;
+  const spacing = (endX - startX) / (values.length - 1);
+
+  let svg = `
+    <line x1="40" y1="${lineY}" x2="660" y2="${lineY}" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+    <polygon points="668,${lineY} 656,${lineY - 6} 656,${lineY + 6}" fill="#334155" />
+    <polygon points="32,${lineY} 44,${lineY - 6} 44,${lineY + 6}" fill="#334155" />
+  `;
+
+  values.forEach((val, idx) => {
+    const x = startX + idx * spacing;
+    const isCenter = val === exCurrentNum;
+    const isTarget = val === exCurrentNum - exStep || val === exCurrentNum + exStep;
+    const showLabel = !(exHiddenMode && isTarget);
+
+    svg += `
+      <line x1="${x}" y1="${lineY - 10}" x2="${x}" y2="${lineY + 10}"
+            stroke="${isCenter ? '#102a43' : '#64748b'}" stroke-width="${isCenter ? 4 : 2.5}" />
+      <text x="${x}" y="${lineY + 34}" text-anchor="middle"
+            font-size="${isCenter ? 20 : 16}" font-weight="${isCenter ? '800' : '700'}"
+            fill="${isCenter ? '#102a43' : '#334155'}">
+        ${val < 0 ? '—' : (showLabel ? val : '?')}
+      </text>
+    `;
+  });
+
+  const centerX = startX + count * spacing;
+  const leftX   = startX + (count - 1) * spacing;
+  const rightX  = startX + (count + 1) * spacing;
+
+  svg += `
+    <path d="M ${centerX} ${lineY - 14} Q ${(centerX + leftX) / 2} ${lineY - 58} ${leftX} ${lineY - 14}"
+          fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5,4" />
+    <text x="${(centerX + leftX) / 2}" y="${lineY - 46}" text-anchor="middle"
+          font-size="13" font-weight="800" fill="#e11d48">-${exStep}</text>
+
+    <path d="M ${centerX} ${lineY - 14} Q ${(centerX + rightX) / 2} ${lineY - 58} ${rightX} ${lineY - 14}"
+          fill="none" stroke="#059669" stroke-width="2.5" stroke-dasharray="5,4" />
+    <text x="${(centerX + rightX) / 2}" y="${lineY - 46}" text-anchor="middle"
+          font-size="13" font-weight="800" fill="#059669">+${exStep}</text>
+  `;
+
+  exLineSvg.innerHTML = svg;
+}
+
+function updatePrecSucc() {
+  const parsed = parseInt(psInput.value, 10);
+  const num = clampNumber(isNaN(parsed) ? 1 : parsed, 0, 9999);
+  psInput.value = num;
+
+  const prev = num > 0 ? num - 1 : '—';
+  const next = num + 1;
+
+  psPrevVal.textContent = prev;
+  psNextVal.textContent = next;
+  psExplanation.textContent =
+    num === 0
+      ? '0 è il primo numero naturale; il suo successivo è 1.'
+      : `${num} è compreso tra ${prev} e ${next}.`;
+
+  psResults.classList.remove('hidden');
+
+  // Aggiorna automaticamente anche l'esercizio e la linea dei numeri
+  updateExercise(num, 1);
+
+  triggerLumiCelebrate(
+    document.getElementById('lumi-stage-prec-succ'),
+    num === 0
+      ? `Dopo lo <strong>0</strong> c'è subito l'<strong>1</strong>!`
+      : `Trovati! Prima di <strong>${num}</strong> c'è <strong>${prev}</strong> e dopo c'è <strong>${next}</strong>!`
+  );
+}
+
+if (psDiscoverBtn && psInput) {
+  psDiscoverBtn.addEventListener('click', updatePrecSucc);
+  psInput.addEventListener('input', () => {
+    if (psResults) psResults.classList.add('hidden');
+  });
+  psInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') updatePrecSucc();
+  });
+}
+
+// Pulsante "Nascondi numeri" / "Mostra numeri"
+if (exHideBtn) {
+  exHideBtn.addEventListener('click', () => {
+    exHiddenMode = !exHiddenMode;
+    if (exFeedback) exFeedback.textContent = '';
+
+    if (exHiddenMode) {
+      exPrevDisplay.classList.add('hidden');
+      exNextDisplay.classList.add('hidden');
+      exPrevInput.classList.remove('hidden');
+      exNextInput.classList.remove('hidden');
+      exCheckBtn.classList.remove('hidden');
+      exPrevInput.value = '';
+      exNextInput.value = '';
+      exHideBtn.textContent = 'Mostra numeri';
+    } else {
+      exPrevDisplay.classList.remove('hidden');
+      exNextDisplay.classList.remove('hidden');
+      exPrevInput.classList.add('hidden');
+      exNextInput.classList.add('hidden');
+      exCheckBtn.classList.add('hidden');
+      exHideBtn.textContent = 'Nascondi numeri';
+    }
+    renderExNumberLine();
+  });
+}
+
+// Pulsante "Controlla"
+if (exCheckBtn) {
+  exCheckBtn.addEventListener('click', () => {
+    const expectedPrev = exCurrentNum - exStep;
+    const expectedNext = exCurrentNum + exStep;
+    const prevOk = expectedPrev < 0 ? exPrevInput.value === '' : Number(exPrevInput.value) === expectedPrev;
+    const nextOk = Number(exNextInput.value) === expectedNext;
+
+    if (prevOk && nextOk) {
+      exFeedback.textContent = 'Ottimo! Hai trovato entrambi i numeri.';
+      exFeedback.className = 'text-sm font-bold text-emerald-700';
+    } else {
+      exFeedback.textContent = 'Qualcosa non torna: controlla meglio o usa la linea dei numeri.';
+      exFeedback.className = 'text-sm font-bold text-rose-600';
+    }
+  });
+}
+
+// Pulsante "Aiuto: linea dei numeri"
+if (exHelpLineBtn && exLineBox) {
+  exHelpLineBtn.addEventListener('click', () => {
+    const isHidden = exLineBox.classList.toggle('hidden');
+    exHelpLineBtn.textContent = isHidden ? 'Aiuto: linea dei numeri' : 'Nascondi linea dei numeri';
+    if (!isHidden) {
+      renderExNumberLine();
+    }
+  });
+}
+
+// Inizializzazione iniziale con il valore presente in psInput
+updateExercise(parseInt(psInput?.value, 10) || 60, 1);
 
 
       /* -----------------------------------------------------------------------

@@ -44,25 +44,26 @@ const PALESTRA_KEYS = [
 
 const PALESTRA_TITLES = {
   'prec-succ': 'Precedente e successivo',
-  corpo: 'Conta con gli occhi',
+  corpo: 'Stima e raggruppa',
   posto: 'Al posto giusto',
   retta: 'Completa la retta',
   euro: "Il mercatino dell'euro",
   costruzioni: 'Costruzioni impossibili',
   cifre: 'Cifre e sequenze',
   frazioni: 'Metà e frazioni',
-  geometria: 'Poligoni ruotati',
-  resto: 'Resto e vasetti',
-  doppi: 'Doppi e travasi',
+  geometria: 'Poligoni da costruire',
+  resto: 'Raggruppa e pareggia',
+  doppi: 'Doppi e relazioni',
   righello: 'Righello e perimetri',
-  tempo: 'Orologi e scale',
+  tempo: 'Orologi e altezze',
   tangram: 'Tangram e rotazioni',
   bottega: 'Bottega e assemblaggio',
-  sartoria: 'Sartoria e proporzioni',
+  sartoria: 'Proporzioni curiose',
   indovinelli: 'Indovinelli matematici',
   caso: 'Laboratorio del caso',
   caccia: 'Caccia al numero',
-  frecce: 'Frecce e relazioni'
+  frecce: 'Frecce e relazioni',
+  statistica: 'Statistica e grafici',
 
 };
 
@@ -121,6 +122,8 @@ function openPalestraArea(area, fromAutoStart = false) {
     caccia: 'border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-200',
     costruzioni: 'border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100',
     frecce: 'border-indigo-200 bg-indigo-50 text-indigo-900 hover:bg-indigo-100',
+    statistica: 'border-cyan-200 bg-cyan-50 text-cyan-900 hover:bg-cyan-100',
+
 
   };
 
@@ -159,6 +162,8 @@ function openPalestraArea(area, fromAutoStart = false) {
   else if (area === 'caccia') renderPalestraCaccia();
   else if (area === 'costruzioni') renderPalestraCostruzioni();
   else if (area === 'frecce') renderPalestraFrecce();
+  else if (area === 'statistica') renderPalestraStatistica();
+
 
 }
 /* Torna alla Home mostrando di nuovo tutto */
@@ -320,7 +325,7 @@ function groupStima(total, size) {
 }
 
 /* =========================================================================
-   AREA 2: Gioco dell'Hotel (pacco da 50 a 150 con 3 range dinamici)
+   AREA 2: Dove abita il numero? (da 50 a 150 con 3 piani e linea dei numeri)
 ========================================================================= */
 function renderPalestraPosto() {
   const box = document.getElementById('palestra-content');
@@ -339,8 +344,8 @@ function renderPalestraPosto() {
   box.innerHTML = `
     <div class="space-y-5 text-center">
       <div class="space-y-1.5">
-        <h3 class="text-lg font-extrabold text-slate-900">Gioco dell'Hotel</h3>
-        <p class="text-sm text-slate-600">In quale piano va sistemato il pacco numero:</p>
+        <h3 class="text-lg font-extrabold text-slate-900">Dove abita il numero?</h3>
+        <p class="text-sm text-slate-600">In quale piano abita questo numero?</p>
       </div>
       <div class="flex justify-center">
         <div class="inline-flex items-center justify-center min-w-[110px] px-6 py-4 rounded-2xl border-2 border-amber-400 bg-white text-slate-900 font-black text-4xl shadow-xs select-none">
@@ -355,14 +360,87 @@ function renderPalestraPosto() {
           </button>`).join('')}
       </div>
       <div id="posto-feedback" class="hidden text-center text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      <div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" id="posto-new-btn"
           class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer transition">
           🔄 Altro numero
         </button>
+        <button type="button" id="posto-help-line-btn"
+          class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-sm cursor-pointer transition">
+          Aiuto: linea dei numeri
+        </button>
+      </div>
+
+      <!-- Linea dei numeri di aiuto (nascosta di default) -->
+      <div id="posto-numberline-box"
+        class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2 text-left">
+        <div class="text-xs font-extrabold text-slate-700 text-center">
+          Aiuto con la linea dei numeri
+        </div>
+        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200 p-2 pb-4">
+          <svg id="posto-numberline-svg" viewBox="0 0 700 135"
+            class="w-full min-w-[480px] h-auto select-none"></svg>
+        </div>
       </div>
     </div>
   `;
+
+  const renderPostoNumberLine = () => {
+    const svgEl = document.getElementById('posto-numberline-svg');
+    if (!svgEl) return;
+
+    const minVal = ranges[0].start - 1;
+    const maxVal = ranges[2].end;
+    const startX = 45;
+    const endX = 655;
+    const lineY = 78;
+    const totalSpan = maxVal - minVal;
+    const getX = (v) => startX + ((v - minVal) / totalSpan) * (endX - startX);
+
+    let ticksSvg = '';
+
+    ranges.forEach((r) => {
+      const x1 = getX(r.start - 1);
+      const x2 = getX(r.end);
+      const midX = (x1 + x2) / 2;
+      ticksSvg += `
+        <rect x="${x1 + 2}" y="${lineY - 4}" width="${x2 - x1 - 4}" height="8" rx="4" fill="#e2e8f0" />
+        <text x="${midX}" y="${lineY + 52}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">${r.label}</text>
+      `;
+    });
+
+    for (let v = minVal; v <= maxVal; v++) {
+      const x = getX(v);
+      const isTen = v % 10 === 0;
+      const isFive = v % 5 === 0 && !isTen;
+      const isCurr = v === num;
+
+      if (isTen) {
+        ticksSvg += `
+          <line x1="${x}" y1="${lineY - 13}" x2="${x}" y2="${lineY + 13}" stroke="#334155" stroke-width="3" />
+          <text x="${x}" y="${lineY + 34}" text-anchor="middle" font-size="13" font-weight="800" fill="#102a43">${v}</text>
+        `;
+      } else {
+        ticksSvg += `
+          <line x1="${x}" y1="${lineY - (isFive ? 9 : 6)}" x2="${x}" y2="${lineY + (isFive ? 9 : 6)}"
+                stroke="${isCurr ? '#b45309' : '#94a3b8'}" stroke-width="${isCurr ? 2.5 : 1.5}" />
+          <text x="${x}" y="${lineY + 24}" text-anchor="middle"
+                font-size="${isFive ? 9.5 : 8.5}" font-weight="${isCurr ? '800' : (isFive ? '700' : '500')}"
+                fill="${isCurr ? '#b45309' : '#64748b'}">${v}</text>
+        `;
+      }
+    }
+
+    const currX = getX(num);
+    svgEl.innerHTML = `
+      <line x1="20" y1="${lineY}" x2="680" y2="${lineY}" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+      <polygon points="688,${lineY} 676,${lineY - 6} 676,${lineY + 6}" fill="#334155" />
+      <polygon points="12,${lineY} 24,${lineY - 6} 24,${lineY + 6}" fill="#334155" />
+      ${ticksSvg}
+      <circle cx="${currX}" cy="${lineY}" r="6.5" fill="#d97706" />
+      <text x="${currX}" y="${lineY - 22}" text-anchor="middle" font-size="18" font-weight="800" fill="#b45309">${num}</text>
+    `;
+  };
 
   const fb = document.getElementById('posto-feedback');
   box.querySelectorAll('.posto-range-btn').forEach((btn) => {
@@ -370,7 +448,7 @@ function renderPalestraPosto() {
       fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
       if (btn.dataset.correct === 'true') {
         fb.classList.add('bg-emerald-50', 'text-emerald-800');
-        fb.textContent = `Esatto! Il pacco ${num} va nel piano ${correctStart}–${correctEnd}.`;
+        fb.textContent = `Esatto! Il numero ${num} abita nel piano ${correctStart}–${correctEnd}.`;
         btn.classList.remove('border-slate-200', 'bg-white');
         btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
       } else {
@@ -379,7 +457,21 @@ function renderPalestraPosto() {
       }
     };
   });
-  document.getElementById('posto-new-btn').onclick = () => renderPalestraPosto();
+
+  const helpBtn = document.getElementById('posto-help-line-btn');
+  const lineBox = document.getElementById('posto-numberline-box');
+  if (helpBtn && lineBox) {
+    helpBtn.onclick = () => {
+      const isHidden = lineBox.classList.toggle('hidden');
+      helpBtn.textContent = isHidden ? 'Aiuto: linea dei numeri' : 'Nascondi linea dei numeri';
+      if (!isHidden) renderPostoNumberLine();
+    };
+  }
+
+  const newBtn = document.getElementById('posto-new-btn');
+  if (newBtn) {
+    newBtn.onclick = () => renderPalestraPosto();
+  }
 }
 
 /* =========================================================================
@@ -423,16 +515,91 @@ function renderPalestraRetta() {
       <div class="flex flex-wrap items-center justify-center gap-3">
         <button type="button" id="retta-check-btn" class="px-6 py-2.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm shadow-sm cursor-pointer transition">Verifica</button>
         <button type="button" id="retta-new-btn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-sm shadow-xs cursor-pointer transition">🔄 Nuova retta</button>
+        <button type="button" id="retta-help-line-btn" class="px-4 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-sm cursor-pointer transition">Aiuto: linea dei numeri</button>
       </div>
+
       <div id="retta-feedback" class="hidden text-center text-sm font-bold px-4 py-2.5 rounded-xl"></div>
+
+      <!-- Linea dei numeri di aiuto (nascosta di default) -->
+      <div id="retta-numberline-box"
+        class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-700 text-center">
+          Aiuto con la linea dei numeri
+        </div>
+        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200 p-2 pb-4">
+          <svg id="retta-numberline-svg" viewBox="0 0 700 135"
+            class="w-full min-w-[480px] h-auto select-none"></svg>
+        </div>
+      </div>
     </div>
   `;
+
+  const renderRettaNumberLine = () => {
+    const svgEl = document.getElementById('retta-numberline-svg');
+    if (!svgEl) return;
+
+    const totalSpan = end - start;
+    const startX = 50;
+    const endX = 650;
+    const lineY = 78;
+    const getX = (v) => startX + ((v - start) / totalSpan) * (endX - startX);
+
+    // Per salti molto grandi (es. 20, dove ci sono 40 numeri) mostriamo i numeri ogni 2 tacche per non sovrapporli
+    const showAllLabels = totalSpan <= 24;
+
+    let ticksSvg = '';
+    for (let v = start; v <= end; v++) {
+      const x = getX(v);
+      const isSeqEnd = v === start || v === end;
+      const isMid = v === mid;
+      const showLabel = showAllLabels || isSeqEnd || isMid || v % 2 === 0;
+
+      if (isSeqEnd) {
+        ticksSvg += `
+          <line x1="${x}" y1="${lineY - 13}" x2="${x}" y2="${lineY + 13}" stroke="#0284c7" stroke-width="3.5" />
+          <circle cx="${x}" cy="${lineY}" r="5" fill="#0284c7" />
+          <text x="${x}" y="${lineY + 34}" text-anchor="middle" font-size="14" font-weight="800" fill="#0284c7">${v}</text>
+        `;
+      } else if (isMid) {
+        ticksSvg += `
+          <line x1="${x}" y1="${lineY - 13}" x2="${x}" y2="${lineY + 13}" stroke="#d97706" stroke-width="3.5" />
+          <circle cx="${x}" cy="${lineY}" r="6" fill="#f59e0b" />
+          <text x="${x}" y="${lineY - 20}" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">?</text>
+          <text x="${x}" y="${lineY + 34}" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">?</text>
+        `;
+      } else {
+        ticksSvg += `
+          <line x1="${x}" y1="${lineY - 6}" x2="${x}" y2="${lineY + 6}" stroke="#94a3b8" stroke-width="1.5" />
+          ${showLabel ? `
+            <text x="${x}" y="${lineY + 24}" text-anchor="middle" font-size="${totalSpan <= 14 ? 10 : 8.5}" font-weight="600" fill="#64748b">${v}</text>
+          ` : ''}
+        `;
+      }
+    }
+
+    svgEl.innerHTML = `
+      <line x1="25" y1="${lineY}" x2="675" y2="${lineY}" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+      <polygon points="683,${lineY} 671,${lineY - 6} 671,${lineY + 6}" fill="#334155" />
+      <polygon points="17,${lineY} 29,${lineY - 6} 29,${lineY + 6}" fill="#334155" />
+      ${ticksSvg}
+    `;
+  };
 
   document.getElementById('retta-step-select').onchange = (e) => {
     palestraRettaSelectedStep = e.target.value;
     renderPalestraRetta();
   };
   document.getElementById('retta-new-btn').onclick = () => renderPalestraRetta();
+
+  const helpBtn = document.getElementById('retta-help-line-btn');
+  const lineBox = document.getElementById('retta-numberline-box');
+  if (helpBtn && lineBox) {
+    helpBtn.onclick = () => {
+      const isHidden = lineBox.classList.toggle('hidden');
+      helpBtn.textContent = isHidden ? 'Aiuto: linea dei numeri' : 'Nascondi linea dei numeri';
+      if (!isHidden) renderRettaNumberLine();
+    };
+  }
 
   const checkAnswer = () => {
     const val = parseInt(document.getElementById('retta-mid-input').value, 10);
@@ -452,6 +619,7 @@ function renderPalestraRetta() {
   document.getElementById('retta-check-btn').onclick = checkAnswer;
   document.getElementById('retta-mid-input').onkeydown = (e) => { if (e.key === 'Enter') checkAnswer(); };
 }
+
 
 /* =========================================================================
    AREA 4: Mercato dell'Euro
@@ -627,7 +795,7 @@ function renderPalestraCifre() {
   const tabs = [
     { id: 'carte', label: '🃏 Carte-cifra' },
     { id: 'macchie', label: '🔍 Sequenze macchiate' },
-    { id: 'geo', label: '🟩 Sequenze +2' },
+    { id: 'geo', label: '🟩 Sequenze' },
     { id: 'costruisci', label: '🧱 Costruisco sequenze' },
   ];
 
@@ -769,47 +937,165 @@ function renderPalestraCifre() {
     }, 0);
   } else if (palestraCifreMode === 'geo') {
     const startCount = randInt(1, 3);
-    const step = pickRandom([2, 3]);
-    const targetFig = pickRandom([5, 6]);
-    const counts = [1, 2, 3].map((f) => startCount + (f - 1) * step);
-    const expected = startCount + (targetFig - 1) * step;
+    const step = pickRandom([2, 3, 4, 5]);
+    const variant = pickRandom(['count', 'missing', 'next']); // 1. classica, 2. figura scomparsa, 3. chi viene dopo
 
-    bodyHtml = `
-      <div class="space-y-4 text-center">
-        <p class="text-sm text-slate-600">Le figure crescono di <strong>+${step}</strong> quadretti a ogni passo. Quanti quadretti avrà la <strong>Figura ${targetFig}</strong>?</p>
-        <div class="flex flex-wrap items-end justify-center gap-6 bg-slate-50 border border-slate-200 rounded-2xl p-4">
-          ${counts.map((c, idx) => `
+    // Forme e colori variabili
+    const style = pickRandom([
+      { name: 'quadratini', bg: 'bg-emerald-500', border: 'border-emerald-700', shape: 'rounded-md' },
+      { name: 'pallini', bg: 'bg-sky-500', border: 'border-sky-700', shape: 'rounded-full' },
+      { name: 'quadratini', bg: 'bg-amber-400', border: 'border-amber-600', shape: 'rounded-sm' },
+      { name: 'rombi', bg: 'bg-purple-500', border: 'border-purple-700', shape: 'rounded-[3px] rotate-45 scale-75' },
+      { name: 'pallini', bg: 'bg-rose-500', border: 'border-rose-700', shape: 'rounded-full' },
+    ]);
+
+    const cols = step >= 4 ? 4 : 3;
+    const renderShapeGrid = (count) => `
+      <div class="grid gap-1" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+        ${Array.from({ length: count }).map(() =>
+          `<span class="w-5 h-5 ${style.shape} ${style.bg} border ${style.border} inline-block"></span>`
+        ).join('')}
+      </div>
+    `;
+
+    const c1 = startCount;
+    const c2 = startCount + step;
+    const c3 = startCount + step * 2;
+    const c4 = startCount + step * 3;
+
+    if (variant === 'count') {
+      const targetFig = pickRandom([4, 5, 6]);
+      const expected = startCount + (targetFig - 1) * step;
+
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <p class="text-sm text-slate-600">Le figure crescono di <strong>+${step}</strong> ${style.name} a ogni passo. Quanti ${style.name} avrà la <strong>Figura ${targetFig}</strong>?</p>
+          <div class="flex flex-wrap items-end justify-center gap-6 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            ${[c1, c2, c3].map((c, idx) => `
+              <div class="flex flex-col items-center gap-2">
+                ${renderShapeGrid(c)}
+                <span class="text-xs font-extrabold text-slate-700">Fig. ${idx + 1} (${c})</span>
+              </div>`).join('')}
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <input id="geo-input" type="number" placeholder="?" class="w-20 h-12 text-center rounded-xl border-2 border-amber-400 bg-amber-50/40 font-black text-xl" />
+            <button type="button" id="geo-check-btn" class="px-5 py-2.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm cursor-pointer">Verifica</button>
+            <button type="button" id="geo-new-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm cursor-pointer">🔄 Nuova serie</button>
+          </div>
+          <div id="geo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('geo-new-btn').onclick = () => renderPalestraCifre();
+        document.getElementById('geo-check-btn').onclick = () => {
+          const val = parseInt(document.getElementById('geo-input').value, 10);
+          const fb = document.getElementById('geo-feedback');
+          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+          if (val === expected) {
+            fb.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb.textContent = `Perfetto! La Figura ${targetFig} avrà esattamente ${expected} ${style.name}.`;
+          } else {
+            fb.classList.add('bg-red-50', 'text-red-800');
+            fb.textContent = `Riprova! Da Figura 3 (${c3}) aggiungi +${step} per ogni figura fino alla ${targetFig}.`;
+          }
+        };
+      }, 0);
+    } else if (variant === 'missing') {
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <p class="text-sm font-extrabold text-slate-800">La figura scomparsa</p>
+          <p class="text-sm text-slate-600">Osserva la <strong>Figura 1</strong> e la <strong>Figura 3</strong>. Quanti ${style.name} deve avere la <strong>Figura 2</strong>?</p>
+          <div class="flex flex-wrap items-end justify-center gap-6 bg-slate-50 border border-slate-200 rounded-2xl p-4">
             <div class="flex flex-col items-center gap-2">
-              <div class="grid grid-cols-3 gap-1">
-                ${Array.from({ length: c }).map(() => `<span class="w-5 h-5 rounded-md bg-emerald-500 border border-emerald-700 inline-block"></span>`).join('')}
-              </div>
-              <span class="text-xs font-extrabold text-slate-700">Fig. ${idx + 1} (${c})</span>
-            </div>`).join('')}
-        </div>
-        <div class="flex items-center justify-center gap-2">
-          <input id="geo-input" type="number" placeholder="?" class="w-20 h-12 text-center rounded-xl border-2 border-amber-400 bg-amber-50/40 font-black text-xl" />
-          <button type="button" id="geo-check-btn" class="px-5 py-2.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm cursor-pointer">Verifica</button>
-          <button type="button" id="geo-new-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm cursor-pointer">🔄 Nuova serie</button>
-        </div>
-        <div id="geo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
-      </div>`;
+              ${renderShapeGrid(c1)}
+              <span class="text-xs font-extrabold text-slate-700">Fig. 1 (${c1})</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-16 h-16 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50 flex items-center justify-center font-black text-3xl text-amber-600">?</div>
+              <span class="text-xs font-extrabold text-amber-700">Fig. 2 (?)</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              ${renderShapeGrid(c3)}
+              <span class="text-xs font-extrabold text-slate-700">Fig. 3 (${c3})</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <input id="geo-input" type="number" placeholder="?" class="w-20 h-12 text-center rounded-xl border-2 border-amber-400 bg-amber-50/40 font-black text-xl" />
+            <button type="button" id="geo-check-btn" class="px-5 py-2.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm cursor-pointer">Verifica</button>
+            <button type="button" id="geo-new-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm cursor-pointer">🔄 Nuova serie</button>
+          </div>
+          <div id="geo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
 
-    setTimeout(() => {
-      document.getElementById('geo-new-btn').onclick = () => renderPalestraCifre();
-      document.getElementById('geo-check-btn').onclick = () => {
-        const val = parseInt(document.getElementById('geo-input').value, 10);
+      setTimeout(() => {
+        document.getElementById('geo-new-btn').onclick = () => renderPalestraCifre();
+        document.getElementById('geo-check-btn').onclick = () => {
+          const val = parseInt(document.getElementById('geo-input').value, 10);
+          const fb = document.getElementById('geo-feedback');
+          fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+          if (val === c2) {
+            fb.classList.add('bg-emerald-50', 'text-emerald-800');
+            fb.textContent = `Esatto! La Figura 2 deve avere ${c2} ${style.name} (la sequenza cresce di +${step}).`;
+          } else {
+            fb.classList.add('bg-red-50', 'text-red-800');
+            fb.textContent = `Riprova! Tra ${c1} e ${c3} c'è il numero esattamente a metà strada.`;
+          }
+        };
+      }, 0);
+    } else {
+      const distractors = shuffleArray([c4 - 1, c4 + 1, c4 + step, Math.max(1, c4 - step)])
+        .filter((v) => v !== c4 && v > 0)
+        .slice(0, 2);
+      const options = shuffleArray([c4, ...distractors]);
+
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          <p class="text-sm font-extrabold text-slate-800">Chi viene dopo?</p>
+          <p class="text-sm text-slate-600">Osserva le prime tre figure e scegli quale tra le tre proposte può essere la <strong>Figura 4</strong>.</p>
+          <div class="flex flex-wrap items-end justify-center gap-6 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            ${[c1, c2, c3].map((c, idx) => `
+              <div class="flex flex-col items-center gap-2">
+                ${renderShapeGrid(c)}
+                <span class="text-xs font-extrabold text-slate-700">Fig. ${idx + 1} (${c})</span>
+              </div>`).join('')}
+          </div>
+          <div class="flex flex-wrap items-end justify-center gap-4 pt-1">
+            ${options.map((opt) => `
+              <button type="button" data-val="${opt}"
+                class="geo-choice-btn flex flex-col items-center gap-2 p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 cursor-pointer transition shadow-xs">
+                ${renderShapeGrid(opt)}
+                <span class="text-xs font-bold text-slate-600">${opt} ${style.name}</span>
+              </button>`).join('')}
+          </div>
+          <div class="flex justify-center">
+            <button type="button" id="geo-new-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm cursor-pointer">🔄 Nuova serie</button>
+          </div>
+          <div id="geo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
+        </div>`;
+
+      setTimeout(() => {
+        document.getElementById('geo-new-btn').onclick = () => renderPalestraCifre();
         const fb = document.getElementById('geo-feedback');
-        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
-        if (val === expected) {
-          fb.classList.add('bg-emerald-50', 'text-emerald-800');
-          fb.textContent = `Perfetto! La Figura ${targetFig} avrà esattamente ${expected} quadretti.`;
-        } else {
-          fb.classList.add('bg-red-50', 'text-red-800');
-          fb.textContent = `Riprova! Da Figura 3 (${counts[2]}) aggiungi +${step} per ogni figura fino alla ${targetFig}.`;
-        }
-      };
-    }, 0);
-  } else {
+        box.querySelectorAll('.geo-choice-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const val = Number(btn.dataset.val);
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-red-50', 'text-red-800');
+            if (val === c4) {
+              fb.classList.add('bg-emerald-50', 'text-emerald-800');
+              fb.textContent = `Esatto! La Figura 4 ha ${c4} ${style.name} (regola: +${step}).`;
+              btn.classList.remove('border-slate-200', 'bg-white');
+              btn.classList.add('border-emerald-500', 'bg-emerald-50');
+            } else {
+              fb.classList.add('bg-red-50', 'text-red-800');
+              fb.textContent = `Riprova! Da Figura 3 (${c3}) aggiungi +${step} per trovare la Figura 4.`;
+            }
+          };
+        });
+      }, 0);
+    }
+  }
+
+  else {
     // --- 4. COSTRUISCO LE SEQUENZE (integrata da index.html) ---
     bodyHtml = `
       <div class="space-y-5">
@@ -1384,7 +1670,7 @@ function renderPalestraGeometria() {
       id: 'riconoscere',
       label: '🔍 Livello 1: Riconoscere',
       tabs: [
-        { id: 'ruotati', label: 'Poligoni ruotati' },
+        { id: 'ruotati', label: 'Poligoni da costruire' },
         { id: 'descritta', label: 'Trova la figura' },
        
       ],
@@ -2281,7 +2567,7 @@ function renderPalestraResto() {
   const box = document.getElementById('palestra-content');
   const tabs = [
     { id: 'trenino', label: '🚂 Il trenino' },
-    { id: 'vasetti', label: '🫙 Perequazione vasetti' },
+    { id: 'vasetti', label: '🫙 Tutti uguali' },
   ];
 
   let bodyHtml = '';
@@ -2445,7 +2731,7 @@ function renderPalestraResto() {
   box.innerHTML = `
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-lg font-extrabold text-slate-900">Divisioni con Resto e Perequazione</h3>
+        <h3 class="text-lg font-extrabold text-slate-900">Raggruppa e pareggia</h3>
         <div class="flex flex-wrap gap-1.5">
           ${tabs.map((t) => `
             <button type="button" data-mode="${t.id}"
@@ -7037,163 +7323,462 @@ function renderPalestraPrecSucc() {
   if (palestraPrecSuccMode === 'unita') {
     bodyHtml = `
       <div class="space-y-6">
-        <div>
-          <h4 class="text-xl font-extrabold text-slate-900">Il numero prima e il numero dopo</h4>
-          <p class="text-sm sm:text-base text-slate-600 mt-1">
-            Scrivi un numero e scopri il suo precedente e il suo successivo. Osserva con attenzione cosa succede vicino a una decina.
-          </p>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h4 class="text-xl font-extrabold text-slate-900">Il numero prima e il numero dopo</h4>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">
+              Scrivi un numero al centro oppure usa "Numero casuale". Premi "Nascondi numeri" per metterti alla prova e, se ti serve aiuto, apri la linea dei numeri.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="ex-random-btn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+              🔄 Numero casuale
+            </button>
+            <button id="ex-hide-btn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#102a43] text-white hover:bg-[#1a3e5c] cursor-pointer transition">
+              Nascondi numeri
+            </button>
+            <button id="ex-help-line-btn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-800 hover:bg-sky-200 cursor-pointer transition">
+              Aiuto: linea dei numeri
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <label for="ps-input" class="font-bold text-slate-800 text-base">Numero:</label>
-          <input
-            id="ps-input"
-            type="number"
-            min="1"
-            max="9999"
-            value="60"
-            class="w-28 px-4 py-2.5 text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 transition text-center"
-          />
-          <button
-            id="ps-discover-btn"
-            type="button"
-            class="px-6 py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-sm transition cursor-pointer"
-          >
-            SCOPRI
-          </button>
-          <button
-            id="ps-random-btn"
-            type="button"
-            class="px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer"
-          >
-            🔄 Numero casuale
-          </button>
-        </div>
-
-        <!-- Contenitore Risposte: NASCOSTO finché non si preme SCOPRI -->
-        <div id="ps-results" class="hidden space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">PRECEDENTE</div>
-              <div id="ps-prev-val" class="text-3xl font-extrabold text-slate-900 mt-1">59</div>
-            </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">SUCCESSIVO</div>
-              <div id="ps-next-val" class="text-3xl font-extrabold text-slate-900 mt-1">61</div>
-            </div>
+        <!-- 3 riquadri: Precedente - Numero (modificabile) - Successivo -->
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto items-center">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Precedente</div>
+            <div id="ex-prev-display" class="text-2xl font-extrabold text-slate-800">14</div>
+            <input id="ex-prev-input" type="number"
+              class="hidden w-full text-center text-xl font-extrabold border-2 border-sky-400 rounded-lg py-1 bg-white focus:outline-none focus:ring-2 focus:ring-sky-300"
+              placeholder="?" />
           </div>
 
-          <div class="rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base">
-            <span id="ps-explanation">60 è compreso tra 59 e 61.</span>
+          <div class="rounded-xl border-2 border-[#102a43] bg-white p-3 text-center shadow-sm">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Numero</div>
+            <input id="ex-curr-input" type="number" min="1" max="9999" value="15"
+              class="w-full text-center text-2xl font-extrabold text-[#102a43] bg-transparent rounded-lg py-0.5 focus:outline-none focus:ring-2 focus:ring-sky-300" />
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Successivo</div>
+            <div id="ex-next-display" class="text-2xl font-extrabold text-slate-800">16</div>
+            <input id="ex-next-input" type="number"
+              class="hidden w-full text-center text-xl font-extrabold border-2 border-sky-400 rounded-lg py-1 bg-white focus:outline-none focus:ring-2 focus:ring-sky-300"
+              placeholder="?" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="ex-check-btn" type="button"
+            class="hidden px-4 py-2 rounded-lg text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer transition">
+            Controlla
+          </button>
+          <span id="ex-feedback" class="text-sm font-bold"></span>
+        </div>
+
+        <div id="ex-numberline-box"
+          class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700 text-center">
+            Aiuto con la linea dei numeri
+          </div>
+          <div class="overflow-x-auto bg-white rounded-xl border border-slate-200 p-2 pb-4">
+            <svg id="ex-numberline-svg" viewBox="0 0 700 135"
+              class="w-full min-w-[480px] h-auto select-none"></svg>
           </div>
         </div>
       </div>
     `;
 
     setTimeout(() => {
-      const inputEl = document.getElementById('ps-input');
-      const resultsEl = document.getElementById('ps-results');
-      const prevEl = document.getElementById('ps-prev-val');
-      const nextEl = document.getElementById('ps-next-val');
-      const expEl = document.getElementById('ps-explanation');
+      const exCurrInput   = document.getElementById('ex-curr-input');
+      const exPrevDisplay = document.getElementById('ex-prev-display');
+      const exNextDisplay = document.getElementById('ex-next-display');
+      const exPrevInput   = document.getElementById('ex-prev-input');
+      const exNextInput   = document.getElementById('ex-next-input');
+      const exRandomBtn   = document.getElementById('ex-random-btn');
+      const exHideBtn     = document.getElementById('ex-hide-btn');
+      const exCheckBtn    = document.getElementById('ex-check-btn');
+      const exFeedback    = document.getElementById('ex-feedback');
+      const exHelpLineBtn = document.getElementById('ex-help-line-btn');
+      const exLineBox     = document.getElementById('ex-numberline-box');
+      const exLineSvg     = document.getElementById('ex-numberline-svg');
 
-      const showResults = () => {
-        const n = Math.max(1, parseInt(inputEl.value, 10) || 1);
-        inputEl.value = n;
-        const prev = n - 1;
-        const next = n + 1;
-        prevEl.textContent = prev;
-        nextEl.textContent = next;
-        expEl.textContent = `${n} è compreso tra ${prev} e ${next}.`;
-        resultsEl.classList.remove('hidden');
+      let exCurrentNum = 15;
+      let exHiddenMode = false;
+
+      const renderExNumberLine = () => {
+        if (!exLineSvg) return;
+        const count = 2;
+        const values = [];
+        for (let i = -count; i <= count; i++) {
+          values.push(exCurrentNum + i);
+        }
+
+        const startX = 80;
+        const endX = 620;
+        const lineY = 75;
+        const spacing = (endX - startX) / (values.length - 1);
+
+        let svg = `
+          <line x1="40" y1="${lineY}" x2="660" y2="${lineY}" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+          <polygon points="668,${lineY} 656,${lineY - 6} 656,${lineY + 6}" fill="#334155" />
+          <polygon points="32,${lineY} 44,${lineY - 6} 44,${lineY + 6}" fill="#334155" />
+        `;
+
+        values.forEach((val, idx) => {
+          const x = startX + idx * spacing;
+          const isCenter = val === exCurrentNum;
+          const isTarget = val === exCurrentNum - 1 || val === exCurrentNum + 1;
+          const showLabel = !(exHiddenMode && isTarget);
+
+          svg += `
+            <line x1="${x}" y1="${lineY - 10}" x2="${x}" y2="${lineY + 10}"
+                  stroke="${isCenter ? '#102a43' : '#64748b'}" stroke-width="${isCenter ? 4 : 2.5}" />
+            <text x="${x}" y="${lineY + 34}" text-anchor="middle"
+                  font-size="${isCenter ? 20 : 16}" font-weight="${isCenter ? '800' : '700'}"
+                  fill="${isCenter ? '#102a43' : '#334155'}">
+              ${val < 0 ? '—' : (showLabel ? val : '?')}
+            </text>
+          `;
+        });
+
+        const centerX = startX + count * spacing;
+        const leftX   = startX + (count - 1) * spacing;
+        const rightX  = startX + (count + 1) * spacing;
+
+        svg += `
+          <path d="M ${centerX} ${lineY - 14} Q ${(centerX + leftX) / 2} ${lineY - 58} ${leftX} ${lineY - 14}"
+                fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5,4" />
+          <text x="${(centerX + leftX) / 2}" y="${lineY - 46}" text-anchor="middle"
+                font-size="13" font-weight="800" fill="#e11d48">-1</text>
+
+          <path d="M ${centerX} ${lineY - 14} Q ${(centerX + rightX) / 2} ${lineY - 58} ${rightX} ${lineY - 14}"
+                fill="none" stroke="#059669" stroke-width="2.5" stroke-dasharray="5,4" />
+          <text x="${(centerX + rightX) / 2}" y="${lineY - 46}" text-anchor="middle"
+                font-size="13" font-weight="800" fill="#059669">+1</text>
+        `;
+
+        exLineSvg.innerHTML = svg;
       };
 
-      document.getElementById('ps-discover-btn').onclick = showResults;
-      document.getElementById('ps-random-btn').onclick = () => {
-        inputEl.value = randInt(1, 100);
-        resultsEl.classList.add('hidden');
+      const updateExercise = (n) => {
+        exCurrentNum = Math.max(1, Math.min(9999, parseInt(n, 10) || 1));
+        if (exCurrInput) exCurrInput.value = exCurrentNum;
+        if (exPrevDisplay) exPrevDisplay.textContent = exCurrentNum - 1;
+        if (exNextDisplay) exNextDisplay.textContent = exCurrentNum + 1;
+        if (exFeedback) exFeedback.textContent = '';
+        if (exHiddenMode) {
+          if (exPrevInput) exPrevInput.value = '';
+          if (exNextInput) exNextInput.value = '';
+        }
+        renderExNumberLine();
       };
+
+      if (exCurrInput) {
+        exCurrInput.addEventListener('input', () => {
+          const val = parseInt(exCurrInput.value, 10);
+          if (!isNaN(val) && val >= 1 && val <= 9999) {
+            exCurrentNum = val;
+            if (exPrevDisplay) exPrevDisplay.textContent = exCurrentNum - 1;
+            if (exNextDisplay) exNextDisplay.textContent = exCurrentNum + 1;
+            if (exFeedback) exFeedback.textContent = '';
+            renderExNumberLine();
+          }
+        });
+      }
+
+      if (exRandomBtn) {
+        exRandomBtn.addEventListener('click', () => {
+          updateExercise(randInt(2, 99));
+        });
+      }
+
+      if (exHideBtn) {
+        exHideBtn.addEventListener('click', () => {
+          exHiddenMode = !exHiddenMode;
+          if (exFeedback) exFeedback.textContent = '';
+          if (exHiddenMode) {
+            exPrevDisplay.classList.add('hidden');
+            exNextDisplay.classList.add('hidden');
+            exPrevInput.classList.remove('hidden');
+            exNextInput.classList.remove('hidden');
+            exCheckBtn.classList.remove('hidden');
+            exPrevInput.value = '';
+            exNextInput.value = '';
+            exHideBtn.textContent = 'Mostra numeri';
+          } else {
+            exPrevDisplay.classList.remove('hidden');
+            exNextDisplay.classList.remove('hidden');
+            exPrevInput.classList.add('hidden');
+            exNextInput.classList.add('hidden');
+            exCheckBtn.classList.add('hidden');
+            exHideBtn.textContent = 'Nascondi numeri';
+          }
+          renderExNumberLine();
+        });
+      }
+
+      if (exCheckBtn) {
+        exCheckBtn.addEventListener('click', () => {
+          const prevOk = Number(exPrevInput.value) === exCurrentNum - 1;
+          const nextOk = Number(exNextInput.value) === exCurrentNum + 1;
+          if (prevOk && nextOk) {
+            exFeedback.textContent = 'Ottimo! Hai trovato entrambi i numeri.';
+            exFeedback.className = 'text-sm font-bold text-emerald-700';
+          } else {
+            exFeedback.textContent = 'Qualcosa non torna: controlla meglio o usa la linea dei numeri.';
+            exFeedback.className = 'text-sm font-bold text-rose-600';
+          }
+        });
+      }
+
+      if (exHelpLineBtn && exLineBox) {
+        exHelpLineBtn.addEventListener('click', () => {
+          const isHidden = exLineBox.classList.toggle('hidden');
+          exHelpLineBtn.textContent = isHidden ? 'Aiuto: linea dei numeri' : 'Nascondi linea dei numeri';
+          if (!isHidden) renderExNumberLine();
+        });
+      }
+
+      updateExercise(exCurrentNum);
     }, 0);
   } else {
     bodyHtml = `
       <div class="space-y-6">
-        <div>
-          <h4 class="text-xl font-extrabold text-slate-900">La decina precedente e la decina successiva</h4>
-          <p class="text-sm sm:text-base text-slate-600 mt-1">
-            Individua le decine che racchiudono il numero. La cifra delle unità non serve per trovare le due decine di riferimento.
-          </p>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h4 class="text-xl font-extrabold text-slate-900">La decina precedente e la decina successiva</h4>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">
+              Scrivi un numero al centro oppure usa "Numero casuale". Individua le decine che lo racchiudono.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="dec-random-btn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+              🔄 Numero casuale
+            </button>
+            <button id="dec-hide-btn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#102a43] text-white hover:bg-[#1a3e5c] cursor-pointer transition">
+              Nascondi numeri
+            </button>
+            <button id="dec-help-line-btn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-800 hover:bg-sky-200 cursor-pointer transition">
+              Aiuto: linea dei numeri
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <label for="dec-input" class="font-bold text-slate-800 text-base">Numero:</label>
-          <input
-            id="dec-input"
-            type="number"
-            min="0"
-            max="9999"
-            value="52"
-            class="w-28 px-4 py-2.5 text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 transition text-center"
-          />
-          <button
-            id="dec-discover-btn"
-            type="button"
-            class="px-6 py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-sm transition cursor-pointer"
-          >
-            SCOPRI
-          </button>
-          <button
-            id="dec-random-btn"
-            type="button"
-            class="px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer"
-          >
-            🔄 Numero casuale
-          </button>
-        </div>
-
-        <!-- Contenitore Risposte: NASCOSTO finché non si preme SCOPRI -->
-        <div id="dec-results" class="hidden space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">DECINA PRECEDENTE</div>
-              <div id="dec-prev-val" class="text-3xl font-extrabold text-slate-900 mt-1">50</div>
-            </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">DECINA SUCCESSIVA</div>
-              <div id="dec-next-val" class="text-3xl font-extrabold text-slate-900 mt-1">60</div>
-            </div>
+        <!-- 3 riquadri: Decina precedente - Numero (modificabile) - Decina successiva -->
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto items-center">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Decina prec.</div>
+            <div id="dec-prev-display" class="text-2xl font-extrabold text-slate-800">50</div>
+            <input id="dec-prev-input" type="number"
+              class="hidden w-full text-center text-xl font-extrabold border-2 border-sky-400 rounded-lg py-1 bg-white focus:outline-none focus:ring-2 focus:ring-sky-300"
+              placeholder="?" />
           </div>
 
-          <div class="rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base">
-            <span id="dec-explanation">52 si trova tra 50 e 60. Per arrivare a 60 mancano 8 unità.</span>
+          <div class="rounded-xl border-2 border-[#102a43] bg-white p-3 text-center shadow-sm">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Numero</div>
+            <input id="dec-curr-input" type="number" min="0" max="9999" value="52"
+              class="w-full text-center text-2xl font-extrabold text-[#102a43] bg-transparent rounded-lg py-0.5 focus:outline-none focus:ring-2 focus:ring-sky-300" />
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1">Decina succ.</div>
+            <div id="dec-next-display" class="text-2xl font-extrabold text-slate-800">60</div>
+            <input id="dec-next-input" type="number"
+              class="hidden w-full text-center text-xl font-extrabold border-2 border-sky-400 rounded-lg py-1 bg-white focus:outline-none focus:ring-2 focus:ring-sky-300"
+              placeholder="?" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="dec-check-btn" type="button"
+            class="hidden px-4 py-2 rounded-lg text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer transition">
+            Controlla
+          </button>
+          <span id="dec-feedback" class="text-sm font-bold"></span>
+        </div>
+
+        <div id="dec-numberline-box"
+          class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700 text-center">
+            Aiuto con la linea dei numeri
+          </div>
+          <div class="overflow-x-auto bg-white rounded-xl border border-slate-200 p-2 pb-4">
+            <svg id="dec-numberline-svg" viewBox="0 0 700 135"
+              class="w-full min-w-[480px] h-auto select-none"></svg>
           </div>
         </div>
       </div>
     `;
 
     setTimeout(() => {
-      const inputEl = document.getElementById('dec-input');
-      const resultsEl = document.getElementById('dec-results');
-      const prevEl = document.getElementById('dec-prev-val');
-      const nextEl = document.getElementById('dec-next-val');
-      const expEl = document.getElementById('dec-explanation');
+      const decCurrInput   = document.getElementById('dec-curr-input');
+      const decPrevDisplay = document.getElementById('dec-prev-display');
+      const decNextDisplay = document.getElementById('dec-next-display');
+      const decPrevInput   = document.getElementById('dec-prev-input');
+      const decNextInput   = document.getElementById('dec-next-input');
+      const decRandomBtn   = document.getElementById('dec-random-btn');
+      const decHideBtn     = document.getElementById('dec-hide-btn');
+      const decCheckBtn    = document.getElementById('dec-check-btn');
+      const decFeedback    = document.getElementById('dec-feedback');
+      const decHelpLineBtn = document.getElementById('dec-help-line-btn');
+      const decLineBox     = document.getElementById('dec-numberline-box');
+      const decLineSvg     = document.getElementById('dec-numberline-svg');
 
-      const showResults = () => {
-        const n = Math.max(0, parseInt(inputEl.value, 10) || 0);
-        inputEl.value = n;
+      let decCurrentNum = 52;
+      let decHiddenMode = false;
+
+      const getDecBounds = (n) => {
         const prevDec = Math.floor(n / 10) * 10;
         const nextDec = prevDec + 10;
-        const diff = nextDec - n;
-        prevEl.textContent = prevDec;
-        nextEl.textContent = nextDec;
-        expEl.textContent = `${n} si trova tra ${prevDec} e ${nextDec}. Per arrivare a ${nextDec} ${diff === 1 ? 'manca 1 unità' : `mancano ${diff} unità`}.`;
-        resultsEl.classList.remove('hidden');
+        return { prevDec, nextDec };
       };
 
-      document.getElementById('dec-discover-btn').onclick = showResults;
-      document.getElementById('dec-random-btn').onclick = () => {
-        inputEl.value = randInt(1, 99);
-        resultsEl.classList.add('hidden');
+            const renderDecNumberLine = () => {
+        if (!decLineSvg) return;
+        const { prevDec, nextDec } = getDecBounds(decCurrentNum);
+        const startX = 90;
+        const endX = 610;
+        const lineY = 75;
+        const stepX = (endX - startX) / 10;
+        const ratio = (decCurrentNum - prevDec) / 10;
+        const currX = startX + ratio * (endX - startX);
+
+        let ticksSvg = '';
+        for (let i = 1; i < 10; i++) {
+          const x = startX + i * stepX;
+          const val = prevDec + i;
+          const isCurrent = val === decCurrentNum;
+          const isFive = i === 5;
+          ticksSvg += `
+            <line x1="${x}" y1="${lineY - (isFive ? 10 : 7)}" x2="${x}" y2="${lineY + (isFive ? 10 : 7)}"
+                  stroke="${isCurrent ? '#102a43' : '#94a3b8'}" stroke-width="${isCurrent ? 3 : 2}" />
+            <text x="${x}" y="${lineY + 28}" text-anchor="middle"
+                  font-size="${isCurrent ? 14 : 12}" font-weight="${isCurrent ? '800' : '600'}"
+                  fill="${isCurrent ? '#102a43' : '#64748b'}">${val}</text>
+          `;
+        }
+
+        let svg = `
+          <line x1="40" y1="${lineY}" x2="660" y2="${lineY}" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+          <polygon points="668,${lineY} 656,${lineY - 6} 656,${lineY + 6}" fill="#334155" />
+          <polygon points="32,${lineY} 44,${lineY - 6} 44,${lineY + 6}" fill="#334155" />
+
+          <!-- Tacche intermedie (unità tra le due decine) -->
+          ${ticksSvg}
+
+          <!-- Tacca decina precedente -->
+          <line x1="${startX}" y1="${lineY - 13}" x2="${startX}" y2="${lineY + 13}" stroke="#334155" stroke-width="3.5" />
+          <text x="${startX}" y="${lineY + 34}" text-anchor="middle" font-size="16" font-weight="800" fill="#102a43">
+            ${decHiddenMode ? '?' : prevDec}
+          </text>
+
+          <!-- Tacca decina successiva -->
+          <line x1="${endX}" y1="${lineY - 13}" x2="${endX}" y2="${lineY + 13}" stroke="#334155" stroke-width="3.5" />
+          <text x="${endX}" y="${lineY + 34}" text-anchor="middle" font-size="16" font-weight="800" fill="#102a43">
+            ${decHiddenMode ? '?' : nextDec}
+          </text>
+
+          <!-- Numero corrente -->
+          <circle cx="${currX}" cy="${lineY}" r="7" fill="#102a43" />
+          <text x="${currX}" y="${lineY - 22}" text-anchor="middle" font-size="18" font-weight="800" fill="#102a43">
+            ${decCurrentNum}
+          </text>
+        `;
+
+        decLineSvg.innerHTML = svg;
       };
+
+
+      const updateDecExercise = (n) => {
+        decCurrentNum = Math.max(0, Math.min(9999, parseInt(n, 10) || 0));
+        const { prevDec, nextDec } = getDecBounds(decCurrentNum);
+        if (decCurrInput) decCurrInput.value = decCurrentNum;
+        if (decPrevDisplay) decPrevDisplay.textContent = prevDec;
+        if (decNextDisplay) decNextDisplay.textContent = nextDec;
+        if (decFeedback) decFeedback.textContent = '';
+        if (decHiddenMode) {
+          if (decPrevInput) decPrevInput.value = '';
+          if (decNextInput) decNextInput.value = '';
+        }
+        renderDecNumberLine();
+      };
+
+      if (decCurrInput) {
+        decCurrInput.addEventListener('input', () => {
+          const val = parseInt(decCurrInput.value, 10);
+          if (!isNaN(val) && val >= 0 && val <= 9999) {
+            decCurrentNum = val;
+            const { prevDec, nextDec } = getDecBounds(decCurrentNum);
+            if (decPrevDisplay) decPrevDisplay.textContent = prevDec;
+            if (decNextDisplay) decNextDisplay.textContent = nextDec;
+            if (decFeedback) decFeedback.textContent = '';
+            renderDecNumberLine();
+          }
+        });
+      }
+
+      if (decRandomBtn) {
+        decRandomBtn.addEventListener('click', () => {
+          updateDecExercise(randInt(1, 99));
+        });
+      }
+
+      if (decHideBtn) {
+        decHideBtn.addEventListener('click', () => {
+          decHiddenMode = !decHiddenMode;
+          if (decFeedback) decFeedback.textContent = '';
+          if (decHiddenMode) {
+            decPrevDisplay.classList.add('hidden');
+            decNextDisplay.classList.add('hidden');
+            decPrevInput.classList.remove('hidden');
+            decNextInput.classList.remove('hidden');
+            decCheckBtn.classList.remove('hidden');
+            decPrevInput.value = '';
+            decNextInput.value = '';
+            decHideBtn.textContent = 'Mostra numeri';
+          } else {
+            decPrevDisplay.classList.remove('hidden');
+            decNextDisplay.classList.remove('hidden');
+            decPrevInput.classList.add('hidden');
+            decNextInput.classList.add('hidden');
+            decCheckBtn.classList.add('hidden');
+            decHideBtn.textContent = 'Nascondi numeri';
+          }
+          renderDecNumberLine();
+        });
+      }
+
+      if (decCheckBtn) {
+        decCheckBtn.addEventListener('click', () => {
+          const { prevDec, nextDec } = getDecBounds(decCurrentNum);
+          const prevOk = Number(decPrevInput.value) === prevDec;
+          const nextOk = Number(decNextInput.value) === nextDec;
+          if (prevOk && nextOk) {
+            decFeedback.textContent = 'Ottimo! Hai trovato entrambe le decine.';
+            decFeedback.className = 'text-sm font-bold text-emerald-700';
+          } else {
+            decFeedback.textContent = 'Qualcosa non torna: controlla meglio o usa la linea dei numeri.';
+            decFeedback.className = 'text-sm font-bold text-rose-600';
+          }
+        });
+      }
+
+      if (decHelpLineBtn && decLineBox) {
+        decHelpLineBtn.addEventListener('click', () => {
+          const isHidden = decLineBox.classList.toggle('hidden');
+          decHelpLineBtn.textContent = isHidden ? 'Aiuto: linea dei numeri' : 'Nascondi linea dei numeri';
+          if (!isHidden) renderDecNumberLine();
+        });
+      }
+
+      updateDecExercise(decCurrentNum);
     }, 0);
   }
 
@@ -7222,7 +7807,6 @@ function renderPalestraPrecSucc() {
     };
   });
 }
-
 function openGiochiModal() {
   const m = document.getElementById('giochi-modal');
   if (m) m.classList.remove('hidden');
@@ -7277,22 +7861,849 @@ function switchNumeriSubtab(mode) {
     }
   }
 }
+/* =========================================================================
+   AREA STATISTICA (Classe 2ª, ottimizzata per tablet):
+   - Raccolta dati compatta (5 voci, 7 per i giorni della settimana)
+   - Grafici: Istogramma, Ideogramma (senza totali per riga), In pila (senza percentuali)
+   - Analisi e legenda numerica nascoste con pulsante "Mostra"
+   - Affermazioni Vero/Falso e quesiti "Leggi il grafico" randomizzati
+========================================================================= */
+const STAT_PRESETS = {
+  dolce: {
+    title: 'Il dolce natalizio',
+    symbol: '🍰',
+    items: [
+      { label: 'Panettone', value: 3, color: '#ef4444' },
+      { label: 'Pandoro', value: 5, color: '#0ea5e9' },
+      { label: 'Torrone', value: 2, color: '#f59e0b' },
+      { label: 'Pan pepato', value: 1, color: '#22c55e' },
+      { label: 'Dolci vari', value: 4, color: '#7c3aed' },
+    ],
+  },
+  frutta: {
+    title: 'Il frutto preferito',
+    symbol: '🍎',
+    items: [
+      { label: 'Mela', value: 4, color: '#ef4444' },
+      { label: 'Banana', value: 6, color: '#eab308' },
+      { label: 'Fragola', value: 5, color: '#ec4899' },
+      { label: 'Arancia', value: 3, color: '#f97316' },
+      { label: 'Uva', value: 2, color: '#8b5cf6' },
+    ],
+  },
+  sport: {
+    title: 'Lo sport preferito',
+    symbol: '⚽',
+    items: [
+      { label: 'Calcio', value: 7, color: '#22c55e' },
+      { label: 'Nuoto', value: 5, color: '#0ea5e9' },
+      { label: 'Basket', value: 4, color: '#f97316' },
+      { label: 'Pallavolo', value: 6, color: '#eab308' },
+      { label: 'Danza', value: 3, color: '#ec4899' },
+    ],
+  },
+  giorni: {
+    title: 'Il giorno preferito',
+    symbol: '⭐',
+    items: [
+      { label: 'Lun', value: 1, color: '#ef4444' },
+      { label: 'Mar', value: 2, color: '#f97316' },
+      { label: 'Mer', value: 3, color: '#eab308' },
+      { label: 'Gio', value: 2, color: '#22c55e' },
+      { label: 'Ven', value: 5, color: '#0ea5e9' },
+      { label: 'Sab', value: 6, color: '#6366f1' },
+      { label: 'Dom', value: 4, color: '#a855f7' },
+    ],
+  },
+};
 
-// All'apertura della pagina controlla ?tab=... nell'URL
-document.addEventListener('DOMContentLoaded', () => {
-  const params = new URLSearchParams(window.location.search);
-  const currentTab = params.get('tab');
-  const bar = document.getElementById('numeri-subtab-bar');
+let statState = {
+  tab: 'dati', // 'dati' | 'vf' | 'quesiti'
+  chartType: 'istogramma', // 'istogramma' | 'ideogramma' | 'pila'
+  preset: 'dolce',
+  title: STAT_PRESETS.dolce.title,
+  symbol: STAT_PRESETS.dolce.symbol,
+  items: STAT_PRESETS.dolce.items.map((x) => ({ ...x })),
+  showAnalysis: false,
+  showStackNumbers: false,
+  showDataEditor: true,
+};
 
-  if (currentTab === 'contatore' || currentTab === 'tappa') {
-    if (bar) bar.classList.remove('hidden');
-    switchNumeriSubtab(currentTab);
+function renderPalestraStatistica() {
+  const box = document.getElementById('palestra-content');
+  if (!box) return;
+
+  const total = statState.items.reduce((s, it) => s + it.value, 0);
+  const maxVal = Math.max(0, ...statState.items.map((it) => it.value));
+  const minVal = statState.items.length ? Math.min(...statState.items.map((it) => it.value)) : 0;
+  const maxItems = statState.items.filter((it) => it.value === maxVal && maxVal > 0);
+  const minItems = statState.items.filter((it) => it.value === minVal);
+
+  const tabs = [
+    { id: 'dati', label: '📊 Tabella e Grafici' },
+    { id: 'vf', label: '✅ Vero o Falso' },
+    { id: 'quesiti', label: '❓ Leggi il grafico' },
+  ];
+
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  // Generatore grafici: Istogramma, Ideogramma (senza totale per riga), In pila (senza percentuali)
+  const buildChartSvg = () => {
+    if (statState.chartType === 'istogramma') {
+      const w = 720;
+      const h = 290;
+      const padL = 42;
+      const padR = 18;
+      const padT = 24;
+      const padB = 52;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const yMax = Math.max(6, maxVal + 1);
+      const stepY = yMax <= 10 ? 1 : Math.ceil(yMax / 8);
+      const barSlot = plotW / Math.max(1, statState.items.length);
+      const barW = Math.min(64, barSlot * 0.62);
+
+      let grid = '';
+      for (let y = 0; y <= yMax; y += stepY) {
+        const py = padT + plotH - (y / yMax) * plotH;
+        grid += `
+          <line x1="${padL}" y1="${py}" x2="${w - padR}" y2="${py}" stroke="#e2e8f0" stroke-width="1" />
+          <text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="12" font-weight="700" fill="#64748b">${y}</text>
+        `;
+      }
+
+      const bars = statState.items.map((it, i) => {
+        const bh = (it.value / yMax) * plotH;
+        const x = padL + i * barSlot + (barSlot - barW) / 2;
+        const y = padT + plotH - bh;
+        const shortLabel = it.label.length > 12 ? it.label.slice(0, 11) + '…' : it.label;
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(0, bh)}" rx="6" fill="${it.color}" opacity="0.92" />
+          <text x="${x + barW / 2}" y="${Math.max(15, y - 7)}" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${it.value}</text>
+          <text x="${x + barW / 2}" y="${padT + plotH + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${shortLabel}</text>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto select-none">
+          ${grid}
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="2" />
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="2" />
+          ${bars}
+        </svg>
+      `;
+    }
+
+    if (statState.chartType === 'ideogramma') {
+      const sym = statState.symbol || '●';
+      const rows = statState.items.map((it) => {
+        const icons = it.value > 0
+          ? Array.from({ length: it.value }).map(() =>
+              `<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-lg leading-none" title="${it.label}">${sym}</span>`
+            ).join('')
+          : `<span class="text-xs font-bold text-slate-400 italic">nessun voto</span>`;
+        return `
+          <div class="flex items-center gap-3 py-2 border-b border-slate-100 last:border-b-0">
+            <div class="w-28 sm:w-32 shrink-0 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-sm shrink-0" style="background:${it.color}"></span>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${it.label}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 flex-1">${icons}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-2 py-2 px-1">
+          <div class="text-xs font-extrabold text-sky-900 bg-sky-50 border border-sky-200 rounded-lg px-3 py-1.5 inline-flex items-center gap-2">
+            Legenda: <span class="text-base">${sym}</span> = 1 voto
+          </div>
+          <div class="divide-y divide-slate-100">${rows}</div>
+        </div>
+      `;
+    }
+
+    // Grafico in pila (SOLO NUMERI, NO PERCENTUALI, risultati nascosti finché non si preme "Mostra numeri")
+    if (total === 0) {
+      return `<div class="py-12 text-center text-sm font-bold text-slate-400">Inserisci almeno 1 voto per vedere il grafico in pila.</div>`;
+    }
+
+    const segments = statState.items.filter((it) => it.value > 0).map((it) => {
+      const widthRatio = (it.value / total) * 100;
+      return `
+        <div style="width:${widthRatio}%; background:${it.color};"
+             title="${it.label}"
+             class="h-14 flex items-center justify-center text-white font-black text-base border-r border-white/70 last:border-r-0 transition-all">
+          ${statState.showStackNumbers ? it.value : ''}
+        </div>
+      `;
+    }).join('');
+
+    const legend = statState.items.map((it) => `
+      <div class="flex items-center gap-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+        <span class="w-3 h-3 rounded-sm inline-block shrink-0" style="background:${it.color}"></span>
+        <span class="font-bold text-slate-700">${it.label}</span>
+        ${statState.showStackNumbers ? `<span class="font-black text-[#102a43]">: ${it.value}</span>` : ''}
+      </div>
+    `).join('');
+
+    return `
+      <div class="space-y-4 py-4 px-2">
+        <div class="w-full flex rounded-2xl overflow-hidden border border-slate-200 shadow-xs">
+          ${segments}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">${legend}</div>
+          <button type="button" id="stat-toggle-stack-nums"
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+              statState.showStackNumbers
+                ? 'bg-[#102a43] text-white'
+                : 'bg-sky-100 text-sky-900 hover:bg-sky-200'
+            }">
+            ${statState.showStackNumbers ? 'Nascondi numeri' : 'Mostra numeri'}
+          </button>
+        </div>
+      </div>
+    `;
+  };
+
+  let bodyHtml = '';
+
+  if (statState.tab === 'dati') {
+    bodyHtml = `
+      <div class="space-y-3">
+        <!-- Barra compatta tema + titolo + apri/chiudi tabella -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="stat-preset-select" class="text-xs sm:text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-2 py-1 cursor-pointer">
+              <option value="dolce" ${statState.preset === 'dolce' ? 'selected' : ''}>Il dolce natalizio</option>
+              <option value="frutta" ${statState.preset === 'frutta' ? 'selected' : ''}>Il frutto preferito</option>
+              <option value="sport" ${statState.preset === 'sport' ? 'selected' : ''}>Lo sport preferito</option>
+              <option value="giorni" ${statState.preset === 'giorni' ? 'selected' : ''}>Giorni della settimana</option>
+            </select>
+            <input id="stat-title-input" type="text" value="${statState.title}"
+              class="text-xs sm:text-sm font-extrabold text-[#102a43] bg-white border border-slate-300 rounded-lg px-2.5 py-1 w-40 sm:w-48"
+              placeholder="Titolo..." />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="stat-toggle-editor-btn"
+              class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-100">
+              ${statState.showDataEditor ? '▲ Riduci dati' : '▼ Mostra dati'}
+            </button>
+            <button type="button" id="stat-help-dati-btn"
+              class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer hover:bg-amber-100">
+              💡 Aiuto
+            </button>
+            <button type="button" id="stat-reset-btn"
+              class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-100">
+              Azzera
+            </button>
+          </div>
+        </div>
+
+        <div id="stat-help-dati-box" class="hidden rounded-xl bg-amber-50 border-l-4 border-amber-400 px-3 py-2 text-xs text-amber-950 font-medium">
+          Usa <strong>−</strong> e <strong>+</strong> per cambiare i voti. Puoi anche modificare i nomi delle categorie e ridurre la riga dati per vedere il grafico ancora più grande sul tablet.
+        </div>
+
+        <!-- Raccolta dati ULTRA-COMPATTA -->
+        ${statState.showDataEditor ? `
+          <div class="grid gap-1.5 ${statState.items.length === 7 ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}">
+            ${statState.items.map((it, i) => `
+              <div class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 flex flex-col gap-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:${it.color}"></span>
+                  <input type="text" data-idx="${i}" value="${it.label}"
+                    class="stat-label-input w-full text-[11px] font-extrabold text-slate-800 bg-transparent border-b border-transparent focus:border-sky-400 focus:outline-none truncate" />
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <button type="button" data-idx="${i}" data-delta="-1"
+                    class="stat-delta-btn w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs cursor-pointer">−</button>
+                  <input type="number" min="0" max="99" data-idx="${i}" value="${it.value}"
+                    class="stat-val-input w-10 text-center text-sm font-black text-[#102a43] bg-slate-50 border border-slate-200 rounded-md py-0" />
+                  <button type="button" data-idx="${i}" data-delta="1"
+                    class="stat-delta-btn w-6 h-6 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-black text-xs cursor-pointer">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <!-- Riquadro GRAFICO GRANDE -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-base font-extrabold text-[#102a43]">${statState.title}</h4>
+            <div class="flex flex-wrap gap-1.5">
+              ${[
+                { id: 'istogramma', label: '📊 Istogramma' },
+                { id: 'ideogramma', label: `${statState.symbol} Ideogramma` },
+                { id: 'pila', label: '🧱 In pila' },
+              ].map((ct) => `
+                <button type="button" data-chart="${ct.id}"
+                  class="stat-chart-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                    statState.chartType === ct.id
+                      ? 'bg-[#102a43] text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }">${ct.label}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">${buildChartSvg()}</div>
+
+          <!-- Pulsante per mostrare/nascondere l'analisi in basso -->
+          <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
+            <div class="flex justify-center">
+              <button type="button" id="stat-toggle-analysis-btn"
+                class="px-4 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+                  statState.showAnalysis
+                    ? 'bg-[#102a43] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }">
+                ${statState.showAnalysis ? 'Nascondi risultati' : 'Mostra totale, più votato e meno votato'}
+              </button>
+            </div>
+            ${statState.showAnalysis ? `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-slate-50 p-2">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">Totale voti</div>
+                  <div class="text-xl font-black text-[#102a43]">${total}</div>
+                </div>
+                <div class="rounded-xl bg-emerald-50 p-2">
+                  <div class="text-[10px] font-bold uppercase text-emerald-700">Più votato (Moda)</div>
+                  <div class="text-sm font-extrabold text-emerald-900">${maxVal > 0 ? `${maxItems.map((x) => x.label).join(', ')} (${maxVal})` : '—'}</div>
+                </div>
+                <div class="rounded-xl bg-amber-50 p-2">
+                  <div class="text-[10px] font-bold uppercase text-amber-700">Meno votato</div>
+                  <div class="text-sm font-extrabold text-amber-900">${statState.items.length ? `${minItems.slice(0, 2).map((x) => x.label).join(', ')}${minItems.length > 2 ? '…' : ''} (${minVal})` : '—'}</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    } else if (statState.tab === 'vf') {
+    // 12 modelli diversi di affermazioni Vero/Falso (ne mostra 5 casuali ogni volta)
+    const shuffled = shuffle(statState.items);
+    const a = shuffled[0] || statState.items[0];
+    const b = shuffled[1] || statState.items[0];
+    const c = shuffled[2] || statState.items[0];
+    const d = shuffled[3] || statState.items[0];
+    const modaItem = maxItems[0] || statState.items[0];
+    const minItem = minItems[0] || statState.items[0];
+    const wrongTotal = total + (Math.random() < 0.5 ? 1 : 2);
+    const askTrueTotal = Math.random() < 0.5;
+    const threshold = Math.max(1, Math.round(total / Math.max(1, statState.items.length)));
+    const diffAB = Math.abs(a.value - b.value);
+    const sumAB = a.value + b.value;
+    const askTrueSum = Math.random() < 0.5;
+    const shownSum = askTrueSum ? sumAB : sumAB + 1;
+    const moreThanThreshold = statState.items.filter((x) => x.value > threshold).length;
+
+    const poolStatements = [
+      {
+        id: 'vf1',
+        text: `"${a.label}" NON è la categoria più votata in "${statState.title}".`,
+        answer: !(a.value === maxVal && maxVal > 0),
+        hint: `Confronta "${a.label}" (${a.value}) con il valore massimo (${maxVal}).`,
+      },
+      {
+        id: 'vf2',
+        text: `"${b.label}" è la categoria con il numero più alto di preferenze.`,
+        answer: b.value === maxVal && maxVal > 0,
+        hint: `Il massimo nel grafico è ${maxVal}; "${b.label}" ha ${b.value} voti.`,
+      },
+      {
+        id: 'vf3',
+        text: `"${a.label}" e "${c.label}" hanno lo stesso numero di preferenze.`,
+        answer: a.value === c.value,
+        hint: `Controlla i due valori: "${a.label}" = ${a.value}, "${c.label}" = ${c.value}.`,
+      },
+      {
+        id: 'vf4',
+        text: `"${c.label}" ha più preferenze di "${b.label}".`,
+        answer: c.value > b.value,
+        hint: `Confronta ${c.value} con ${b.value}.`,
+      },
+      {
+        id: 'vf5',
+        text: `"${a.label}" ha meno preferenze di "${b.label}".`,
+        answer: a.value < b.value,
+        hint: `Confronta ${a.value} con ${b.value}.`,
+      },
+      {
+        id: 'vf6',
+        text: `"${c.label}" è la categoria meno votata di tutte.`,
+        answer: c.value === minVal,
+        hint: `Il valore più basso è ${minVal}; "${c.label}" ha ${c.value} voti.`,
+      },
+      {
+        id: 'vf7',
+        text: `In totale sono stati registrati ${askTrueTotal ? total : wrongTotal} voti.`,
+        answer: askTrueTotal,
+        hint: `Somma tutti i numeri del grafico: il totale esatto è ${total}.`,
+      },
+      {
+        id: 'vf8',
+        text: `Sommando "${a.label}" e "${b.label}" si ottengono ${shownSum} voti.`,
+        answer: askTrueSum,
+        hint: `${a.value} + ${b.value} = ${sumAB}.`,
+      },
+      {
+        id: 'vf9',
+        text: `Ci sono almeno 2 categorie con lo stesso numero di voti.`,
+        answer: new Set(statState.items.map((x) => x.value)).size < statState.items.length,
+        hint: `Controlla se due colonne o righe hanno lo stesso identico valore.`,
+      },
+      {
+        id: 'vf10',
+        text: `La differenza tra "${a.label}" e "${b.label}" è di ${diffAB} voti.`,
+        answer: true,
+        hint: `Calcola la differenza tra ${Math.max(a.value, b.value)} e ${Math.min(a.value, b.value)}.`,
+      },
+      {
+        id: 'vf11',
+        text: `Esistono almeno 2 categorie che hanno più di ${threshold} voti.`,
+        answer: moreThanThreshold >= 2,
+        hint: `Conta quante categorie superano ${threshold}: sono ${moreThanThreshold}.`,
+      },
+      {
+        id: 'vf12',
+        text: `Dal grafico possiamo scoprire il nome del bambino che ha votato "${modaItem.label}".`,
+        answer: false,
+        hint: `No, i grafici registrano solo le quantità, non i nomi dei bambini.`,
+      },
+    ];
+
+    const statements = shuffle(poolStatements).slice(0, 5);
+
+    bodyHtml = `
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm text-slate-600">Osserva il grafico di <strong>"${statState.title}"</strong> e rispondi <strong>Vero</strong> o <strong>Falso</strong>.</p>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="stat-refresh-vf-btn"
+              class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold cursor-pointer hover:bg-sky-100">
+              🔄 Nuove frasi
+            </button>
+            <button type="button" id="stat-help-vf-btn"
+              class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer hover:bg-amber-100">
+              💡 Aiuto
+            </button>
+          </div>
+        </div>
+        <div id="stat-help-vf-box" class="hidden rounded-xl bg-amber-50 border-l-4 border-amber-400 px-3 py-2 text-xs text-amber-950 font-medium">
+          Attenzione alle parole <strong>NON</strong>, <strong>più</strong>, <strong>meno</strong>, <strong>almeno</strong> e <strong>stesso numero</strong>. Controlla sempre i numeri nel grafico!
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-2.5 overflow-x-auto">
+          ${buildChartSvg()}
+        </div>
+
+        <div class="space-y-2">
+          ${statements.map((st, idx) => `
+            <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 flex-1 min-w-[200px]">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-[11px] font-black mr-1.5">${String.fromCharCode(65 + idx)}</span>
+                ${st.text}
+                <div id="stat-vf-fb-${st.id}" class="hidden text-xs font-bold mt-1"></div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-id="${st.id}" data-val="true" data-ans="${st.answer}" data-hint="${st.hint}"
+                  class="stat-vf-btn px-3 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-emerald-50 text-xs font-extrabold cursor-pointer">Vero</button>
+                <button type="button" data-id="${st.id}" data-val="false" data-ans="${st.answer}" data-hint="${st.hint}"
+                  class="stat-vf-btn px-3 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-rose-50 text-xs font-extrabold cursor-pointer">Falso</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
   } else {
-    if (bar) bar.classList.add('hidden');
+    // 12 modelli diversi di domande "Leggi il grafico" (ne mostra 6 casuali ogni volta)
+    const modaItem = maxItems[0] || statState.items[0];
+    const minItem = minItems[0] || statState.items[0];
+    const shuffledItems = shuffle(statState.items);
+    const otherItem = shuffledItems.find((x) => x.label !== modaItem.label) || statState.items[0];
+    const pairA = shuffledItems[0] || statState.items[0];
+    const pairB = shuffledItems[1] || statState.items[0];
+    const scaleItem = shuffledItems[2] || statState.items[0];
+    const absentCount = 2 + Math.floor(Math.random() * 4);
+    const classSize = total + absentCount;
+    const diffModaOther = Math.max(0, modaItem.value - otherItem.value);
+    const scaleMult = Math.random() < 0.5 ? 2 : 3;
+    const scaleVal = scaleItem.value * scaleMult;
+    const extraVotes = Math.max(1, modaItem.value - minItem.value + 1);
+    const sumPair = pairA.value + pairB.value;
+    const diffMaxMin = maxVal - minVal;
+    const thresholdQ = Math.max(1, Math.min(maxVal - 1, Math.round((maxVal + minVal) / 2)));
+    const countAbove = statState.items.filter((x) => x.value > thresholdQ).length;
+    const countZero = statState.items.filter((x) => x.value === 0).length;
+
+    const q1Options = shuffle([
+      modaItem,
+      ...shuffle(statState.items.filter((x) => x.label !== modaItem.label)).slice(0, 2),
+    ]);
+    const qMinOptions = shuffle([
+      minItem,
+      ...shuffle(statState.items.filter((x) => x.label !== minItem.label)).slice(0, 2),
+    ]);
+
+    const domandaCorretta =
+      statState.preset === 'dolce' ? 'Qual è il tuo dolce natalizio preferito?' :
+      statState.preset === 'frutta' ? 'Qual è il tuo frutto preferito?' :
+      statState.preset === 'sport' ? 'Qual è il tuo sport preferito?' :
+      'Qual è il tuo giorno della settimana preferito?';
+
+    const distractorsDomanda = shuffle([
+      'Quanti anni hai?',
+      'In che mese sei nato?',
+      domandaCorretta,
+    ]);
+
+    const allCards = [
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Caccia all'errore: quale categoria ha esattamente <span class="text-sky-700">${modaItem.value}</span> voti?</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${q1Options.map((it) => `
+            <button type="button" class="stat-choice-q px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer"
+              data-fb="stat-q-fb-1" data-ok="${it.value === modaItem.value}"
+              data-okmsg="Esatto! Hai letto bene il grafico." data-komsg="Riprova! Controlla il valore di ogni categoria.">${it.label}</button>
+          `).join('')}
+        </div>
+        <div id="stat-q-fb-1" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">${
+          statState.chartType === 'ideogramma'
+            ? `Legenda: se ogni ${statState.symbol} valesse <strong>${scaleMult} bambini</strong>, quanti voti avrebbe "${scaleItem.label}" (${scaleItem.value} simboli)?`
+            : `${statState.chartType === 'istogramma' ? 'Scala' : 'Doppio/Triplo'}: se ogni voto di "${scaleItem.label}" valesse <strong>${scaleMult} bambini</strong>, quanti voti avrebbe?`
+        }</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-2" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-2" data-fb="stat-q-fb-2" data-ans="${scaleVal}"
+            data-okmsg="Esatto! Hai moltiplicato per ${scaleMult}." data-komsg="Riprova! Calcola ${scaleItem.value} × ${scaleMult}.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-2" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Quanti voti <strong>in più</strong> ha "${modaItem.label}" rispetto a "${otherItem.label}"?</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-3" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-3" data-fb="stat-q-fb-3" data-ans="${diffModaOther}"
+            data-okmsg="Esatto! Ottima sottrazione." data-komsg="Riprova! Fai: ${modaItem.value} − ${otherItem.value}.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-3" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Se in classe ci sono <strong>${classSize} bambini</strong> e ognuno ha votato 1 volta, quanti erano <strong>assenti</strong>?</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-4" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-4" data-fb="stat-q-fb-4" data-ans="${absentCount}"
+            data-okmsg="Esatto! Hai trovato gli assenti." data-komsg="Riprova! Fai: ${classSize} − ${total}.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-4" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Indagine al contrario: quale domanda ha prodotto questo grafico?</div>
+        <div class="flex flex-col gap-1">
+          ${distractorsDomanda.map((d) => `
+            <button type="button" class="stat-choice-q text-left px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer hover:bg-sky-50"
+              data-fb="stat-q-fb-5" data-ok="${d === domandaCorretta}"
+              data-okmsg="Esatto! È proprio la domanda giusta." data-komsg="Riprova! Guarda i nomi delle categorie.">${d}</button>
+          `).join('')}
+        </div>
+        <div id="stat-q-fb-5" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Se oggi arrivano <strong>${extraVotes} nuovi alunni</strong> e tutti votano "${minItem.label}", diventa lei la più votata?</div>
+        <div class="flex gap-2">
+          <button type="button" class="stat-choice-q px-3 py-1 rounded-lg border border-slate-300 bg-white text-xs font-extrabold cursor-pointer"
+            data-fb="stat-q-fb-6" data-ok="true"
+            data-okmsg="Esatto! Supera la vecchia moda." data-komsg="Riprova! Somma ${minItem.value} + ${extraVotes}.">Sì</button>
+          <button type="button" class="stat-choice-q px-3 py-1 rounded-lg border border-slate-300 bg-white text-xs font-extrabold cursor-pointer"
+            data-fb="stat-q-fb-6" data-ok="false"
+            data-okmsg="Esatto!" data-komsg="Riprova! Somma ${minItem.value} + ${extraVotes}.">No</button>
+        </div>
+        <div id="stat-q-fb-6" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Quanti voti hanno <strong>in tutto</strong> "${pairA.label}" e "${pairB.label}" messi insieme?</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-7" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-7" data-fb="stat-q-fb-7" data-ans="${sumPair}"
+            data-okmsg="Esatto! Ottima somma." data-komsg="Riprova! Somma ${pairA.value} + ${pairB.value}.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-7" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Qual è la differenza tra la categoria <strong>più votata</strong> e quella <strong>meno votata</strong>?</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-8" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-8" data-fb="stat-q-fb-8" data-ans="${diffMaxMin}"
+            data-okmsg="Esatto! ${maxVal} − ${minVal} = ${diffMaxMin}." data-komsg="Riprova! Fai: ${maxVal} − ${minVal}.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-8" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Quante categorie hanno <strong>più di ${thresholdQ}</strong> voti?</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-9" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-9" data-fb="stat-q-fb-9" data-ans="${countAbove}"
+            data-okmsg="Esatto! Le hai contate tutte." data-komsg="Riprova! Conta solo le categorie con valore maggiore di ${thresholdQ}.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-9" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Quale di queste categorie è la <strong>meno votata</strong>?</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${qMinOptions.map((it) => `
+            <button type="button" class="stat-choice-q px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer"
+              data-fb="stat-q-fb-10" data-ok="${it.value === minVal}"
+              data-okmsg="Esatto! È il valore più basso." data-komsg="Riprova! Cerca la ${statState.chartType === 'istogramma' ? 'colonna più bassa' : statState.chartType === 'ideogramma' ? 'riga più corta' : 'parte più piccola'}.">${it.label}</button>
+          `).join('')}
+        </div>
+        <div id="stat-q-fb-10" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Quanti voti sono stati raccolti <strong>in totale</strong> in tutta l'indagine?</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-11" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-11" data-fb="stat-q-fb-11" data-ans="${total}"
+            data-okmsg="Esatto! Il totale è ${total}." data-komsg="Riprova! Somma i valori di tutte le categorie.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-11" class="hidden text-xs font-bold"></div>
+      </div>`,
+
+      `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">Quante categorie hanno ricevuto <strong>0 voti</strong>?</div>
+        <div class="flex items-center gap-2">
+          <input id="stat-q-in-12" type="number" placeholder="?" class="w-16 text-center rounded-lg border-2 border-amber-400 bg-white py-1 font-black text-sm" />
+          <button type="button" class="stat-num-q px-3 py-1.5 rounded-lg bg-[#1db954] text-white text-xs font-extrabold cursor-pointer"
+            data-in="stat-q-in-12" data-fb="stat-q-fb-12" data-ans="${countZero}"
+            data-okmsg="Esatto!" data-komsg="Riprova! Controlla se ci sono categorie senza voti.">Verifica</button>
+        </div>
+        <div id="stat-q-fb-12" class="hidden text-xs font-bold"></div>
+      </div>`,
+    ];
+
+
+    const cards = shuffle(allCards).slice(0, 6);
+
+    bodyHtml = `
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm text-slate-600">Osserva il grafico di <strong>"${statState.title}"</strong> e rispondi ai quesiti.</p>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="stat-refresh-q-btn"
+              class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold cursor-pointer hover:bg-sky-100">
+              🔄 Nuove domande
+            </button>
+            <button type="button" id="stat-help-q-btn"
+              class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer hover:bg-amber-100">
+              💡 Aiuto
+            </button>
+          </div>
+        </div>
+        <div id="stat-help-q-box" class="hidden rounded-xl bg-amber-50 border-l-4 border-amber-400 px-3 py-2 text-xs text-amber-950 font-medium">
+          Guarda bene il grafico qui sotto: per trovare <strong>"quanti in più"</strong> fai una sottrazione; per <strong>"in tutto"</strong> fai una somma!
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-2.5 overflow-x-auto">
+          ${buildChartSvg()}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          ${cards.join('')}
+        </div>
+      </div>
+    `;
   }
-});
 
+  box.innerHTML = `
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-slate-900">Statistica e grafici</h3>
+        <div class="flex flex-wrap gap-1.5">
+          ${tabs.map((t) => `
+            <button type="button" data-tab="${t.id}"
+              class="stat-tab-btn px-3 py-1 rounded-xl text-xs font-bold cursor-pointer transition ${
+                statState.tab === t.id
+                  ? 'bg-[#102a43] text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }">${t.label}</button>`).join('')}
+        </div>
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
 
+  // Cambio scheda
+  box.querySelectorAll('.stat-tab-btn').forEach((b) => {
+    b.onclick = () => { statState.tab = b.dataset.tab; renderPalestraStatistica(); };
+  });
 
+  // Pulsanti rigenera domande / frasi
+  const refreshVfBtn = document.getElementById('stat-refresh-vf-btn');
+  if (refreshVfBtn) refreshVfBtn.onclick = () => renderPalestraStatistica();
+  const refreshQBtn = document.getElementById('stat-refresh-q-btn');
+  if (refreshQBtn) refreshQBtn.onclick = () => renderPalestraStatistica();
 
-window.openGiochiSection = openGiochiSection;
+  // Eventi scheda "Tabella e Grafici"
+  const presetSel = document.getElementById('stat-preset-select');
+  if (presetSel) {
+    presetSel.onchange = (e) => {
+      const key = e.target.value;
+      statState.preset = key;
+      statState.title = STAT_PRESETS[key].title;
+      statState.symbol = STAT_PRESETS[key].symbol;
+      statState.items = STAT_PRESETS[key].items.map((x) => ({ ...x }));
+      renderPalestraStatistica();
+    };
+  }
+  const titleIn = document.getElementById('stat-title-input');
+  if (titleIn) {
+    titleIn.oninput = (e) => { statState.title = e.target.value; };
+    titleIn.onchange = () => renderPalestraStatistica();
+  }
+  const resetBtn = document.getElementById('stat-reset-btn');
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      statState.items.forEach((it) => { it.value = 0; });
+      renderPalestraStatistica();
+    };
+  }
+  const toggleEditorBtn = document.getElementById('stat-toggle-editor-btn');
+  if (toggleEditorBtn) {
+    toggleEditorBtn.onclick = () => {
+      statState.showDataEditor = !statState.showDataEditor;
+      renderPalestraStatistica();
+    };
+  }
+  const toggleAnalysisBtn = document.getElementById('stat-toggle-analysis-btn');
+  if (toggleAnalysisBtn) {
+    toggleAnalysisBtn.onclick = () => {
+      statState.showAnalysis = !statState.showAnalysis;
+      renderPalestraStatistica();
+    };
+  }
+  const toggleStackNums = document.getElementById('stat-toggle-stack-nums');
+  if (toggleStackNums) {
+    toggleStackNums.onclick = () => {
+      statState.showStackNumbers = !statState.showStackNumbers;
+      renderPalestraStatistica();
+    };
+  }
+
+  box.querySelectorAll('.stat-delta-btn').forEach((b) => {
+    b.onclick = () => {
+      const idx = Number(b.dataset.idx);
+      const delta = Number(b.dataset.delta);
+      statState.items[idx].value = Math.max(0, statState.items[idx].value + delta);
+      renderPalestraStatistica();
+    };
+  });
+  box.querySelectorAll('.stat-val-input').forEach((inp) => {
+    inp.onchange = () => {
+      const idx = Number(inp.dataset.idx);
+      statState.items[idx].value = Math.max(0, parseInt(inp.value, 10) || 0);
+      renderPalestraStatistica();
+    };
+  });
+  box.querySelectorAll('.stat-label-input').forEach((inp) => {
+    inp.onchange = () => {
+      const idx = Number(inp.dataset.idx);
+      statState.items[idx].label = inp.value.trim() || `Voce ${idx + 1}`;
+      renderPalestraStatistica();
+    };
+  });
+  box.querySelectorAll('.stat-chart-btn').forEach((b) => {
+    b.onclick = () => { statState.chartType = b.dataset.chart; renderPalestraStatistica(); };
+  });
+
+  // Pulsanti Aiuto
+  const bindHelp = (btnId, boxId) => {
+    const btn = document.getElementById(btnId);
+    const el = document.getElementById(boxId);
+    if (btn && el) btn.onclick = () => el.classList.toggle('hidden');
+  };
+  bindHelp('stat-help-dati-btn', 'stat-help-dati-box');
+  bindHelp('stat-help-vf-btn', 'stat-help-vf-box');
+  bindHelp('stat-help-q-btn', 'stat-help-q-box');
+
+  // Eventi Vero / Falso
+  box.querySelectorAll('.stat-vf-btn').forEach((b) => {
+    b.onclick = () => {
+      const id = b.dataset.id;
+      const picked = b.dataset.val === 'true';
+      const correct = b.dataset.ans === 'true';
+      const fb = document.getElementById(`stat-vf-fb-${id}`);
+      if (!fb) return;
+      fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+      if (picked === correct) {
+        fb.classList.add('text-emerald-700');
+        fb.textContent = 'Esatto! Ottima osservazione.';
+      } else {
+        fb.classList.add('text-rose-600');
+        fb.textContent = `Riprova! Indizio: ${b.dataset.hint}`;
+      }
+    };
+  });
+
+  // Eventi quesiti Leggi il grafico (scelta multipla + numerici)
+  box.querySelectorAll('.stat-choice-q').forEach((b) => {
+    b.onclick = () => {
+      const fb = document.getElementById(b.dataset.fb);
+      if (!fb) return;
+      fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+      if (b.dataset.ok === 'true') {
+        fb.classList.add('text-emerald-700');
+        fb.textContent = b.dataset.okmsg;
+      } else {
+        fb.classList.add('text-rose-600');
+        fb.textContent = b.dataset.komsg;
+      }
+    };
+  });
+
+  box.querySelectorAll('.stat-num-q').forEach((btn) => {
+    btn.onclick = () => {
+      const inp = document.getElementById(btn.dataset.in);
+      const fb = document.getElementById(btn.dataset.fb);
+      if (!inp || !fb) return;
+      const val = parseInt(inp.value, 10);
+      const ans = Number(btn.dataset.ans);
+      fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+      if (val === ans) {
+        fb.classList.add('text-emerald-700');
+        fb.textContent = btn.dataset.okmsg;
+      } else {
+        fb.classList.add('text-rose-600');
+        fb.textContent = btn.dataset.komsg;
+      }
+    };
+  });
+}

@@ -6115,7 +6115,7 @@ function renderPalestraCostruzioni() {
       </div>
     `;
 
-    /* --- 1. MACCHIE SIMMETRICHE --- */
+        /* --- 1. MACCHIE SIMMETRICHE (con rotazione 3D a pagina di libro) --- */
     if (palestraCostruzioniMode === 'macchie') {
       const names = ['Piera', 'Marco', 'Giulia', 'Luca', 'Sara'];
       const childName = pickRandom(names);
@@ -6151,15 +6151,33 @@ function renderPalestraCostruzioni() {
         return `<circle cx="${x}" cy="${cy}" r="${b.r}" fill="${b.color}" />`;
       };
 
+      const leftBlobsSvg = blobs.map((b) => drawBlobSvg(b, 0, false, false)).join('');
+
+      // Card 3D interattiva: la metà sinistra ruota in 3D come una pagina di libro
+      const prompt3dHtml = `
+        <div class="relative w-[260px] h-[130px] mx-auto rounded-lg border-2 border-slate-400 bg-white overflow-visible" style="perspective: 700px;">
+          <svg viewBox="0 0 100 100" class="absolute left-0 top-0 w-1/2 h-full opacity-30 pointer-events-none">
+            ${leftBlobsSvg}
+          </svg>
+          <div id="cost-book-page"
+            class="absolute left-0 top-0 w-1/2 h-full pointer-events-none"
+            style="transform-origin: 100% 50%; transform: rotateY(0deg); transition: transform 1.1s cubic-bezier(0.4, 0.0, 0.2, 1); transform-style: preserve-3d;">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              ${leftBlobsSvg}
+            </svg>
+          </div>
+          <div class="absolute left-1/2 top-0 h-full -translate-x-1/2 border-l-[3px] border-dashed border-red-600 z-10 pointer-events-none"></div>
+        </div>
+      `;
+
       const renderSheet = (mode) => {
-        const left = blobs.map((b) => drawBlobSvg(b, 0, false, false)).join('');
         let right = '';
         if (mode === 'sym') right = blobs.map((b) => drawBlobSvg(b, 100, true, false)).join('');
         if (mode === 'shift') right = blobs.map((b) => drawBlobSvg(b, 100, false, false)).join('');
         if (mode === 'vflip') right = blobs.map((b) => drawBlobSvg(b, 100, true, true)).join('');
         return `
           <svg viewBox="0 0 200 100" class="w-full max-w-[260px] h-auto rounded-lg border-2 border-slate-400 bg-white mx-auto">
-            ${left}
+            ${leftBlobsSvg}
             <line x1="100" y1="0" x2="100" y2="100" stroke="#0f172a" stroke-width="2" stroke-dasharray="5,4" />
             ${right}
           </svg>
@@ -6178,9 +6196,15 @@ function renderPalestraCostruzioni() {
             <strong>${childName}</strong> usa i colori a tempera per fare alcune macchie sulla parte sinistra di un foglio.<br>
             Subito dopo piega il foglio lungo la linea tratteggiata. Che cosa vede quando riapre il foglio?
           </p>
-          <div class="inline-block p-3 rounded-2xl bg-slate-50 border-2 border-slate-200">${renderSheet('prompt')}</div>
+          <div class="inline-flex flex-col items-center gap-3 p-3 rounded-2xl bg-slate-50 border-2 border-slate-200">
+            ${prompt3dHtml}
+            <button type="button" id="cost-flip-btn"
+              class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold cursor-pointer transition shadow-xs">
+              📖 Ruota come un libro
+            </button>
+          </div>
           <div id="cost-help" class="hidden text-xs sm:text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 max-w-xl mx-auto">
-            💡 Ragiona così: quando pieghi il foglio lungo la linea tratteggiata, le macchie <strong>vicine alla piega</strong> si stampano <strong>ancora vicine alla piega</strong>, mentre quelle in alto restano in alto (come allo specchio)!
+            💡 Prova il pulsante <strong>"Ruota come un libro"</strong>! Quando pieghi il foglio lungo la linea tratteggiata, le macchie <strong>vicine alla piega</strong> si stampano <strong>ancora vicine alla piega</strong>, mentre quelle in alto restano in alto (come allo specchio)!
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
             ${options.map((opt, idx) => `
@@ -6243,6 +6267,69 @@ function renderPalestraCostruzioni() {
             <polygon points="32,50 12,30 12,70" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.2" stroke-linejoin="round" />
             <circle cx="76" cy="44" r="4.5" fill="#0f172a" />
             <circle cx="77" cy="42.5" r="1.5" fill="#ffffff" />
+          `,
+        },
+        {
+          name: 'il razzo spaziale',
+          leftPath: `
+            <path d="M100,8 C80,22 72,44 72,72 L100,72 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" />
+            <polygon points="100,8 82,26 100,26" fill="#ef4444" stroke="#991b1b" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="72,54 50,76 72,72" fill="#ef4444" stroke="#991b1b" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="88" cy="42" r="8" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
+            <rect x="72" y="56" width="28" height="6" fill="#2563eb" />
+            <polygon points="100,72 80,72 86,92 94,84 100,94" fill="#f97316" stroke="#c2410c" stroke-width="1.5" stroke-linejoin="round" />
+          `,
+        },
+        {
+          name: 'il gufo',
+          leftPath: `
+            <ellipse cx="82" cy="56" rx="28" ry="30" fill="#92400e" stroke="#451a03" stroke-width="2.2" />
+            <polygon points="62,28 54,12 76,22" fill="#78350f" stroke="#451a03" stroke-width="2" stroke-linejoin="round" />
+            <ellipse cx="62" cy="60" rx="12" ry="20" transform="rotate(12 62 60)" fill="#78350f" stroke="#451a03" stroke-width="2" />
+            <circle cx="82" cy="40" r="11" fill="#fef3c7" stroke="#451a03" stroke-width="2" />
+            <circle cx="84" cy="40" r="5" fill="#0f172a" />
+            <circle cx="86" cy="38" r="1.8" fill="#ffffff" />
+            <polygon points="100,46 92,52 100,60" fill="#f59e0b" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M84,84 L78,92 M84,84 L84,93 M84,84 L90,92" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+          `,
+        },
+        {
+          name: 'il castello',
+          leftPath: `
+            <rect x="38" y="34" width="24" height="54" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+            <polygon points="34,34 50,14 66,34" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round" />
+            <line x1="50" y1="14" x2="50" y2="5" stroke="#475569" stroke-width="2" />
+            <polygon points="50,5 38,9 50,13" fill="#facc15" />
+            <rect x="62" y="48" width="38" height="40" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+            <rect x="66" y="40" width="10" height="8" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+            <rect x="84" y="40" width="10" height="8" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+            <rect x="46" y="46" width="8" height="14" rx="4" fill="#1e293b" />
+            <path d="M82,88 L82,66 Q82,56 100,56 L100,88 Z" fill="#78350f" stroke="#451a03" stroke-width="2" />
+          `,
+        },
+        {
+          name: 'il robot',
+          leftPath: `
+            <line x1="82" y1="20" x2="72" y2="8" stroke="#475569" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="72" cy="8" r="4" fill="#ef4444" />
+            <rect x="68" y="20" width="32" height="24" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+            <rect x="75" y="27" width="14" height="8" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5" />
+            <rect x="62" y="46" width="38" height="32" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2" />
+            <circle cx="76" cy="56" r="4" fill="#facc15" />
+            <rect x="72" y="66" width="16" height="6" rx="2" fill="#22c55e" />
+            <path d="M62,52 L44,52 L44,68" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="72" y="78" width="12" height="14" fill="#475569" stroke="#1e293b" stroke-width="2" />
+          `,
+        },
+        {
+          name: 'la corona reale',
+          leftPath: `
+            <polygon points="32,76 24,30 52,52 68,22 84,52 100,18 100,76" fill="#facc15" stroke="#a16207" stroke-width="2.5" stroke-linejoin="round" />
+            <rect x="32" y="74" width="68" height="12" rx="2" fill="#eab308" stroke="#a16207" stroke-width="2" />
+            <circle cx="24" cy="27" r="4.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+            <circle cx="68" cy="19" r="4.5" fill="#3b82f6" stroke="#1e40af" stroke-width="1.5" />
+            <polygon points="52,64 46,56 52,48 58,56" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+            <circle cx="80" cy="64" r="4" fill="#22c55e" stroke="#166534" stroke-width="1.5" />
           `,
         },
       ];
@@ -6315,6 +6402,7 @@ function renderPalestraCostruzioni() {
           <div id="cost-fb" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-lg mx-auto"></div>
         </div>
       `;
+
 
     /* --- 3. QUADRETTI SIMMETRICI (garantisce 3 opzioni sempre diverse!) --- */
     } else if (palestraCostruzioniMode === 'quadretti') {

@@ -1869,7 +1869,7 @@ function renderPalestraGeometria() {
           'I miei angoli opposti sono uguali (2 acuti e 2 ottusi)',
           'Le mie diagonali sono perpendicolari',
         ],
-        svg: '<polygon points="50,12 82,50 50,88 18,50" fill="#fbcfe8" stroke="#db2777" stroke-width="4" stroke-linejoin="round"/>',
+        
       },
       {
         name: 'Pentagono',
@@ -3652,12 +3652,68 @@ function generatePalazzoQuestion() {
   return { floors, floorH, expected: floors * floorH };
 }
 
-function formatDurationLabel(mins) {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  if (h === 0) return `${m} minuti`;
-  if (m === 0) return `${h} ${h === 1 ? 'ora' : 'ore'}`;
-  return `${h} ${h === 1 ? 'ora' : 'ore'} e ${m} minuti`;
+function formatDurationLabel(durM) {
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  if (durM === 15) return pick(['15 minuti', "un quarto d'ora"]);
+  if (durM === 30) return pick(['30 minuti', "mezz'ora"]);
+  if (durM === 45) return pick(['45 minuti', "tre quarti d'ora"]);
+  if (durM === 60) return pick(['60 minuti', '1 ora']);
+  if (durM === 120) return pick(['120 minuti', '2 ore']);
+
+  if (durM > 60 && durM <= 90) {
+    const h = Math.floor(durM / 60);
+    const m = durM % 60;
+    if (m === 15) {
+      return pick([`${durM} minuti`, `${h} ora e 15 minuti`, `${h} ora e un quarto`]);
+    }
+    if (m === 30) {
+      return pick([`${durM} minuti`, `${h} ora e 30 minuti`, `${h} ora e mezza`]);
+    }
+    return pick([`${durM} minuti`, `${h} ora e ${m} minuti`]);
+  }
+
+  return `${durM} minuti`;
+}
+
+function generateTempoQuestion() {
+  // Ora di inizio (07:00 - 20:55) con minuti multipli di 5
+  const startH = 7 + Math.floor(Math.random() * 14);
+  const startM = Math.floor(Math.random() * 12) * 5;
+
+  // Durate possibili: da 5 a 90 min (multipli di 5) + 120 min (2 ore)
+  const durations = [];
+  for (let d = 5; d <= 90; d += 5) durations.push(d);
+  durations.push(120);
+
+  const durM = durations[Math.floor(Math.random() * durations.length)];
+
+  // Calcolo ora di fine
+  const totalEnd = startH * 60 + startM + durM;
+  const endH = Math.floor(totalEnd / 60) % 24;
+  const endM = totalEnd % 60;
+
+  // Generazione 4 opzioni uniche per l'esercizio "1. Quanto dura?"
+  const opts = new Set([durM]);
+  while (opts.size < 4) {
+    const delta = (Math.floor(Math.random() * 6) + 1) * 5 * (Math.random() < 0.5 ? 1 : -1);
+    const cand = durM + delta;
+    if (cand >= 5 && cand <= 120 && cand !== durM) {
+      opts.add(cand);
+    }
+  }
+  const options = Array.from(opts).sort(() => Math.random() - 0.5);
+
+  return {
+    startH,
+    startM,
+    durM,
+    durLabel: formatDurationLabel(durM), // etichetta fissata per la singola domanda
+    endH,
+    endM,
+    options,
+    solved: false,
+  };
 }
 
 function renderMysteryClockPlaceholder(label, borderClass = 'border-slate-300') {
@@ -3686,12 +3742,13 @@ function renderPalestraTempo(forceNew = false) {
     const q = currentTempoQ;
     const { startH, startM, durM, endH, endM, options, solved } = q;
     const fmt = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    const durLabel = formatDurationLabel(durM);
+    const durLabel = q.durLabel || formatDurationLabel(durM);
 
     const taskTabs = [
       { id: 'durata', label: '1. Quanto dura?' },
       { id: 'fine', label: '2. Quando finisce?' },
       { id: 'inizio', label: '3. Quando è iniziata?' },
+      { id: 'libero', label: '4. Orologio libero' }, // <--- AGGIUNGI SOLO QUESTA RIGA
     ];
 
     const subTabsHtml = `
@@ -3780,8 +3837,9 @@ function renderPalestraTempo(forceNew = false) {
           </div>
           <div id="tempo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
         </div>`;
-    } else {
-      // --- ESERCIZIO 3: QUANDO È INIZIATA? (Livello difficile) ---
+        } else if (tempoClockTask === 'inizio') {
+      // --- ESERCIZIO 3: QUANDO È INIZIATA? ---
+
       bodyHtml = `
         <div class="space-y-4 text-center">
           ${subTabsHtml}
@@ -3810,7 +3868,109 @@ function renderPalestraTempo(forceNew = false) {
           </div>
           <div id="tempo-feedback" class="hidden text-sm font-bold px-4 py-2.5 rounded-xl max-w-md mx-auto"></div>
         </div>`;
+    
+            } else if (tempoClockTask === 'libero') {
+      // --- 4. OROLOGIO LIBERO ---
+      bodyHtml = `
+        <div class="space-y-4 text-center">
+          ${subTabsHtml}
+
+          <div class="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 flex flex-col items-center gap-4 shadow-sm">
+            <div class="text-center">
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">Orologio Interattivo</h3>
+              <p class="text-xs text-slate-500">Scegli un orario o sposta le lancette con i pulsanti!</p>
+            </div>
+
+            <!-- Orologio Analogico e Digitale affiancati -->
+            <div class="flex flex-row flex-wrap items-center justify-center gap-5 sm:gap-10 w-full">
+              <div id="big-analog-clock-container"></div>
+              <div id="big-digital-clock-container"></div>
+            </div>
+
+            <!-- Combo Ore e Minuti (più compatta) -->
+            <div class="w-full max-w-md bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-center gap-3">
+              <span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-600">
+                Imposta:
+              </span>
+              <div class="flex items-center gap-1.5">
+                <label for="combo-hours" class="text-xs font-bold text-slate-700">Ore</label>
+                <select id="combo-hours" class="px-2.5 py-1 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-800 cursor-pointer"></select>
+              </div>
+              <span class="font-black text-lg text-slate-400">:</span>
+              <div class="flex items-center gap-1.5">
+                <label for="combo-minutes" class="text-xs font-bold text-slate-700">Minuti</label>
+                <select id="combo-minutes" class="px-2.5 py-1 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-800 cursor-pointer"></select>
+              </div>
+            </div>
+
+            <!-- Controlli Avanti / Indietro affiancati -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              <!-- ORE (1..12) -->
+              <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 flex flex-col items-center gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                    Sposta Ore
+                  </span>
+                  <select id="step-hours" class="px-2 py-0.5 rounded-lg border border-blue-300 bg-white text-xs font-bold text-blue-900 cursor-pointer">
+                    <option value="1">1 ora</option>
+                    <option value="2">2 ore</option>
+                    <option value="3">3 ore</option>
+                    <option value="4">4 ore</option>
+                    <option value="5">5 ore</option>
+                    <option value="6">6 ore</option>
+                    <option value="7">7 ore</option>
+                    <option value="8">8 ore</option>
+                    <option value="9">9 ore</option>
+                    <option value="10">10 ore</option>
+                    <option value="11">11 ore</option>
+                    <option value="12">12 ore</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2 w-full">
+                  <button id="btn-hour-back" type="button" class="flex-1 py-1.5 px-3 rounded-xl bg-white border-2 border-blue-300 text-blue-800 font-extrabold text-xs hover:bg-blue-100 cursor-pointer">◀ Indietro</button>
+                  <button id="btn-hour-fwd" type="button" class="flex-1 py-1.5 px-3 rounded-xl bg-blue-600 border-2 border-blue-600 text-white font-extrabold text-xs hover:bg-blue-700 cursor-pointer">Avanti ▶</button>
+                </div>
+              </div>
+
+              <!-- MINUTI (1..10, 15..60) -->
+              <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3 flex flex-col items-center gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                    Sposta Minuti
+                  </span>
+                  <select id="step-minutes" class="px-2 py-0.5 rounded-lg border border-rose-300 bg-white text-xs font-bold text-rose-900 cursor-pointer">
+                    <option value="1">1 min</option>
+                    <option value="2">2 min</option>
+                    <option value="3">3 min</option>
+                    <option value="4">4 min</option>
+                    <option value="5" selected>5 min</option>
+                    <option value="6">6 min</option>
+                    <option value="7">7 min</option>
+                    <option value="8">8 min</option>
+                    <option value="9">9 min</option>
+                    <option value="10">10 min</option>
+                    <option value="15">15 min</option>
+                    <option value="20">20 min</option>
+                    <option value="25">25 min</option>
+                    <option value="30">30 min</option>
+                    <option value="35">35 min</option>
+                    <option value="40">40 min</option>
+                    <option value="45">45 min</option>
+                    <option value="50">50 min</option>
+                    <option value="55">55 min</option>
+                    <option value="60">60 min</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2 w-full">
+                  <button id="btn-min-back" type="button" class="flex-1 py-1.5 px-3 rounded-xl bg-white border-2 border-rose-300 text-rose-800 font-extrabold text-xs hover:bg-rose-100 cursor-pointer">◀ Indietro</button>
+                  <button id="btn-min-fwd" type="button" class="flex-1 py-1.5 px-3 rounded-xl bg-rose-600 border-2 border-rose-600 text-white font-extrabold text-xs hover:bg-rose-700 cursor-pointer">Avanti ▶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
     }
+
 
     setTimeout(() => {
       // Sotto-menu 3 esercizi
@@ -3977,7 +4137,7 @@ function renderPalestraTempo(forceNew = false) {
     }, 0);
   }
 
-  box.innerHTML = `
+    box.innerHTML = `
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-lg font-extrabold text-slate-900">Orologi, Durate e Altezze</h3>
@@ -3992,11 +4152,148 @@ function renderPalestraTempo(forceNew = false) {
       ${bodyHtml}
     </div>
   `;
+
+  // Listener per le schede principali (Orologio e durate / Altezze e piani)
   box.querySelectorAll('.tempo-tab-btn').forEach((btn) => {
-    btn.onclick = () => { palestraTempoMode = btn.dataset.mode; renderPalestraTempo(); };
+    btn.onclick = () => {
+      palestraTempoMode = btn.dataset.mode;
+      renderPalestraTempo();
+    };
   });
+
+  // Listener per le sotto-schede (1. Quanto dura? ... 4. Orologio libero)
+  box.querySelectorAll('.tempo-task-btn').forEach((btn) => {
+    btn.onclick = () => {
+      tempoClockTask = btn.dataset.task;
+      renderPalestraTempo();
+    };
+  });
+
+  // Avvia l'orologio grande e simpatico quando siamo nella scheda 4
+  if (palestraTempoMode === 'orologio' && tempoClockTask === 'libero') {
+    initFreeClockWidget();
+  }
 }
 
+
+let freeClockState = { hours: 10, minutes: 10 };
+
+function renderCuteBigAnalogClockSVG(hours, minutes, label = 'GIORNO ☀️', accentColor = '#2563eb') {
+  const h = hours % 12;
+  const hourAngle = (h + minutes / 60) * 30;
+  const minAngle = minutes * 6;
+
+  let ticks = '';
+  for (let i = 0; i < 60; i++) {
+    const a = (i * 6 - 90) * (Math.PI / 180);
+    const isHour = i % 5 === 0;
+    const r1 = isHour ? 73 : 78;
+    const r2 = 84;
+    const x1 = 100 + Math.cos(a) * r1;
+    const y1 = 100 + Math.sin(a) * r1;
+    const x2 = 100 + Math.cos(a) * r2;
+    const y2 = 100 + Math.sin(a) * r2;
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+      stroke="${isHour ? '#1e293b' : '#cbd5e1'}" stroke-width="${isHour ? 3.5 : 1.5}" stroke-linecap="round" />`;
+  }
+
+  let nums = '';
+  for (let n = 1; n <= 12; n++) {
+    const a = (n * 30 - 90) * (Math.PI / 180);
+    const x = 100 + Math.cos(a) * 58;
+    const y = 100 + Math.sin(a) * 58;
+    nums += `<text x="${x.toFixed(1)}" y="${(y + 5.5).toFixed(1)}" text-anchor="middle"
+      font-size="15" font-weight="800" fill="#0f172a" font-family="sans-serif">${n}</text>`;
+  }
+
+  return `
+    <div class="flex flex-col items-center gap-2">
+      <span class="text-xs font-extrabold uppercase tracking-wide px-3.5 py-1 rounded-full bg-amber-100 text-amber-800">
+        ${label}
+      </span>
+      <svg viewBox="0 0 200 200" class="w-60 h-60 sm:w-72 sm:h-72 drop-shadow-md select-none">
+        <circle cx="38" cy="36" r="18" fill="#facc15" stroke="#ca8a04" stroke-width="4" />
+        <circle cx="162" cy="36" r="18" fill="#facc15" stroke="#ca8a04" stroke-width="4" />
+        <path d="M88 12 Q100 2 112 12" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+        <circle cx="100" cy="100" r="90" fill="#fffdf5" stroke="${accentColor}" stroke-width="6" />
+        <circle cx="80" cy="116" r="3" fill="#cbd5e1" />
+        <circle cx="120" cy="116" r="3" fill="#cbd5e1" />
+        <ellipse cx="70" cy="122" rx="6" ry="3.5" fill="#fecdd3" opacity="0.7" />
+        <ellipse cx="130" cy="122" rx="6" ry="3.5" fill="#fecdd3" opacity="0.7" />
+        <path d="M88 123 Q100 133 112 123" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+        ${ticks}
+        ${nums}
+        <g transform="rotate(${hourAngle} 100 100)" style="transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);">
+          <line x1="100" y1="100" x2="100" y2="55" stroke="#1e40af" stroke-width="7.5" stroke-linecap="round" />
+        </g>
+        <g transform="rotate(${minAngle} 100 100)" style="transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);">
+          <line x1="100" y1="100" x2="100" y2="30" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round" />
+        </g>
+        <circle cx="100" cy="100" r="7" fill="#0f172a" />
+        <circle cx="100" cy="100" r="3" fill="#facc15" />
+      </svg>
+    </div>
+  `;
+}
+
+function initFreeClockWidget() {
+  const comboH = document.getElementById('combo-hours');
+  const comboM = document.getElementById('combo-minutes');
+  if (!comboH || !comboM) return;
+
+  comboH.innerHTML = '';
+  for (let h = 0; h < 24; h++) {
+    comboH.innerHTML += `<option value="${h}">${String(h).padStart(2, '0')}</option>`;
+  }
+
+  comboM.innerHTML = '';
+  for (let m = 0; m < 60; m++) {
+    comboM.innerHTML += `<option value="${m}">${String(m).padStart(2, '0')}</option>`;
+  }
+
+  const updateUI = () => {
+    const { hours, minutes } = freeClockState;
+    const label = hours >= 6 && hours < 18 ? 'GIORNO ☀️' : 'SERA / NOTTE 🌙';
+    document.getElementById('big-analog-clock-container').innerHTML =
+      renderCuteBigAnalogClockSVG(hours, minutes, label);
+    document.getElementById('big-digital-clock-container').innerHTML =
+      renderDigitalClockHTML(hours, minutes, 'Orario digitale', 'border-slate-700');
+    comboH.value = hours;
+    comboM.value = minutes;
+  };
+
+  const addTime = (dh, dm) => {
+    let total = freeClockState.hours * 60 + freeClockState.minutes + dh * 60 + dm;
+    total = ((total % 1440) + 1440) % 1440;
+    freeClockState.hours = Math.floor(total / 60);
+    freeClockState.minutes = total % 60;
+    updateUI();
+  };
+
+  comboH.addEventListener('change', () => {
+    freeClockState.hours = parseInt(comboH.value, 10);
+    updateUI();
+  });
+  comboM.addEventListener('change', () => {
+    freeClockState.minutes = parseInt(comboM.value, 10);
+    updateUI();
+  });
+
+  document.getElementById('btn-hour-back').addEventListener('click', () => {
+    addTime(-parseInt(document.getElementById('step-hours').value, 10), 0);
+  });
+  document.getElementById('btn-hour-fwd').addEventListener('click', () => {
+    addTime(parseInt(document.getElementById('step-hours').value, 10), 0);
+  });
+  document.getElementById('btn-min-back').addEventListener('click', () => {
+    addTime(0, -parseInt(document.getElementById('step-minutes').value, 10));
+  });
+  document.getElementById('btn-min-fwd').addEventListener('click', () => {
+    addTime(0, parseInt(document.getElementById('step-minutes').value, 10));
+  });
+
+  updateUI();
+}
 
 
 

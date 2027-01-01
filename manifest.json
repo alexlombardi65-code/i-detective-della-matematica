@@ -1,7 +1,7 @@
 {
   "name": "I Detective dei Numeri",
   "short_name": "Detective Numeri",
-  "start_url": "./index.html",
+  "start_url": "./home.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0f172a",

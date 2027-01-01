@@ -317,6 +317,32 @@
       transition: opacity 0.18s ease-out;
     }
   </style>
+  <style>
+  /* Ottimizzazione touch e tablet per Tappa alla decina */
+  #tab-tappa button,
+  #tab-tappa input,
+  #tab-tappa select {
+    touch-action: manipulation;
+  }
+
+  #tappa-numberline-box .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @media (max-width: 1024px) {
+    #tab-tappa {
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
+    #tappa-steps-grid {
+      gap: 0.75rem;
+    }
+    #tappa-numberline-svg {
+      min-width: 520px;
+    }
+  }
+</style>
+
 </head>
 
 
@@ -1768,7 +1794,7 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
       /* -----------------------------------------------------------------------
          4. LOGICA TAPPA ALLA DECINA
       ------------------------------------------------------------------------ */
-      const tappaN1 = document.getElementById('tappa-n1');
+       /*const tappaN1 = document.getElementById('tappa-n1');
       const tappaOp = document.getElementById('tappa-op');
       const tappaN2 = document.getElementById('tappa-n2');
       const tappaCalcBtn = document.getElementById('tappa-calc-btn');
@@ -1824,7 +1850,7 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
             nlToggleBtn.classList.add('bg-sky-600', 'hover:bg-sky-700');
           }
         });
-      }
+      }*/
 
 
 
@@ -2202,21 +2228,8 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
 
 
 
-                        function computeTappaData() {
-        let a = clampNumber(parseInt(tappaN1.value, 10) || 1, 1, 999);
-        let b = clampNumber(parseInt(tappaN2.value, 10) || 1, 1, 999);
-        const op = tappaOp.value;
-
-        if (op === '-' && b > a) b = a;
-        tappaN1.value = a;
-        tappaN2.value = b;
-
-        const DA = '<span class="text-red-600 font-extrabold">da</span>';
-        const U = '<span class="text-blue-700 font-extrabold">u</span>';
-
-        // ADDIZIONE (4 strategie)
+                                // ADDIZIONE (4 strategie)
         if (op === '+') {
-
           const total = a + b;
 
           // Strategia 1: Tappa alla decina
@@ -2232,7 +2245,7 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
               a, b, op: '+', opSymbol: '+', total,
               steps: [
                 { title: `1. Arrivo alla ${DA}`, from: a, delta: step1Add, to: decadeReached, stepOp: '+', label: 'Unità alla decina', colorType: 'units' },
-                { title: '2. Aggiungo il resto', from: decadeReached, delta: rest, to: total, stepOp: '+', label: 'Resto da aggiungere', colorType: 'units' },
+                { title: '2. Aggiungo il resto', from: decadeReached, delta: rest, to: total, stepOp: '+', label: 'Resto da aggiungere', colorType: 'dau' },
               ],
               path: [
                 { value: a, tag: 'Partenza' },
@@ -2244,31 +2257,33 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
                   ? `${a} è già una decina esatta! Aggiungo direttamente ${b} per ottenere ${total}.`
                   : rest === 0
                     ? `Aggiungo ${step1Add} a ${a} per raggiungere la decina ${decadeReached}.`
-                    : `Ho scomposto ${b} in ${step1Add} + ${rest}. Prima raggiungo la decina successiva (${decadeReached}), poi aggiungo le unità rimanenti.`,
+                    : `Ho scomposto ${b} in ${step1Add} + ${rest}. Prima raggiungo la decina successiva (${decadeReached}), poi aggiungo ciò che resta.`,
             };
           }
 
-          // Strategia 2: Cambio ordine e... (parto dal numero più grande, poi +da, poi +u)
+          // Strategia 2: Cambio ordine e... (es. 19+1=20, 20+45=65)
           if (currentAddStrategy === 'ordine') {
             const big = Math.max(a, b);
             const small = Math.min(a, b);
-            const tensSmall = Math.floor(small / 10) * 10;
-            const unitsSmall = small % 10;
-            const afterTens = big + tensSmall;
+            const remSmall = small % 10;
+            const toTen = remSmall === 0 ? 0 : 10 - remSmall;
+            const step1Add = Math.min(toTen, big);
+            const decadeReached = small + step1Add;
+            const rest = big - step1Add;
 
             return {
               strategy: 'add_ordine',
               a, b, op: '+', opSymbol: '+', total,
               steps: [
-                { title: `1. Parto da ${big} (+ ${DA})`, from: big, delta: tensSmall, to: afterTens, stepOp: '+', label: 'Decine', colorType: 'tens' },
-                { title: `2. Aggiungo le ${U}`, from: afterTens, delta: unitsSmall, to: total, stepOp: '+', label: 'Unità', colorType: 'units' },
+                { title: `1. Cambio ordine e arrivo alla ${DA}`, from: small, delta: step1Add, to: decadeReached, stepOp: '+', label: 'Alla decina', colorType: 'skyDark' },
+                { title: '2. Aggiungo il resto', from: decadeReached, delta: rest, to: total, stepOp: '+', label: 'Resto da aggiungere', colorType: 'dau' },
               ],
               path: [
-                { value: big, tag: 'Partenza' },
-                { value: afterTens, tag: `+ ${tensSmall}` },
-                { value: total, tag: `+ ${unitsSmall}` },
+                { value: small, tag: 'Partenza' },
+                { value: decadeReached, tag: `+ ${step1Add}` },
+                { value: total, tag: `+ ${rest}` },
               ],
-              explanationText: `Cambio ordine: invece di partire da ${small}, parto dal numero più grande (${big}). Poi scompongo ${small} in ${tensSmall} + ${unitsSmall}: ${big} + ${tensSmall} = ${afterTens}, infine ${afterTens} + ${unitsSmall} = ${total}.`,
+              explanationText: `Cambio ordine: parto da ${small} e arrivo alla decina (${decadeReached}) aggiungendo ${step1Add}. Poi aggiungo i restanti ${rest} per ottenere ${total}.`,
             };
           }
 
@@ -2282,7 +2297,7 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
               strategy: 'add_decine',
               a, b, op: '+', opSymbol: '+', total,
               steps: [
-                { title: `1. Aggiungo le ${DA}`, from: a, delta: tensB, to: afterTens, stepOp: '+', label: 'Decine', colorType: 'tens' },
+                { title: `1. Aggiungo le ${DA}`, from: a, delta: tensB, to: afterTens, stepOp: '+', label: 'Decine', colorType: 'dau' },
                 { title: `2. Aggiungo le ${U}`, from: afterTens, delta: unitsB, to: total, stepOp: '+', label: 'Unità', colorType: 'units' },
               ],
               path: [
@@ -2294,21 +2309,28 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
             };
           }
 
-          // Strategia 4: Aggiungo 1 e tolgo 1 (funziona anche con 8 -> +2 / -2)
+          // Strategia 4: Aggiungo 1 e tolgo 1 (solo se almeno un addendo ha unità 9 [migliore] o 8 [applicabile])
           const remA = a % 10;
           const remB = b % 10;
-          const addToA = remA === 0 ? 0 : 10 - remA;
-          const addToB = remB === 0 ? 0 : 10 - remB;
+          let roundBase = null;
+          let other = null;
+          let extra = 0;
 
-          // Arrotonda l'addendo più vicino alla decina successiva
-          let roundBase = a;
-          let other = b;
-          let extra = addToA;
-          if (addToB > 0 && (addToA === 0 || addToB < addToA)) {
-            roundBase = b;
-            other = a;
-            extra = addToB;
+          if (remB === 9) { roundBase = b; other = a; extra = 1; }
+          else if (remA === 9) { roundBase = a; other = b; extra = 1; }
+          else if (remB === 8) { roundBase = b; other = a; extra = 2; }
+          else if (remA === 8) { roundBase = a; other = b; extra = 2; }
+          else {
+            // Non applicabile: non deve comparire nulla
+            return {
+              strategy: 'add_arrotonda',
+              a, b, op: '+', opSymbol: '+', total: '',
+              steps: [],
+              path: [],
+              explanationText: 'Questa strategia si applica solo quando almeno uno dei due addendi ha unità 9 (migliore) oppure 8.',
+            };
           }
+
           const rounded = roundBase + extra;
           const midTotal = rounded + other;
 
@@ -2316,9 +2338,9 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
             strategy: 'add_arrotonda',
             a, b, op: '+', opSymbol: '+', total,
             steps: [
-              { title: `1. Trasformo ${roundBase} in ${rounded}`, from: roundBase, delta: extra, to: rounded, stepOp: '+', label: 'Aggiungo in più', colorType: 'units' },
-              { title: `2. Sommo ${other}`, from: rounded, delta: other, to: midTotal, stepOp: '+', label: 'Aggiungo l\'altro numero', colorType: 'tens' },
-              { title: `3. Tolgo ${extra} in più`, from: midTotal, delta: extra, to: total, stepOp: '−', label: 'Tolgo quanto aggiunto', colorType: 'units' },
+              { title: `1. Trasformo ${roundBase} in ${rounded}`, from: roundBase, delta: extra, to: rounded, stepOp: '+', label: 'Aggiungo in più', colorType: 'skyDark' },
+              { title: `2. Sommo ${other}`, from: rounded, delta: other, to: midTotal, stepOp: '+', label: 'Aggiungo l\'altro numero', colorType: 'black' },
+              { title: `3. Tolgo ${extra} in più`, from: midTotal, delta: extra, to: total, stepOp: '−', label: 'Tolgo quanto aggiunto', colorType: 'skyDark' },
             ],
             path: [
               { value: roundBase, tag: 'Partenza' },
@@ -2330,34 +2352,8 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
           };
         }
 
-      
-
-        // ADDIZIONE (invariata)
-        if (op === '+') {
-          const rem = a % 10;
-          const toTen = rem === 0 ? 0 : 10 - rem;
-          const step1Add = Math.min(toTen, b);
-          const decadeReached = a + step1Add;
-          const rest = b - step1Add;
-          const total = a + b;
-
-          return {
-            a, b, op: '+', opSymbol: '+', total,
-            steps: [
-              { title: '1. Completo la decina', from: a, delta: step1Add, to: decadeReached, label: 'Unità per arrivare alla decina' },
-              { title: '2. Aggiungo ciò che resta', from: decadeReached, delta: rest, to: total, label: 'Unità che restano' },
-            ],
-            path: null,
-            explanationText:
-              step1Add === 0
-                ? `${a} è già una decina esatta! Aggiungo direttamente ${b} per ottenere ${total}.`
-                : rest === 0
-                  ? `Aggiungo ${step1Add} a ${a} per raggiungere la decina ${decadeReached}.`
-                  : `Ho scomposto ${b} in ${step1Add} + ${rest}. Prima raggiungo la decina successiva (${decadeReached}), poi aggiungo le unità rimanenti.`,
-          };
-        }
-
         // SOTTRAZIONE
+
         const unitsA = a % 10;
         const unitsB = b % 10;
         const tensB = Math.floor(b / 10) * 10;
@@ -2525,25 +2521,42 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
             explanationText: `Ho scomposto ${b} in ${tensB} + ${unitsB}. Prima tolgo le decine (${tensB}) arrivando a ${afterTens}, poi tolgo le unità (${unitsB}).`,
           };
         }
-      }
+      
 
       function makeTappaInput(expected, ariaLabel) {
         return `<input type="number" class="tappa-blank w-16 sm:w-20 px-2 py-1 text-center text-xl font-extrabold rounded-xl border-2 border-amber-400 bg-amber-50 text-slate-900 focus:outline-none focus:border-blue-500 transition" data-expected="${expected}" aria-label="${ariaLabel}" placeholder="?" />`;
       }
 
-      function renderTappa(hideBlanks) {
+            function renderTappa(hideBlanks) {
         const d = computeTappaData();
         currentTappaData = d;
         updateSubStrategyButtons();
         updateAddStrategyButtons();
 
+        // Se la strategia non è applicabile (es. "Aggiungo 1 e tolgo 1" senza 8 o 9), nasconde tutto tranne l'avviso
+        if (!d.steps || d.steps.length === 0) {
+          tappaFullEq.classList.add('hidden');
+          tappaStepsGrid.classList.add('hidden');
+          tappaPathVisual.classList.add('hidden');
+          tappaExerciseActions.classList.add('hidden');
+          if (nlBox) nlBox.classList.add('hidden');
+          if (nlToggleBtn) nlToggleBtn.classList.add('hidden');
+          tappaExplanationBox.className = 'rounded-xl bg-slate-100 border-l-4 border-slate-400 px-5 py-4 text-slate-700 font-medium text-sm sm:text-base';
+          tappaExplanation.textContent = d.explanationText || '';
+          tappaResults.classList.remove('hidden');
+          return;
+        }
+
+        // Ripristina la visibilità se prima era stata nascosta
+        tappaFullEq.classList.remove('hidden');
+        tappaStepsGrid.classList.remove('hidden');
 
         const is3Steps = d.steps.length === 3;
         tappaStepsGrid.className = is3Steps
           ? 'grid grid-cols-1 md:grid-cols-3 gap-4'
           : 'grid grid-cols-1 sm:grid-cols-2 gap-4';
 
-                tappaStep1Title.innerHTML = d.steps[0].title;
+        tappaStep1Title.innerHTML = d.steps[0].title;
         tappaStep2Title.innerHTML = d.steps[1].title;
         if (is3Steps) {
           tappaStep3Card.classList.remove('hidden');
@@ -2552,8 +2565,7 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
           tappaStep3Card.classList.add('hidden');
         }
 
-
-        // Percorso visivo a salti (mostrato nella sottrazione quando non è in modalità esercizio)
+        // Percorso visivo a salti
         if (!hideBlanks && d.path) {
           tappaPathVisual.classList.remove('hidden');
           tappaPathVisual.innerHTML = d.path
@@ -2578,21 +2590,40 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
         }
         nlActiveStep = 0;
 
+        // Helper per colorare decine (rosso) e unità (azzurro/blu)
+        const colorDaU = (num) => {
+          const s = String(num);
+          if (s.length === 1) return `<span style="color:#0284c7; font-weight:900;">${s}</span>`;
+          return `<span style="color:#dc2626; font-weight:900;">${s.slice(0, -1)}</span><span style="color:#0284c7; font-weight:900;">${s.slice(-1)}</span>`;
+        };
+
         if (!hideBlanks) {
           const isSub = d.op === '-';
-          tappaFullEq.innerHTML = `<span>${d.a} ${d.opSymbol} ${formatNumberDigits(d.b, isSub, isSub)} = ${d.total}</span>`;
-          const headerOp = d.op === '-' ? '-' : d.opSymbol;
-          tappaFullEq.innerHTML = `<span>${d.a} ${headerOp} ${formatNumberDigits(d.b, isSub, isSub)} = ${d.total}</span>`;
+          const headerOp = isSub ? '−' : d.opSymbol;
 
-          const formatStepDelta = (step) =>
-            isSub
-              ? formatNumberDigits(step.delta, step.colorType === 'units', step.colorType === 'tens')
-              : step.delta;
+          if (!isSub) {
+            // ADDIZIONE: equazione in alto tutta nera
+            tappaFullEq.innerHTML = `<span style="color:#0f172a;">${d.a} ${headerOp} ${d.b} = ${d.total}</span>`;
+          } else {
+            // SOTTRAZIONE (verrà rifinita nel prossimo passaggio)
+            tappaFullEq.innerHTML = `<span>${d.a} ${headerOp} ${formatNumberDigits(d.b, true, true)} = ${d.total}</span>`;
+          }
 
-          tappaStep1Eq.innerHTML = `<span>${d.steps[0].from} ${d.steps[0].stepOp || d.opSymbol} ${formatStepDelta(d.steps[0])} = ${d.steps[0].to}</span>`;
-          tappaStep2Eq.innerHTML = `<span>${d.steps[1].from} ${d.steps[1].stepOp || d.opSymbol} ${formatStepDelta(d.steps[1])} = ${d.steps[1].to}</span>`;
+          const formatStepDelta = (step) => {
+            if (!isSub) {
+              if (step.colorType === 'dau') return colorDaU(step.delta);
+              if (step.colorType === 'units') return `<span style="color:#0284c7; font-weight:900;">${step.delta}</span>`;
+              if (step.colorType === 'skyDark') return `<span style="color:#0369a1; font-weight:900;">${step.delta}</span>`;
+              if (step.colorType === 'black') return `<span style="color:#0f172a;">${step.delta}</span>`;
+              return `<span style="color:#0f172a;">${step.delta}</span>`;
+            }
+            return formatNumberDigits(step.delta, step.colorType === 'units', step.colorType === 'tens');
+          };
+
+          tappaStep1Eq.innerHTML = `<span style="color:#0f172a;">${d.steps[0].from} ${d.steps[0].stepOp || d.opSymbol} ${formatStepDelta(d.steps[0])} = ${d.steps[0].to}</span>`;
+          tappaStep2Eq.innerHTML = `<span style="color:#0f172a;">${d.steps[1].from} ${d.steps[1].stepOp || d.opSymbol} ${formatStepDelta(d.steps[1])} = ${d.steps[1].to}</span>`;
           if (is3Steps) {
-          tappaStep3Eq.innerHTML = `<span>${d.steps[2].from} ${d.steps[2].stepOp || d.opSymbol} ${formatStepDelta(d.steps[2])} = ${d.steps[2].to}</span>`;
+            tappaStep3Eq.innerHTML = `<span style="color:#0f172a;">${d.steps[2].from} ${d.steps[2].stepOp || d.opSymbol} ${formatStepDelta(d.steps[2])} = ${d.steps[2].to}</span>`;
           }
 
           tappaExerciseActions.classList.add('hidden');
@@ -2638,6 +2669,7 @@ updateExercise(parseInt(psInput?.value, 10) || 60, 1);
 
         tappaResults.classList.remove('hidden');
       }
+
 
 
             function formatNumberDigits(num, colorUnits, colorTens) {
@@ -3200,7 +3232,688 @@ tappaRevealAllBtn.addEventListener('click', () => {
       <a href="privacy.html" style="color: #2b6cb0;">Privacy Policy e Trasparenza AI</a>
     </p>
   </footer>
+<script>
+(() => {
+  const n1Input = document.getElementById('tappa-n1');
+  const opSelect = document.getElementById('tappa-op');
+  const n2Input = document.getElementById('tappa-n2');
+  const calcBtn = document.getElementById('tappa-calc-btn');
+  const exBtn = document.getElementById('tappa-exercise-btn');
+
+  const addBar = document.getElementById('tappa-add-strategies');
+  const subBar = document.getElementById('tappa-sub-strategies');
+
+  const resultsBox = document.getElementById('tappa-results');
+  const fullEq = document.getElementById('tappa-full-eq');
+  const stepsGrid = document.getElementById('tappa-steps-grid');
+
+  const s1Title = document.getElementById('tappa-step1-title');
+  const s1Eq = document.getElementById('tappa-step1-eq');
+  const s2Title = document.getElementById('tappa-step2-title');
+  const s2Eq = document.getElementById('tappa-step2-eq');
+  const s3Card = document.getElementById('tappa-step3-card');
+  const s3Title = document.getElementById('tappa-step3-title');
+  const s3Eq = document.getElementById('tappa-step3-eq');
+
+  const pathVisual = document.getElementById('tappa-path-visual');
+  const nlToggleBtn = document.getElementById('nl-toggle-btn');
+  const nlBox = document.getElementById('tappa-numberline-box');
+  const nlPrev = document.getElementById('nl-prev-btn');
+  const nlNext = document.getElementById('nl-next-btn');
+  const nlAll = document.getElementById('nl-all-btn');
+  const nlCounter = document.getElementById('nl-step-counter');
+  const nlSvg = document.getElementById('tappa-numberline-svg');
+  const nlDesc = document.getElementById('nl-step-desc');
+
+  const exActions = document.getElementById('tappa-exercise-actions');
+  const verifyBtn = document.getElementById('tappa-verify-btn');
+  const revealAllBtn = document.getElementById('tappa-reveal-all-btn');
+  const explBox = document.getElementById('tappa-explanation-box');
+  const explText = document.getElementById('tappa-explanation');
+
+  let mode = 'show'; // 'show' | 'exercise'
+  let addStrategy = 'tappa'; // 'tappa' | 'ordine' | 'decine' | 'arrotonda'
+  let subStrategy = 'salti'; // 'salti' | 'decine' | 'manca'
+  let currentSteps = [];
+  let nlSteps = [];
+  let nlIndex = 0;
+
+  const ACTIVE_CLS = 'bg-[#102a43] text-white shadow-sm';
+  const INACTIVE_CLS = 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200';
+
+  function setBtnActive(btn, active) {
+    btn.className = `relative px-4 py-2 rounded-xl text-sm font-extrabold cursor-pointer transition ${active ? ACTIVE_CLS : INACTIVE_CLS}`;
+  }
+
+  function updateBadges(n1, n2, op) {
+    document.querySelectorAll('[data-add-badge]').forEach(b => b.classList.add('hidden'));
+    document.querySelectorAll('[data-badge]').forEach(b => b.classList.add('hidden'));
+
+    if (op === '+') {
+      const u1 = n1 % 10;
+      const u2 = n2 % 10;
+      let best = 'tappa';
+      if (u1 === 9 || u2 === 9) best = 'arrotonda';
+      else if (n2 > n1) best = 'ordine';
+      else if (u1 + u2 < 10) best = 'decine';
+      const badge = document.querySelector(`[data-add-badge="${best}"]`);
+      if (badge) badge.classList.remove('hidden');
+    } else {
+      const u1 = n1 % 10;
+      const u2 = n2 % 10;
+      let best = 'salti';
+      if (n1 - n2 <= 10) best = 'manca';
+      else if (u1 >= u2) best = 'decine';
+      const badge = document.querySelector(`[data-badge="${best}"]`);
+      if (badge) badge.classList.remove('hidden');
+    }
+  }
+
+    let mancaCompact = false; // false = 3 passaggi, true = 2 passaggi
+
+          function buildPlan(n1, op, n2) {
+    const steps = [];
+    const nl = [];
+    let finalRes = op === '+' ? n1 + n2 : n1 - n2;
+    let explanation = '';
+
+    if (op === '+') {
+      if (addStrategy === 'tappa') {
+        const nextDec = Math.ceil(n1 / 10) * 10 || 10;
+        const toDec = n1 % 10 === 0 ? 0 : nextDec - n1;
+        const part1 = Math.min(toDec, n2);
+        const mid = n1 + part1;
+        const rest = n2 - part1;
+        steps.push({ title: '1. Completo la decina', a: n1, op: '+', b: part1, r: mid, hideB: true, hideR: false });
+        steps.push({ title: '2. Aggiungo ciò che resta', a: mid, op: '+', b: rest, r: finalRes, hideB: true, hideR: true });
+        nl.push({ from: n1, to: mid, label: `+${part1}`, desc: `Parto da ${n1} e aggiungo ${part1} per arrivare a ${mid}.` });
+        if (rest > 0) nl.push({ from: mid, to: finalRes, label: `+${rest}`, desc: `Aggiungo ciò che resta (+${rest}) e arrivo a ${finalRes}.` });
+        explanation = `Per fare ${n1} + ${n2}, prima raggiungo la decina (${mid}) aggiungendo ${part1}, poi sommo i restanti ${rest}.`;
+      } else if (addStrategy === 'ordine') {
+        const a = n2, b = n1;
+        const nextDec = Math.ceil(a / 10) * 10 || 10;
+        const toDec = a % 10 === 0 ? 0 : nextDec - a;
+        const part1 = Math.min(toDec, b);
+        const mid = a + part1;
+        const rest = b - part1;
+        steps.push({ title: `1. Scambio e completo (${a} + ${part1})`, a: a, op: '+', b: part1, r: mid, hideB: true, hideR: false });
+        steps.push({ title: '2. Aggiungo ciò che resta', a: mid, op: '+', b: rest, r: finalRes, hideB: true, hideR: true });
+        nl.push({ from: a, to: mid, label: `+${part1}`, desc: `Scambio l'ordine: parto da ${a} e aggiungo ${part1} per arrivare a ${mid}.` });
+        if (rest > 0) nl.push({ from: mid, to: finalRes, label: `+${rest}`, desc: `Aggiungo ${rest} e arrivo a ${finalRes}.` });
+        explanation = `Uso la proprietà commutativa: ${a} + ${b} dà lo stesso risultato di ${n1} + ${n2}.`;
+      } else if (addStrategy === 'decine') {
+        const da = Math.floor(n2 / 10) * 10;
+        const u = n2 % 10;
+        const mid = n1 + da;
+        steps.push({ title: '1. Aggiungo le decine', a: n1, op: '+', b: da, r: mid, hideB: true, hideR: false });
+        steps.push({ title: '2. Aggiungo le unità', a: mid, op: '+', b: u, r: finalRes, hideB: true, hideR: true });
+        nl.push({ from: n1, to: mid, label: `+${da}`, desc: `Parto da ${n1} e aggiungo le decine (+${da}) fino a ${mid}.` });
+        nl.push({ from: mid, to: finalRes, label: `+${u}`, desc: `Aggiungo le unità (+${u}) e arrivo a ${finalRes}.` });
+        explanation = `Scompongo ${n2} in ${da} + ${u}, poi li sommo a ${n1} uno alla volta.`;
+      } else if (addStrategy === 'arrotonda') {
+        const u1 = n1 % 10;
+        const u2 = n2 % 10;
+        let target = null, other = null, add1 = 0;
+
+        // Funziona solo se almeno un addendo ha unità 9 (migliore) oppure 8 (applicabile)
+        if (u2 === 9) { target = n2; other = n1; add1 = 1; }
+        else if (u1 === 9) { target = n1; other = n2; add1 = 1; }
+        else if (u2 === 8) { target = n2; other = n1; add1 = 2; }
+        else if (u1 === 8) { target = n1; other = n2; add1 = 2; }
+        else {
+          return {
+            steps: [],
+            nl: [],
+            finalRes: '?',
+            explanation: 'Questa strategia si applica solo se almeno uno dei due addendi ha unità 9 (migliore) oppure 8.'
+          };
+        }
+
+        const round = target + add1;
+        const mid = round + other;
+        steps.push({ title: `1. Trasformo ${target} in ${round}`, a: target, op: '+', b: add1, r: round, hideB: true, hideR: false });
+        steps.push({ title: `2. Sommo ${other}`, a: round, op: '+', b: other, r: mid, hideB: true, hideR: false });
+        steps.push({ title: `3. Tolgo ${add1} in più`, a: mid, op: '-', b: add1, r: finalRes, hideB: true, hideR: true });
+        nl.push({ from: target, to: round, label: `+${add1}`, desc: `Arrotondo ${target} a ${round} aggiungendo ${add1}.` });
+        nl.push({ from: round, to: mid, label: `+${other}`, desc: `Sommo ${other} a ${round} e ottengo ${mid}.` });
+        nl.push({ from: mid, to: finalRes, label: `-${add1}`, desc: `Tolgo il ${add1} che avevo aggiunto in più: risultato ${finalRes}.` });
+        explanation = `Arrotondo ${target} a ${round}, sommo ${other} (${mid}) e alla fine tolgo ${add1} per ottenere ${finalRes}.`;
+      }
+    } else {
+      if (n2 > n1) {
+        explanation = 'Attenzione: per la sottrazione inserisci un primo numero maggiore o uguale al secondo.';
+        return { steps: [], nl: [], finalRes: '?', explanation };
+      }
+
+      const subHasZeroUnits = (n2 % 10 === 0);
+
+      if (subStrategy === 'salti') {
+        if (subHasZeroUnits) {
+          return {
+            steps: [],
+            nl: [],
+            finalRes,
+            explanation: `Il sottraendo (${n2}) ha 0 unità: per questo calcolo non serve scomporre, usa "Sottrai decine e unità".`
+          };
+        }
+        const prevDec = Math.floor(n1 / 10) * 10;
+        const toDec = n1 % 10 === 0 ? 0 : n1 - prevDec;
+        const part1 = Math.min(toDec, n2);
+        const mid = n1 - part1;
+        const rest = n2 - part1;
+        steps.push({ title: '1. Scendo alla decina', a: n1, op: '-', b: part1, r: mid, hideB: true, hideR: false });
+        steps.push({ title: '2. Tolgo ciò che resta', a: mid, op: '-', b: rest, r: finalRes, hideB: true, hideR: true });
+        nl.push({ from: n1, to: mid, label: `-${part1}`, desc: `Parto da ${n1} e tolgo ${part1} per scendere a ${mid}.` });
+        if (rest > 0) nl.push({ from: mid, to: finalRes, label: `-${rest}`, desc: `Tolgo i restanti ${rest} e arrivo a ${finalRes}.` });
+        explanation = `Prima scendo alla decina (${mid}) togliendo ${part1}, poi tolgo ${rest}.`;
+
+      } else if (subStrategy === 'decine') {
+        const da = Math.floor(n2 / 10) * 10;
+        const u = n2 % 10;
+
+        if (u === 0) {
+          // 0 unità: elimina il secondo passaggio
+          steps.push({ title: '1. Tolgo le decine', a: n1, op: '-', b: da, r: finalRes, hideB: true, hideR: true });
+          nl.push({ from: n1, to: finalRes, label: `-${da}`, desc: `Tolgo direttamente le decine (-${da}) e arrivo a ${finalRes}.` });
+          explanation = `Il sottraendo (${n2}) ha 0 unità: tolgo direttamente le decine (${da}) da ${n1} e ottengo ${finalRes}.`;
+        } else {
+          const mid = n1 - da;
+          steps.push({ title: '1. Tolgo le decine', a: n1, op: '-', b: da, r: mid, hideB: true, hideR: false });
+          steps.push({ title: '2. Tolgo le unità', a: mid, op: '-', b: u, r: finalRes, hideB: true, hideR: true });
+          nl.push({ from: n1, to: mid, label: `-${da}`, desc: `Tolgo le decine (-${da}) e scendo a ${mid}.` });
+          nl.push({ from: mid, to: finalRes, label: `-${u}`, desc: `Tolgo le unità (-${u}) e arrivo a ${finalRes}.` });
+          explanation = `Scompongo ${n2} in ${da} + ${u} e li sottraggo in due salti.`;
+        }
+
+      } else if (subStrategy === 'manca') {
+        if (subHasZeroUnits) {
+          return {
+            steps: [],
+            nl: [],
+            finalRes,
+            explanation: `Il sottraendo (${n2}) ha 0 unità: per questo calcolo non serve questa strategia, usa "Sottrai decine e unità".`
+          };
+        }
+        const nextDec = Math.ceil(n2 / 10) * 10 || 10;
+        const jump1 = Math.min(nextDec - n2, n1 - n2);
+        const mid1 = n2 + jump1;
+        const minuendoDec = Math.floor(n1 / 10) * 10;
+
+        if (!mancaCompact && minuendoDec > mid1 && n1 > minuendoDec) {
+          // 3 PASSAGGI: 19+1=20 | 20+20=40 | 40+6=46
+          const jump2 = minuendoDec - mid1;
+          const jump3 = n1 - minuendoDec;
+          steps.push({ title: '1. Alla da successiva', a: n2, op: '+', b: jump1, r: mid1, hideB: true, hideR: false });
+          steps.push({ title: '2. Alla da del minuendo', a: mid1, op: '+', b: jump2, r: minuendoDec, hideB: true, hideR: false });
+          steps.push({ title: '3. Al minuendo', a: minuendoDec, op: '+', b: jump3, r: n1, hideB: true, hideR: false });
+
+          nl.push({ from: n2, to: mid1, label: `+${jump1}`, desc: `Parto da ${n2} e aggiungo ${jump1} per arrivare a ${mid1}.` });
+          nl.push({ from: mid1, to: minuendoDec, label: `+${jump2}`, desc: `Aggiungo ${jump2} per arrivare alla decina ${minuendoDec}.` });
+          nl.push({ from: minuendoDec, to: n1, label: `+${jump3}`, desc: `Aggiungo ${jump3} per arrivare a ${n1}. Totale: ${jump1} + ${jump2} + ${jump3} = ${finalRes}.` });
+          explanation = `Sommando i salti fatti: ${jump1} + ${jump2} + ${jump3} = ${finalRes}. Quindi ${n1} − ${n2} = ${finalRes}.`;
+        } else {
+          // 2 PASSAGGI: 19+1=20 | 20+26=46
+          const jumpRest = n1 - mid1;
+          steps.push({ title: `1. Alla da successiva (${mid1})`, a: n2, op: '+', b: jump1, r: mid1, hideB: true, hideR: false });
+          steps.push({ title: `2. Al minuendo (${n1})`, a: mid1, op: '+', b: jumpRest, r: n1, hideB: true, hideR: false });
+
+          nl.push({ from: n2, to: mid1, label: `+${jump1}`, desc: `Parto da ${n2} e aggiungo ${jump1} per arrivare a ${mid1}.` });
+          nl.push({ from: mid1, to: n1, label: `+${jumpRest}`, desc: `Aggiungo ${jumpRest} per arrivare a ${n1}. Totale: ${jump1} + ${jumpRest} = ${finalRes}.` });
+          explanation = `Sommando i due salti fatti: ${jump1} + ${jumpRest} = ${finalRes}. Quindi ${n1} − ${n2} = ${finalRes}.`;
+        }
+      }
+    }
+
+    return { steps, nl, finalRes, explanation };
+  }
+
+
+
+
+          // Colora le decine in rosso (#dc2626) e le unità in azzurro/blu (#0284c7)
+  function colorDaU(num) {
+    const s = String(num);
+    if (s.length === 1) return `<span style="color:#0284c7; font-weight:900;">${s}</span>`;
+    const da = s.slice(0, -1);
+    const u = s.slice(-1);
+    return `<span style="color:#dc2626; font-weight:900;">${da}</span><span style="color:#0284c7; font-weight:900;">${u}</span>`;
+  }
+
+    function makeStepHTML(step, idx) {
+    const opSym = step.op === '-' ? '−' : '+';
+    const opVal = opSelect.value;
+
+    if (mode === 'show') {
+      // ADDIZIONI
+      if (opVal === '+') {
+        if (addStrategy === 'tappa') {
+          // 1. 46+4=50 (4 blu) | 2. 50+15=65 (1 rosso, 5 blu)
+          return `<span style="color:#0f172a;">${step.a}</span>` +
+                 `<span style="color:#0f172a;">${opSym}</span>` +
+                 `${colorDaU(step.b)}` +
+                 `<span style="color:#0f172a;">=</span>` +
+                 `<span style="color:#0f172a;">${step.r}</span>`;
+        }
+        if (addStrategy === 'ordine') {
+          // 1. 19+1=20 (1 azzurro scuro) | 2. 20+45=65 (4 rosso, 5 azzurro)
+          const bHtml = idx === 0
+            ? `<span style="color:#0369a1; font-weight:900;">${step.b}</span>`
+            : colorDaU(step.b);
+          return `<span style="color:#0f172a;">${step.a}</span>` +
+                 `<span style="color:#0f172a;">${opSym}</span>` +
+                 `${bHtml}` +
+                 `<span style="color:#0f172a;">=</span>` +
+                 `<span style="color:#0f172a;">${step.r}</span>`;
+        }
+        if (addStrategy === 'decine') {
+          // 1. 46+10=56 (1 rosso, 0 azzurro) | 2. 56+9=65 (9 azzurro)
+          return `<span style="color:#0f172a;">${step.a}</span>` +
+                 `<span style="color:#0f172a;">${opSym}</span>` +
+                 `${colorDaU(step.b)}` +
+                 `<span style="color:#0f172a;">=</span>` +
+                 `<span style="color:#0f172a;">${step.r}</span>`;
+        }
+        if (addStrategy === 'arrotonda') {
+          // 1. 19+1=20 (1 azzurro scuro) | 2. 20+46=66 (tutto nero) | 3. 66-1=65 (1 azzurro scuro)
+          const bHtml = (idx === 0 || idx === 2)
+            ? `<span style="color:#0369a1; font-weight:900;">${step.b}</span>`
+            : `<span style="color:#0f172a;">${step.b}</span>`;
+          return `<span style="color:#0f172a;">${step.a}</span>` +
+                 `<span style="color:#0f172a;">${opSym}</span>` +
+                 `${bHtml}` +
+                 `<span style="color:#0f172a;">=</span>` +
+                 `<span style="color:#0f172a;">${step.r}</span>`;
+        }
+      }
+
+      // SOTTRAZIONI
+      if (opVal === '-') {
+        // "Sottrai unità e decine" (salti) e "Sottrai decine e unità" (decine):
+        // sottraendo con da rosse e u azzurre (o solo u azzurra), tutto il resto nero
+        if (subStrategy === 'salti' || subStrategy === 'decine') {
+          return `<span style="color:#0f172a;">${step.a}</span>` +
+                 `<span style="color:#0f172a;">${opSym}</span>` +
+                 `${colorDaU(step.b)}` +
+                 `<span style="color:#0f172a;">=</span>` +
+                 `<span style="color:#0f172a;">${step.r}</span>`;
+        }
+
+        // "Scopri ciò che manca" (manca): numero aggiunto in azzurro scuro, resto nero
+        if (subStrategy === 'manca') {
+          return `<span style="color:#0f172a;">${step.a}</span>` +
+                 `<span style="color:#0f172a;">${opSym}</span>` +
+                 `<span style="color:#0369a1; font-weight:900;">${step.b}</span>` +
+                 `<span style="color:#0f172a;">=</span>` +
+                 `<span style="color:#0f172a;">${step.r}</span>`;
+        }
+      }
+
+      // Default per tutte le altre strategie
+      return `<span>${step.a}</span><span class="text-slate-500">${opSym}</span><span>${step.b}</span><span>=</span><span class="text-blue-700">${step.r}</span>`;
+    }
+
+    // Modalità ESERCIZIO
+    const bInput = step.hideB
+      ? `<input type="number" data-step="${idx}" data-expected="${step.b}" class="tappa-ex-input w-14 sm:w-16 px-2 py-1 text-center border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-500" />`
+      : `<span>${step.b}</span>`;
+    const rInput = step.hideR
+      ? `<input type="number" data-step="${idx}" data-is-final="${idx === currentSteps.length - 1}" data-expected="${step.r}" class="tappa-ex-input w-16 sm:w-20 px-2 py-1 text-center border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-500" />`
+      : `<span>${step.r}</span>`;
+
+    return `<span>${step.a}</span><span class="text-slate-500">${opSym}</span>${bInput}<span>=</span>${rInput}`;
+  }
+
+
+
+  
+    function renderNumberLine() {
+    if (!nlSvg) return;
+    if (!nlSteps || nlSteps.length === 0) {
+      nlSvg.innerHTML = '';
+      if (nlCounter) nlCounter.textContent = 'Passo 0 / 0';
+      if (nlDesc) nlDesc.textContent = '';
+      return;
+    }
+
+    const activeSteps = nlSteps.slice(0, nlIndex);
+    if (nlCounter) nlCounter.textContent = `Passo ${nlIndex} / ${nlSteps.length}`;
+    if (nlDesc) {
+      nlDesc.textContent = nlIndex === 0
+        ? 'Premi "Avanti" per vedere il primo salto sulla linea dei numeri.'
+        : nlSteps[nlIndex - 1].desc;
+    }
+    if (nlPrev) nlPrev.disabled = nlIndex <= 0;
+    if (nlNext) nlNext.disabled = nlIndex >= nlSteps.length;
+
+    // Raccoglie tutti i punti chiave (partenza e arrivi dei salti)
+    const keySet = new Set();
+    nlSteps.forEach(s => { keySet.add(s.from); keySet.add(s.to); });
+    const keyPoints = Array.from(keySet).sort((a, b) => a - b);
+
+    const minVal = keyPoints[0];
+    const maxVal = keyPoints[keyPoints.length - 1];
+    const span = Math.max(maxVal - minVal, 1);
+
+    const W = 760;
+    const H = 195;
+    const padX = 55;
+    const baseY = 128;
+    const toX = (val) => padX + ((val - minVal) / span) * (W - padX * 2);
+
+    let svg = '';
+
+    // 1. Linea orizzontale principale
+    svg += `<line x1="${padX - 24}" y1="${baseY}" x2="${W - padX + 24}" y2="${baseY}" stroke="#334155" stroke-width="3" stroke-linecap="round" />`;
+
+    // 2. Tacche intermedie (piccole ogni 1 o 5, medie ogni 5 o 10)
+    const minorStep = span <= 60 ? 1 : 5;
+    const labelStep = span <= 20 ? 1 : (span <= 40 ? 5 : 10);
+
+    for (let v = minVal; v <= maxVal; v += minorStep) {
+      const tx = toX(v);
+      const isKey = keySet.has(v);
+      const isDec = v % 10 === 0;
+      const isFive = v % 5 === 0;
+
+      if (!isKey) {
+        const tickH = isDec ? 7 : (isFive ? 5 : 3);
+        const tickColor = isDec ? '#64748b' : '#cbd5e1';
+        svg += `<line x1="${tx}" y1="${baseY - tickH}" x2="${tx}" y2="${baseY + tickH}" stroke="${tickColor}" stroke-width="${isDec ? 1.8 : 1}" />`;
+
+        // Mostra il numero intermedio solo se è abbastanza distante dai punti chiave (evita sovrapposizioni)
+        if (v % labelStep === 0) {
+          const tooCloseToKey = keyPoints.some(kp => Math.abs(toX(kp) - tx) < 26);
+          if (!tooCloseToKey) {
+            svg += `<text x="${tx}" y="${baseY + 23}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">${v}</text>`;
+          }
+        }
+      }
+    }
+
+    // 3. Archi dei salti attivi
+    activeSteps.forEach((s) => {
+      const x1 = toX(s.from);
+      const x2 = toX(s.to);
+      const midX = (x1 + x2) / 2;
+      const dist = Math.abs(x2 - x1);
+      const isBack = s.to < s.from;
+      const arcH = Math.min(95, Math.max(38, dist * 0.24));
+      const ctrlY = baseY - arcH * 1.65;
+      const color = isBack ? '#e11d48' : '#0284c7';
+
+      svg += `<path d="M ${x1} ${baseY} Q ${midX} ${ctrlY} ${x2} ${baseY}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${isBack ? '' : '6 4'}" stroke-linecap="round" />`;
+      svg += `<text x="${midX}" y="${baseY - arcH - 6}" text-anchor="middle" font-size="14" font-weight="900" fill="${color}">${s.label}</text>`;
+    });
+
+    // 4. Tacche e numeri dei punti chiave con gestione anti-sovrapposizione (sfalsati su due righe se vicini)
+    let lastX = -999;
+    let lastLevel = 0;
+
+    keyPoints.forEach((val) => {
+      const tx = toX(val);
+      svg += `<line x1="${tx}" y1="${baseY - 8}" x2="${tx}" y2="${baseY + 8}" stroke="#0f172a" stroke-width="2.5" />`;
+
+      let level = 0;
+      if (tx - lastX < 30) {
+        level = lastLevel === 0 ? 1 : 0;
+      }
+
+      if (level === 0) {
+        svg += `<text x="${tx}" y="${baseY + 25}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${val}</text>`;
+      } else {
+        // Stanghetta sottile di collegamento + numero sulla seconda riga: zero sovrapposizioni
+        svg += `<line x1="${tx}" y1="${baseY + 9}" x2="${tx}" y2="${baseY + 32}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2" />`;
+        svg += `<text x="${tx}" y="${baseY + 46}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${val}</text>`;
+      }
+
+      lastX = tx;
+      lastLevel = level;
+    });
+
+    nlSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    nlSvg.innerHTML = svg;
+  }
+
+
+        function render() {
+    const n1 = parseInt(n1Input.value, 10) || 0;
+    const n2 = parseInt(n2Input.value, 10) || 0;
+    const op = opSelect.value;
+
+    addBar.classList.toggle('hidden', op !== '+');
+    subBar.classList.toggle('hidden', op !== '-');
+    updateBadges(n1, n2, op);
+
+    const plan = buildPlan(n1, op, n2);
+    currentSteps = plan.steps;
+    nlSteps = plan.nl;
+    nlIndex = nlSteps.length;
+
+    resultsBox.classList.remove('hidden');
+
+    // Rimuove eventuali connettori precedenti
+    const oldConnectors = document.getElementById('manca-connectors');
+    if (oldConnectors) oldConnectors.remove();
+
+    // Nessun passaggio (strategia non applicabile, es. sottraendo con 0 unità o arrotonda senza 8/9)
+    if (currentSteps.length === 0) {
+      fullEq.classList.add('hidden');
+      stepsGrid.classList.add('hidden');
+      exActions.classList.add('hidden');
+      const nlBoxEl = document.getElementById('tappa-numberline-box');
+      if (nlBoxEl) {
+        nlBoxEl.classList.add('hidden');
+        nlBoxEl.style.display = 'none';
+      }
+      explText.textContent = plan.explanation;
+      explBox.className = 'rounded-xl bg-slate-100 border-l-4 border-slate-400 px-5 py-4 text-slate-700 font-medium text-sm sm:text-base';
+      return;
+    }
+
+    fullEq.classList.remove('hidden');
+    stepsGrid.classList.remove('hidden');
+
+    const opSym = op === '-' ? '−' : '+';
+    const isManca = (op === '-' && subStrategy === 'manca');
+    const isMancaShow = (isManca && mode === 'show');
+
+    if (isMancaShow) {
+      // SOLO in Sottrazione + "Scopri ciò che manca" + "Mostra passaggi"
+      fullEq.innerHTML = `
+        <span style="color:#0f172a;">${n1} ${opSym} ${n2} =</span>
+        <span id="tappa-final-res" style="color:#0369a1; font-weight:900;">${plan.finalRes}</span>
+        <button id="toggle-manca-compact" type="button" class="ml-auto px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 cursor-pointer transition shadow-xs">
+          ${mancaCompact ? 'Espandi a 3 passaggi' : 'Riduci a 2 passaggi'}
+        </button>
+      `;
+    } else {
+      // Stile standard per addizioni, altre sottrazioni e modalità esercizio
+      fullEq.innerHTML = `
+        <span>${n1} ${opSym} ${n2} =</span>
+        <span id="tappa-final-res" class="px-3 py-0.5 rounded-lg ${mode === 'show' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500 border border-slate-300'}">${mode === 'show' ? plan.finalRes : '?'}</span>
+        ${isManca
+          ? `<button id="toggle-manca-compact" type="button" class="ml-auto px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 cursor-pointer transition shadow-xs">
+               ${mancaCompact ? 'Espandi a 3 passaggi' : 'Riduci a 2 passaggi'}
+             </button>`
+          : ''
+        }
+      `;
+    }
+
+    const compactBtn = document.getElementById('toggle-manca-compact');
+    if (compactBtn) {
+      compactBtn.addEventListener('click', () => {
+        mancaCompact = !mancaCompact;
+        render();
+      });
+    }
+
+    const cards = [
+      { title: s1Title, eq: s1Eq },
+      { title: s2Title, eq: s2Eq },
+      { title: s3Title, eq: s3Eq, card: s3Card }
+    ];
+
+    const s2CardEl = s2Title.parentElement;
+
+    if (currentSteps.length === 3) {
+      stepsGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-4';
+      if (s2CardEl) s2CardEl.classList.remove('hidden');
+      s3Card.classList.remove('hidden');
+    } else if (currentSteps.length === 2) {
+      stepsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+      if (s2CardEl) s2CardEl.classList.remove('hidden');
+      s3Card.classList.add('hidden');
+    } else {
+      // 1 solo passaggio (es. sottraendo con 0 unità in "Sottrai da e u")
+      stepsGrid.className = 'grid grid-cols-1 gap-4';
+      if (s2CardEl) s2CardEl.classList.add('hidden');
+      s3Card.classList.add('hidden');
+    }
+
+    currentSteps.forEach((step, idx) => {
+      cards[idx].title.textContent = step.title;
+      cards[idx].eq.innerHTML = makeStepHTML(step, idx);
+    });
+
+    // Linee sottili con "+" che collegano i numeri inseriti (es. 1 -> 20 -> 6) in modalità 3 passaggi
+    if (isManca && currentSteps.length === 3) {
+      const conn = document.createElement('div');
+      conn.id = 'manca-connectors';
+      conn.className = 'hidden md:flex items-center justify-center gap-0 -mt-2 mb-1 select-none pointer-events-none';
+      conn.innerHTML = `
+        <div class="flex items-center w-[32%]">
+          <div class="h-[1.5px] bg-sky-500 flex-1"></div>
+          <span class="mx-1.5 w-5 h-5 rounded-full bg-sky-100 text-sky-700 border border-sky-400 text-xs font-black flex items-center justify-center">+</span>
+          <div class="h-[1.5px] bg-sky-500 flex-1"></div>
+        </div>
+        <div class="flex items-center w-[32%]">
+          <div class="h-[1.5px] bg-sky-500 flex-1"></div>
+          <span class="mx-1.5 w-5 h-5 rounded-full bg-sky-100 text-sky-700 border border-sky-400 text-xs font-black flex items-center justify-center">+</span>
+          <div class="h-[1.5px] bg-sky-500 flex-1"></div>
+        </div>
+      `;
+      stepsGrid.insertAdjacentElement('afterend', conn);
+    }
+
+    exActions.classList.toggle('hidden', mode !== 'exercise');
+    if (mode === 'exercise') {
+      const inputs = document.querySelectorAll('.tappa-ex-input');
+      explText.textContent = `Completa le ${inputs.length} caselle vuote: il risultato finale si aggiornerà automaticamente anche in alto!`;
+      explBox.className = 'rounded-xl bg-amber-50 border-l-4 border-amber-400 px-5 py-4 text-slate-800 font-medium text-sm sm:text-base';
+      inputs.forEach(inp => {
+        inp.addEventListener('input', () => {
+          if (inp.dataset.isFinal === 'true') {
+            const finalEl = document.getElementById('tappa-final-res');
+            if (finalEl) finalEl.textContent = inp.value !== '' ? inp.value : '?';
+          }
+        });
+      });
+    } else {
+      explText.textContent = plan.explanation;
+      explBox.className = 'rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base';
+    }
+
+    renderNumberLine();
+  }
+
+  calcBtn.addEventListener('click', () => { mode = 'show'; render(); });
+  exBtn.addEventListener('click', () => { mode = 'exercise'; render(); });
+  opSelect.addEventListener('change', render);
+
+  [['btn-add-tappa', 'tappa'], ['btn-add-ordine', 'ordine'], ['btn-add-decine', 'decine'], ['btn-add-arrotonda', 'arrotonda']].forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => {
+      addStrategy = key;
+      ['btn-add-tappa', 'btn-add-ordine', 'btn-add-decine', 'btn-add-arrotonda'].forEach(bid => setBtnActive(document.getElementById(bid), bid === id));
+      render();
+    });
+  });
+
+  [['btn-sub-salti', 'salti'], ['btn-sub-decine', 'decine'], ['btn-sub-manca', 'manca']].forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => {
+      subStrategy = key;
+      ['btn-sub-salti', 'btn-sub-decine', 'btn-sub-manca'].forEach(bid => setBtnActive(document.getElementById(bid), bid === id));
+      render();
+    });
+  });
+
+  verifyBtn.addEventListener('click', () => {
+    let ok = true;
+    document.querySelectorAll('.tappa-ex-input').forEach(inp => {
+      const right = inp.value.trim() === inp.dataset.expected;
+      inp.classList.remove('border-slate-300', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+      inp.classList.add(right ? 'border-emerald-500' : 'border-rose-500', right ? 'bg-emerald-50' : 'bg-rose-50');
+      if (!right) ok = false;
+    });
+    explText.textContent = ok
+      ? 'Bravissimo! Tutti i passaggi sono corretti.'
+      : 'Controlla le caselle evidenziate in rosso e riprova!';
+  });
+
+  revealAllBtn.addEventListener('click', () => {
+    mode = 'show';
+    render();
+  });
+
+  // Clona il pulsante per eliminare eventuali vecchi listener duplicati
+  const cleanNlBtn = nlToggleBtn.cloneNode(true);
+  nlToggleBtn.parentNode.replaceChild(cleanNlBtn, nlToggleBtn);
+
+  cleanNlBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const box = document.getElementById('tappa-numberline-box');
+    if (!box) return;
+
+    const isHidden = box.classList.contains('hidden');
+    if (isHidden) {
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      cleanNlBtn.textContent = 'NASCONDI LINEA DEI NUMERI';
+      nlIndex = 0;
+      renderNumberLine();
+      setTimeout(() => {
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    } else {
+      box.classList.add('hidden');
+      box.style.display = 'none';
+      cleanNlBtn.textContent = 'MOSTRA LINEA DEI NUMERI';
+    }
+  });
+
+  nlPrev.addEventListener('click', () => {
+    if (nlIndex > 0) {
+      nlIndex--;
+      renderNumberLine();
+    }
+  });
+  nlNext.addEventListener('click', () => {
+    if (nlIndex < nlSteps.length) {
+      nlIndex++;
+      renderNumberLine();
+    }
+  });
+  nlAll.addEventListener('click', () => {
+    nlIndex = nlSteps.length;
+    renderNumberLine();
+  });
+
+  render();
+})();
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const tab = params.get('tab');
+  if (tab === 'contatore' || tab === 'tappa') {
+    if (typeof switchNumeriSubtab === 'function') {
+      switchNumeriSubtab(tab);
+    }
+  }
+});
+</script>
 
 </body>
-
 </html>

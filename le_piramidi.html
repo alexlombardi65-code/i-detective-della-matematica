@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LE PIRAMIDI - Gioco Matematico - I Detective dei Numeri</title>
+  <link rel="preload" as="image" href="@LUMI_PIRAMIDE.webp">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
        body {
@@ -524,11 +525,13 @@
         </div>
 
         <div class="flex flex-col items-center text-center min-h-0 flex-1 justify-center mt-1 px-1">
-          <img
-            src="@LUMI_PIRAMIDE.webp"
-            alt="Lumi Faraone"
-            class="w-full max-w-[190px] max-h-[220px] object-contain"
-          />
+         <img
+  src="@LUMI_PIRAMIDE.webp"
+  alt="Lumi Faraone"
+  fetchpriority="high"
+  class="w-full max-w-[190px] max-h-[220px] object-contain"
+/>
+
           <div class="font-extrabold text-amber-900 uppercase text-[10px] tracking-wide mt-1">
             Lumi Faraone
           </div>

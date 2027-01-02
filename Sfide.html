@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sfide da Detective — I Detective della Matematica</title>
+
+  <!-- Precarica la mascotte per apertura rapida -->
+  <link rel="preload" as="image" href="@LUMI_MASTER.webp" />
+
+  <!-- Font Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #f5f3ff 100%);
+      min-height: 100vh;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="text-[#102a43] antialiased">
+  <div class="max-w-[1040px] mx-auto px-4 sm:px-6 pt-5 pb-10">
+
+    <!-- BARRA SUPERIORE -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <a
+        href="home.html"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border-2 border-slate-200 hover:border-blue-400 text-[#102a43] font-bold text-sm shadow-xs transition"
+      >
+        ← Torna alla Home
+      </a>
+
+      <div class="px-5 py-2 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 font-extrabold text-sm sm:text-base tracking-wide uppercase shadow-xs">
+        🔎 Sfide da Detective
+      </div>
+
+      <button
+        id="sfide-reset-progress-btn"
+        type="button"
+        class="px-3.5 py-2 rounded-xl bg-white border-2 border-red-200 hover:bg-red-50 text-red-700 font-bold text-xs sm:text-sm transition cursor-pointer"
+        title="Azzera i livelli sbloccati e i record"
+      >
+        🔄 Azzera progressi
+      </button>
+    </header>
+
+    <!-- BANNER LUMI -->
+    <section class="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#172554] via-[#1e40af] to-[#6366f1] text-white p-5 sm:p-7 shadow-[0_14px_30px_-12px_rgba(30,58,138,0.45)] border-[3px] border-white/90 mb-7">
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+        <img
+          id="lumi-img"
+          src="@LUMI_MASTER.webp"
+          alt="Lumi Detective"
+          fetchpriority="high"
+          class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-md shrink-0"
+        />
+        <div class="text-center sm:text-left">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Area Sfide da Detective
+          </h1>
+          <p id="lumi-msg" class="text-sm sm:text-base text-blue-100 font-medium mt-1">
+            Scegli un livello, risolvi almeno 8 indizi su 12 e sblocca le sfide successive!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         1. SCHERMATA LOBBY (SCELTA LIVELLO)
+    ================================================================= -->
+    <main id="sfide-lobby" class="space-y-4">
+      <div id="sfide-levels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5"></div>
+    </main>
+
+    <!-- ================================================================
+         2. ARENA DI GIOCO
+    ================================================================= -->
+    <section id="sfide-game-arena" class="hidden space-y-5">
+      <!-- Barra stato livello -->
+      <div class="rounded-2xl bg-white border-2 border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="sfide-arena-level-title" class="text-lg sm:text-xl font-extrabold text-[#102a43]">
+            Livello 1
+          </h2>
+          <p id="sfide-arena-progress-text" class="text-xs sm:text-sm font-bold text-slate-500">
+            Quesito 1 di 12
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm sm:text-base">
+            Punti: <span id="sfide-arena-score">0</span> / 12
+          </div>
+          <button
+            id="sfide-reroll-level-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer"
+            title="Ricomincia con nuovi quesiti"
+          >
+            🎲 Nuovi quesiti
+          </button>
+          <button
+            id="sfide-exit-level-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Esci
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra avanzamento 12 quesiti -->
+      <div id="sfide-steps-bar" class="grid grid-cols-12 gap-1.5 px-1"></div>
+
+      <!-- Card del quesito -->
+      <div id="sfide-question-card" class="rounded-[1.75rem] bg-white border-2 border-slate-200 p-5 sm:p-8 shadow-sm space-y-5">
+        <h3 id="sfide-q-prompt" class="text-lg sm:text-2xl font-extrabold text-[#102a43] text-center leading-snug"></h3>
+
+        <!-- Area visuale opzionale -->
+        <div id="sfide-q-visual" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4"></div>
+
+        <!-- Area interattiva (bottoni, input, select...) -->
+        <div id="sfide-q-interactive" class="space-y-4"></div>
+
+        <!-- Feedback -->
+        <div id="sfide-q-feedback" class="hidden rounded-2xl border-2 p-4 text-sm sm:text-base font-medium"></div>
+
+        <!-- Pulsante Prossimo Indizio -->
+        <div id="sfide-next-wrap" class="hidden flex justify-center pt-1">
+          <button
+            id="sfide-next-btn"
+            type="button"
+            class="px-7 py-3.5 rounded-xl bg-[#102a43] hover:bg-[#1e3a8a] text-white font-extrabold text-sm sm:text-base uppercase tracking-wide shadow-xs transition cursor-pointer"
+          >
+            PROSSIMO INDIZIO →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         3. SCHERMATA RIEPILOGO FINALE
+    ================================================================= -->
+    <section id="sfide-summary-screen" class="hidden">
+      <div class="rounded-[2rem] bg-white border-2 border-slate-200 p-6 sm:p-10 shadow-sm text-center space-y-5 max-w-xl mx-auto">
+        <div id="sfide-summary-icon" class="text-6xl">🏆</div>
+        <div>
+          <h2 id="sfide-summary-title" class="text-2xl sm:text-3xl font-extrabold text-[#102a43]">
+            Livello Superato!
+          </h2>
+          <p id="sfide-summary-status" class="text-sm font-extrabold uppercase tracking-wider text-emerald-700 mt-1">
+            Livello successivo sbloccato!
+          </p>
+        </div>
+
+        <div class="inline-block px-7 py-3 rounded-2xl bg-slate-100 border-2 border-slate-200 text-3xl sm:text-4xl font-black text-[#102a43]" id="sfide-summary-score">
+          0 / 12
+        </div>
+
+        <p id="sfide-summary-msg" class="text-sm sm:text-base text-slate-600 font-medium leading-relaxed"></p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button
+            id="sfide-summary-next-level-btn"
+            type="button"
+            class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm uppercase tracking-wide shadow-xs transition cursor-pointer"
+          >
+            Livello Successivo →
+          </button>
+          <button
+            id="sfide-summary-retry-btn"
+            type="button"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm uppercase tracking-wide shadow-xs transition cursor-pointer"
+          >
+            Riprova Livello
+          </button>
+          <button
+            id="sfide-summary-lobby-btn"
+            type="button"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-[#102a43] font-extrabold text-sm uppercase tracking-wide transition cursor-pointer"
+          >
+            Torna ai Livelli
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* -------------------------------------------------------------------------
+       CONFIGURAZIONE, STATO E UTILITÀ
+    ------------------------------------------------------------------------- */
+    const SFIDE_STORAGE_KEY = 'detective_numeri_sfide_v1';
+
+    const LEVELS_META = [
+      {
+        id: 1,
+        name: 'Livello 1: Recluta',
+        badge: '🥉',
+        desc: 'Sequenze semplici, pari e dispari, ordine decrescente e prime figure geometriche.'
+      },
+      {
+        id: 2,
+        name: 'Livello 2: Investigatore',
+        badge: '🥈',
+        desc: 'Tabelline, multipli, sequenze con salti maggiori e proprietà dei poligoni.'
+      },
+      {
+        id: 3,
+        name: 'Livello 3: Ispettore',
+        badge: '🥇',
+        desc: 'Operazioni miste, sequenze doppie e indizi geometrici avanzati.'
+      },
+      {
+        id: 4,
+        name: 'Livello 4: Gran Maestro',
+        badge: '👑',
+        desc: 'Logica matematica, multipli complessi e sfide complete da vero Detective!'
+      }
+    ];
+
+    const sfideState = {
+      unlockedLevel: 1,
+      bestScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      currentLevelId: null,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answeredCurrent: false
+    };
+
+    function loadSfideProgress() {
+      try {
+        const raw = localStorage.getItem(SFIDE_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.unlockedLevel === 'number') {
+          sfideState.unlockedLevel = Math.min(4, Math.max(1, data.unlockedLevel));
+        }
+        if (data.bestScores && typeof data.bestScores === 'object') {
+          sfideState.bestScores = {
+            1: data.bestScores[1] || 0,
+            2: data.bestScores[2] || 0,
+            3: data.bestScores[3] || 0,
+            4: data.bestScores[4] || 0
+          };
+        }
+      } catch (e) {
+        console.warn('Impossibile caricare i progressi salvati:', e);
+      }
+    }
+
+    function saveSfideProgress() {
+      try {
+        localStorage.setItem(
+          SFIDE_STORAGE_KEY,
+          JSON.stringify({
+            unlockedLevel: sfideState.unlockedLevel,
+            bestScores: sfideState.bestScores
+          })
+        );
+      } catch (e) {
+        console.warn('Impossibile salvare i progressi:', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function animateLumiHappy(message) {
+      const msgEl = document.getElementById('lumi-msg');
+      if (msgEl && message) msgEl.textContent = message;
+
+      const imgEl = document.getElementById('lumi-img');
+      if (imgEl) {
+        imgEl.classList.remove('animate-bounce');
+        void imgEl.offsetWidth;
+        imgEl.classList.add('animate-bounce');
+        setTimeout(() => imgEl.classList.remove('animate-bounce'), 1200);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       GENERATORE DELLE 12 DOMANDE PER LIVELLO
+    ------------------------------------------------------------------------- */
+    function generateQuestionsForLevel(levelId) {
+      const questions = [];
+
+      // 1-4: Scelta multipla (MCQ)
+      for (let i = 0; i < 4; i++) {
+        const a = randInt(2 * levelId, 9 * levelId + 4);
+        const b = randInt(2, 5 + levelId * 3);
+        const ans = a + b;
+        const optionsSet = new Set([ans]);
+        while (optionsSet.size < 4) {
+          optionsSet.add(ans + randInt(-6, 6));
+        }
+
+        questions.push({
+          type: 'mcq',
+          prompt: `Indizio ${i + 1}: Qual è il risultato di ${a} + ${b}?`,
+          visualHtml: `<div class="text-3xl sm:text-4xl font-black text-[#102a43] text-center py-2">${a} + ${b} = ?</div>`,
+          options: shuffleArray([...optionsSet].map(String)),
+          answer: String(ans),
+          explanation: `${a} + ${b} fa esattamente ${ans}.`
+        });
+      }
+
+      // 5-6: Sequenze con spazi vuoti (seq-blanks)
+      for (let i = 0; i < 2; i++) {
+        const start = randInt(1, 10 * levelId);
+        const step = randInt(2, 3 + levelId * 2);
+        const sequence = [0, 1, 2, 3, 4].map((k) => start + k * step);
+        questions.push({
+          type: 'seq-blanks',
+          prompt: `Completa la sequenza trovando la regola (salti di +${step}):`,
+          sequence,
+          missingIndices: i === 0 ? [2, 4] : [1, 3],
+          explanation: `La regola della sequenza è +${step} ad ogni passo.`
+        });
+      }
+
+      // 7: Selezione multipla — multipli
+      const mult = levelId === 1 ? 2 : levelId + 1;
+      const correctMults = [mult * randInt(1, 3), mult * randInt(4, 6), mult * randInt(7, 9)];
+      const wrongMults = [correctMults[0] + 1, correctMults[1] + 1, correctMults[2] - 1];
+      questions.push({
+        type: 'multi-select',
+        prompt: `Seleziona tutti e 3 i multipli di ${mult}:`,
+        options: shuffleArray([...correctMults, ...wrongMults].map(String)),
+        correctOptions: correctMults.map(String),
+        expectedCount: 3,
+        explanation: `I multipli di ${mult} sono: ${correctMults.join(', ')}.`
+      });
+
+      // 8: Selezione multipla — numeri pari
+      const evens = [randInt(1, 10) * 2, randInt(11, 20) * 2, randInt(21, 30) * 2];
+      const odds = [randInt(1, 10) * 2 + 1, randInt(11, 20) * 2 + 1, randInt(21, 30) * 2 + 1];
+      questions.push({
+        type: 'multi-select',
+        prompt: `Seleziona tutti e 3 i numeri PARI:`,
+        options: shuffleArray([...evens, ...odds].map(String)),
+        correctOptions: evens.map(String),
+        expectedCount: 3,
+        explanation: `I numeri pari finiscono per 0, 2, 4, 6 o 8: ${evens.join(', ')}.`
+      });
+
+      // 9-10: Ordine decrescente (ordered-click)
+      for (let i = 0; i < 2; i++) {
+        const nums = new Set();
+        while (nums.size < 5) {
+          nums.add(randInt(10, 25 * levelId + 20));
+        }
+        const pool = [...nums];
+        const expectedOrder = [...pool].sort((x, y) => y - x);
+        questions.push({
+          type: 'ordered-click',
+          prompt: `Metti i numeri in ordine DECRESCENTE (dal più grande al più piccolo):`,
+          pool: shuffleArray(pool),
+          expectedOrder,
+          explanation: `L'ordine decrescente corretto è: ${expectedOrder.join(' → ')}.`
+        });
+      }
+
+      // 11: Abbinamento figure geometriche (shapes-match)
+      const shapeOptions = ['Triangolo', 'Quadrato', 'Pentagono', 'Esagono', 'Cerchio'];
+      questions.push({
+        type: 'shapes-match',
+        prompt: `Abbina ogni indizio alla figura geometrica corretta:`,
+        items: [
+          { clue: 'Ha 3 lati e 3 angoli', options: shapeOptions, answer: 'Triangolo' },
+          { clue: 'Ha 4 lati tutti uguali e 4 angoli retti', options: shapeOptions, answer: 'Quadrato' },
+          { clue: 'Ha 5 lati', options: shapeOptions, answer: 'Pentagono' }
+        ],
+        minCorrect: 2,
+        explanation: `Triangolo (3 lati), Quadrato (4 lati uguali), Pentagono (5 lati).`
+      });
+
+      // 12: Ultima sfida MCQ (moltiplicazione)
+      const m1 = randInt(2 + levelId, 5 + levelId * 2);
+      const m2 = randInt(2, 6 + levelId);
+      const mAns = m1 * m2;
+      const mOpts = new Set([mAns]);
+      while (mOpts.size < 4) {
+        mOpts.add(Math.max(1, mAns + randInt(-6, 6)));
+      }
+      questions.push({
+        type: 'mcq',
+        prompt: `Indizio Finale: Quanto fa ${m1} × ${m2}?`,
+        visualHtml: `<div class="text-3xl sm:text-4xl font-black text-[#102a43] text-center py-2">${m1} × ${m2} = ?</div>`,
+        options: shuffleArray([...mOpts].map(String)),
+        answer: String(mAns),
+        explanation: `${m1} × ${m2} = ${mAns}.`
+      });
+
+      return questions;
+    }
+
+    /* -------------------------------------------------------------------------
+       RENDERING LOBBY & ARENA DI GIOCO SFIDE DA DETECTIVE
+    ------------------------------------------------------------------------- */
+    function renderSfideLobby() {
+      document.getElementById('sfide-lobby').classList.remove('hidden');
+      document.getElementById('sfide-game-arena').classList.add('hidden');
+      document.getElementById('sfide-summary-screen').classList.add('hidden');
+
+      const grid = document.getElementById('sfide-levels-grid');
+      grid.innerHTML = LEVELS_META.map((lvl) => {
+        const unlocked = lvl.id <= sfideState.unlockedLevel;
+        const best = sfideState.bestScores[lvl.id] || 0;
+        const completed = best >= 8;
+
+        if (!unlocked) {
+          return `
+            <div class="rounded-2xl border-2 border-slate-200 bg-slate-100/80 p-5 opacity-75 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-xs font-extrabold uppercase">🔒 Bloccato</span>
+                <span class="text-2xl grayscale">${lvl.badge}</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-700">${lvl.name}</h3>
+                <p class="text-xs text-slate-500 mt-2">${lvl.desc}</p>
+              </div>
+              <div class="text-xs font-bold text-slate-500">
+                Supera il Livello ${lvl.id - 1} (almeno 8/12) per sbloccare!
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl border-2 ${completed ? 'border-[#1db954] bg-emerald-50/40' : 'border-slate-200 bg-white'} p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full ${completed ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'} text-xs font-extrabold uppercase">
+                ${completed ? '✅ Completato' : '🔓 Sbloccato'}
+              </span>
+              <div class="flex items-center gap-2">
+                ${best > 0 ? `<span class="text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">Record: ${best}/12</span>` : ''}
+                <span class="text-2xl">${lvl.badge}</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold text-[#102a43]">${lvl.name}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2">${lvl.desc}</p>
+            </div>
+            <button
+              type="button"
+              onclick="startDetectiveLevel(${lvl.id})"
+              class="w-full py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] active:scale-[0.99] text-white font-extrabold text-sm tracking-wide uppercase shadow-xs transition cursor-pointer"
+            >
+              ${best > 0 ? 'Gioca di nuovo' : 'Inizia livello'} →
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startDetectiveLevel(levelId) {
+      sfideState.currentLevelId = levelId;
+      sfideState.questions = generateQuestionsForLevel(levelId);
+      sfideState.currentIndex = 0;
+      sfideState.score = 0;
+      sfideState.answeredCurrent = false;
+
+      const meta = LEVELS_META.find((l) => l.id === levelId);
+      document.getElementById('sfide-arena-level-title').textContent = meta.name;
+
+      document.getElementById('sfide-lobby').classList.add('hidden');
+      document.getElementById('sfide-summary-screen').classList.add('hidden');
+      document.getElementById('sfide-game-arena').classList.remove('hidden');
+
+      renderCurrentQuestion();
+      animateLumiHappy(`Iniziamo il ${meta.name}! Occhio agli indizi!`);
+    }
+
+    function renderStepsBar() {
+      const bar = document.getElementById('sfide-steps-bar');
+      bar.innerHTML = sfideState.questions
+        .map((q, idx) => {
+          let cls = 'h-2.5 rounded-full bg-slate-200 transition-all';
+          if (idx < sfideState.currentIndex) {
+            cls = q._wasCorrect ? 'h-2.5 rounded-full bg-[#1db954]' : 'h-2.5 rounded-full bg-red-400';
+          } else if (idx === sfideState.currentIndex) {
+            cls = 'h-2.5 rounded-full bg-[#102a43] scale-y-125';
+          }
+          return `<div class="${cls}"></div>`;
+        })
+        .join('');
+    }
+
+    function finalizeQuestionResult(isCorrect, explanationText) {
+      if (sfideState.answeredCurrent) return;
+      sfideState.answeredCurrent = true;
+
+      const q = sfideState.questions[sfideState.currentIndex];
+      q._wasCorrect = isCorrect;
+
+      if (isCorrect) {
+        sfideState.score++;
+        document.getElementById('sfide-arena-score').textContent = sfideState.score;
+        animateLumiHappy('Esatto! Ottimo lavoro da detective!');
+      } else {
+        const card = document.getElementById('sfide-question-card');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+      }
+
+      const fb = document.getElementById('sfide-q-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'bg-red-50', 'border-red-500', 'text-red-900');
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+        fb.innerHTML = `✅ <strong>Risposta esatta!</strong> ${escapeHtml(explanationText)}`;
+      } else {
+        fb.classList.add('bg-red-50', 'border-red-500', 'text-red-900');
+        fb.innerHTML = `❌ <strong>Quasi!</strong> ${escapeHtml(explanationText)}`;
+      }
+
+      renderStepsBar();
+
+      const nextWrap = document.getElementById('sfide-next-wrap');
+      const nextBtn = document.getElementById('sfide-next-btn');
+      nextBtn.textContent =
+        sfideState.currentIndex === sfideState.questions.length - 1
+          ? 'VEDI RISULTATO FINALE 🏆'
+          : 'PROSSIMO INDIZIO →';
+      nextWrap.classList.remove('hidden');
+    }
+
+    function renderCurrentQuestion() {
+      sfideState.answeredCurrent = false;
+      const idx = sfideState.currentIndex;
+      const q = sfideState.questions[idx];
+
+      document.getElementById('sfide-arena-progress-text').textContent = `Quesito ${idx + 1} di 12`;
+      document.getElementById('sfide-arena-score').textContent = sfideState.score;
+      document.getElementById('sfide-q-prompt').textContent = q.prompt;
+
+      const visBox = document.getElementById('sfide-q-visual');
+      if (q.visualHtml) {
+        visBox.innerHTML = q.visualHtml;
+        visBox.classList.remove('hidden');
+      } else {
+        visBox.innerHTML = '';
+        visBox.classList.add('hidden');
+      }
+
+      document.getElementById('sfide-q-feedback').classList.add('hidden');
+      document.getElementById('sfide-next-wrap').classList.add('hidden');
+      renderStepsBar();
+
+      const inter = document.getElementById('sfide-q-interactive');
+      inter.innerHTML = '';
+
+      if (q.type === 'mcq') {
+        const gridCols = q.options.length <= 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2';
+        inter.innerHTML = `
+          <div class="grid ${gridCols} gap-3.5">
+            ${q.options
+              .map(
+                (opt) => `
+              <button
+                type="button"
+                data-val="${escapeHtml(opt)}"
+                class="mcq-opt-btn p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-400 text-[#102a43] font-extrabold text-xl sm:text-2xl text-center transition cursor-pointer shadow-2xs"
+              >
+                ${escapeHtml(opt)}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+
+        inter.querySelectorAll('.mcq-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (sfideState.answeredCurrent) return;
+            const chosen = btn.dataset.val;
+            const isCorrect = chosen === q.answer;
+
+            inter.querySelectorAll('.mcq-opt-btn').forEach((b) => {
+              b.disabled = true;
+              b.classList.remove('hover:bg-blue-50', 'hover:border-blue-400');
+              if (b.dataset.val === q.answer) {
+                b.classList.remove('border-slate-200', 'bg-slate-50');
+                b.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-950');
+              } else if (b === btn && !isCorrect) {
+                b.classList.remove('border-slate-200', 'bg-slate-50');
+                b.classList.add('border-red-500', 'bg-red-100', 'text-red-950');
+              }
+            });
+
+            finalizeQuestionResult(isCorrect, q.explanation);
+          });
+        });
+      }
+
+      else if (q.type === 'seq-blanks') {
+        const missSet = new Set(q.missingIndices);
+        inter.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 py-2">
+            ${q.sequence
+              .map((num, i) => {
+                const arrow = i < q.sequence.length - 1 ? `<span class="text-slate-300 font-black text-xl">→</span>` : '';
+                if (!missSet.has(i)) {
+                  return `
+                    <div class="inline-flex items-center gap-2.5">
+                      <div class="w-16 h-16 sm:w-22 sm:h-22 rounded-2xl border-2 border-slate-200 bg-slate-100 text-[#102a43] font-black text-2xl sm:text-3xl flex items-center justify-center px-4 py-3">
+                        ${num}
+                      </div>
+                      ${arrow}
+                    </div>
+                  `;
+                } else {
+                  return `
+                    <div class="inline-flex items-center gap-2.5">
+                      <input
+                        type="number"
+                        data-expected="${num}"
+                        placeholder="?"
+                        class="sfide-seq-input w-20 h-16 sm:w-24 sm:h-20 rounded-2xl border-2 border-amber-400 bg-amber-50 text-center text-[#102a43] font-black text-2xl sm:text-3xl focus:outline-none focus:border-blue-500"
+                      />
+                      ${arrow}
+                    </div>
+                  `;
+                }
+              })
+              .join('')}
+          </div>
+          <div class="flex justify-center pt-2">
+            <button
+              id="sfide-seq-submit"
+              type="button"
+              class="px-7 py-3.5 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm sm:text-base uppercase tracking-wide shadow-xs cursor-pointer"
+            >
+              CONFERMA SEQUENZA
+            </button>
+          </div>
+        `;
+
+        document.getElementById('sfide-seq-submit').addEventListener('click', () => {
+          if (sfideState.answeredCurrent) return;
+          const inputs = [...inter.querySelectorAll('.sfide-seq-input')];
+          let allFilled = true;
+          inputs.forEach((inp) => {
+            if (inp.value.trim() === '') allFilled = false;
+          });
+          if (!allFilled) {
+            inputs.forEach((inp) => {
+              if (inp.value.trim() === '') inp.classList.add('border-red-500');
+            });
+            return;
+          }
+
+          let allOk = true;
+          inputs.forEach((inp) => {
+            inp.disabled = true;
+            const exp = parseInt(inp.dataset.expected, 10);
+            const val = parseInt(inp.value, 10);
+            inp.classList.remove('border-amber-400', 'bg-amber-50', 'border-red-500');
+            if (val === exp) {
+              inp.classList.add('border-emerald-500', 'bg-emerald-100');
+            } else {
+              inp.classList.add('border-red-500', 'bg-red-100');
+              allOk = false;
+            }
+          });
+          document.getElementById('sfide-seq-submit').disabled = true;
+          finalizeQuestionResult(allOk, q.explanation);
+        });
+      }
+
+      else if (q.type === 'multi-select') {
+        const selected = new Set();
+        inter.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-3 py-2">
+            ${q.options
+              .map(
+                (opt) => `
+              <button
+                type="button"
+                data-val="${escapeHtml(opt)}"
+                class="multi-opt-btn min-w-[76px] px-5 py-4 rounded-2xl border-2 border-slate-300 bg-white hover:bg-blue-50 text-[#102a43] font-black text-xl transition cursor-pointer shadow-2xs"
+              >
+                ${escapeHtml(opt)}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+          <div class="text-center text-xs font-bold text-slate-500" id="multi-count-hint">
+            Selezionati: 0 su ${q.expectedCount}
+          </div>
+          <div class="flex justify-center pt-1">
+            <button
+              id="sfide-multi-submit"
+              type="button"
+              class="px-6 py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm uppercase tracking-wide shadow-xs cursor-pointer"
+            >
+              CONFERMA SELEZIONE
+            </button>
+          </div>
+        `;
+
+        inter.querySelectorAll('.multi-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (sfideState.answeredCurrent) return;
+            const val = btn.dataset.val;
+            if (selected.has(val)) {
+              selected.delete(val);
+              btn.classList.remove('border-blue-600', 'bg-blue-100', 'ring-2', 'ring-blue-300');
+              btn.classList.add('border-slate-300', 'bg-white');
+            } else {
+              selected.add(val);
+              btn.classList.remove('border-slate-300', 'bg-white');
+              btn.classList.add('border-blue-600', 'bg-blue-100', 'ring-2', 'ring-blue-300');
+            }
+            document.getElementById('multi-count-hint').textContent = `Selezionati: ${selected.size} su ${q.expectedCount}`;
+          });
+        });
+
+        document.getElementById('sfide-multi-submit').addEventListener('click', () => {
+          if (sfideState.answeredCurrent) return;
+          if (selected.size !== q.expectedCount) {
+            document.getElementById('multi-count-hint').innerHTML = `<span class="text-red-600 font-extrabold">Devi selezionare esattamente ${q.expectedCount} numeri!</span>`;
+            return;
+          }
+
+          const correctSet = new Set(q.correctOptions);
+          let allOk = true;
+          selected.forEach((s) => {
+            if (!correctSet.has(s)) allOk = false;
+          });
+
+          inter.querySelectorAll('.multi-opt-btn').forEach((btn) => {
+            btn.disabled = true;
+            const v = btn.dataset.val;
+            btn.classList.remove('ring-2', 'ring-blue-300', 'bg-blue-100', 'border-blue-600');
+            if (correctSet.has(v)) {
+              btn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-950');
+            } else if (selected.has(v)) {
+              btn.classList.add('border-red-500', 'bg-red-100', 'text-red-950');
+            }
+          });
+          document.getElementById('sfide-multi-submit').disabled = true;
+          finalizeQuestionResult(allOk, q.explanation);
+        });
+      }
+
+      else if (q.type === 'ordered-click') {
+        const chosenRow = [];
+
+        function renderOrderedRows() {
+          const available = q.pool.filter((n) => !chosenRow.includes(n));
+          inter.innerHTML = `
+            <div class="space-y-4">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                  1ª Riga — Numeri mescolati (clicca in ordine decrescente):
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 min-h-[56px] p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  ${
+                    available.length > 0
+                      ? available
+                          .map(
+                            (n) => `
+                        <button
+                          type="button"
+                          data-num="${n}"
+                          class="ord-pick-btn w-14 h-14 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-500 hover:bg-blue-50 text-[#102a43] font-black text-lg shadow-2xs transition cursor-pointer"
+                        >
+                          ${n}
+                        </button>
+                      `
+                          )
+                          .join('')
+                      : `<span class="text-xs font-bold text-slate-400">Tutti i numeri sono stati spostati nella seconda riga!</span>`
+                  }
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                    2ª Riga — Il tuo ordine decrescente (${chosenRow.length} / ${q.expectedOrder.length}):
+                  </span>
+                  ${
+                    chosenRow.length > 0 && !sfideState.answeredCurrent
+                      ? `<button type="button" id="ord-undo-btn" class="text-xs font-bold text-amber-700 hover:underline cursor-pointer">↩ Annulla ultimo clic</button>`
+                      : ''
+                  }
+                </div>
+                <div class="flex flex-wrap items-center gap-2 min-h-[64px] p-3 rounded-2xl bg-emerald-50/70 border-2 border-dashed border-emerald-300">
+                  ${
+                    chosenRow.length > 0
+                      ? chosenRow
+                          .map(
+                            (n, i) => `
+                        <div class="inline-flex items-center gap-1.5">
+                          <span class="w-14 h-14 rounded-xl bg-[#102a43] text-white font-black text-lg flex items-center justify-center shadow-2xs animate-pop-in">
+                            ${n}
+                          </span>
+                          ${i < chosenRow.length - 1 ? `<span class="text-emerald-600 font-black">→</span>` : ''}
+                        </div>
+                      `
+                          )
+                          .join('')
+                      : `<span class="text-xs font-semibold text-emerald-700/70">Clicca un numero sopra per collocarlo qui...</span>`
+                  }
+                </div>
+              </div>
+
+              ${
+                chosenRow.length === q.expectedOrder.length && !sfideState.answeredCurrent
+                  ? `
+                <div class="flex justify-center pt-1">
+                  <button
+                    id="ord-confirm-btn"
+                    type="button"
+                    class="px-6 py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm uppercase tracking-wide shadow-xs cursor-pointer"
+                  >
+                    VERIFICA ORDINE DECRESCENTE
+                  </button>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          `;
+
+          if (!sfideState.answeredCurrent) {
+            inter.querySelectorAll('.ord-pick-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                chosenRow.push(parseInt(btn.dataset.num, 10));
+                renderOrderedRows();
+              });
+            });
+
+            const undoBtn = document.getElementById('ord-undo-btn');
+            if (undoBtn) {
+              undoBtn.addEventListener('click', () => {
+                chosenRow.pop();
+                renderOrderedRows();
+              });
+            }
+
+            const confirmBtn = document.getElementById('ord-confirm-btn');
+            if (confirmBtn) {
+              confirmBtn.addEventListener('click', () => {
+                const isOk = chosenRow.every((val, i) => val === q.expectedOrder[i]);
+                finalizeQuestionResult(isOk, q.explanation);
+                renderOrderedRows();
+              });
+            }
+          }
+        }
+
+        renderOrderedRows();
+      }
+
+      else if (q.type === 'shapes-match') {
+        inter.innerHTML = `
+          <div class="space-y-3">
+            ${q.items
+              .map(
+                (item, i) => `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-sm sm:text-base font-bold text-slate-800">
+                  <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-black mr-1.5">${i + 1}</span>
+                  ${escapeHtml(item.clue)}
+                </div>
+                <select
+                  data-idx="${i}"
+                  class="shape-select px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white font-extrabold text-sm sm:text-base text-[#102a43] focus:outline-none focus:border-blue-500 cursor-pointer shrink-0"
+                >
+                  <option value="">-- Scegli figura --</option>
+                  ${shuffleArray(item.options)
+                    .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
+                    .join('')}
+                </select>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+          <div class="flex justify-center pt-2">
+            <button
+              id="shapes-confirm-btn"
+              type="button"
+              class="px-6 py-3 rounded-xl bg-[#1db954] hover:bg-[#179b45] text-white font-extrabold text-sm uppercase tracking-wide shadow-xs cursor-pointer"
+            >
+              VERIFICA FIGURE
+            </button>
+          </div>
+        `;
+
+        document.getElementById('shapes-confirm-btn').addEventListener('click', () => {
+          if (sfideState.answeredCurrent) return;
+          const selects = [...inter.querySelectorAll('.shape-select')];
+          if (selects.some((s) => s.value === '')) {
+            selects.forEach((s) => {
+              if (s.value === '') s.classList.add('border-red-400');
+            });
+            return;
+          }
+
+          let rightCount = 0;
+          selects.forEach((sel, i) => {
+            sel.disabled = true;
+            sel.classList.remove('border-slate-300', 'border-red-400');
+            if (sel.value === q.items[i].answer) {
+              rightCount++;
+              sel.classList.add('border-emerald-500', 'bg-emerald-50');
+            } else {
+              sel.classList.add('border-red-500', 'bg-red-50');
+            }
+          });
+
+          document.getElementById('shapes-confirm-btn').disabled = true;
+          const passed = rightCount >= q.minCorrect;
+          finalizeQuestionResult(
+            passed,
+            `Hai riconosciuto ${rightCount} figure su 3. ${q.explanation}`
+          );
+        });
+      }
+    }
+
+    function showSfideSummary() {
+      document.getElementById('sfide-game-arena').classList.add('hidden');
+      document.getElementById('sfide-summary-screen').classList.remove('hidden');
+
+      const lvlId = sfideState.currentLevelId;
+      const score = sfideState.score;
+      const passed = score >= 8;
+
+      if (score > (sfideState.bestScores[lvlId] || 0)) {
+        sfideState.bestScores[lvlId] = score;
+      }
+      if (passed && lvlId < 4 && sfideState.unlockedLevel <= lvlId) {
+        sfideState.unlockedLevel = lvlId + 1;
+      }
+      saveSfideProgress();
+
+      document.getElementById('sfide-summary-score').textContent = `${score} / 12`;
+      const nextLvlBtn = document.getElementById('sfide-summary-next-level-btn');
+
+      if (passed) {
+        document.getElementById('sfide-summary-icon').textContent = lvlId === 4 ? '👑' : '🏆';
+        document.getElementById('sfide-summary-title').textContent =
+          lvlId === 4 ? 'Gran Maestro Detective!' : 'Livello Superato!';
+        document.getElementById('sfide-summary-status').textContent =
+          lvlId < 4 ? `Livello ${lvlId + 1} sbloccato!` : 'Tutti i livelli completati!';
+        document.getElementById('sfide-summary-msg').textContent =
+          lvlId < 4
+            ? `Fantastico! Hai risolto ${score} indizi su 12 e hai sbloccato il livello successivo!`
+            : `Incredibile! Hai completato anche il Livello Avanzato con ${score} risposte esatte su 12!`;
+
+        if (lvlId < 4) {
+          nextLvlBtn.classList.remove('hidden');
+          nextLvlBtn.onclick = () => startDetectiveLevel(lvlId + 1);
+        } else {
+          nextLvlBtn.classList.add('hidden');
+        }
+        animateLumiHappy('Evviva! Distintivo conquistato!');
+      } else {
+        document.getElementById('sfide-summary-icon').textContent = '🔎';
+        document.getElementById('sfide-summary-title').textContent = 'Buon allenamento, Detective!';
+        document.getElementById('sfide-summary-status').textContent = 'Servono almeno 8/12';
+        document.getElementById('sfide-summary-msg').textContent = `Hai totalizzato ${score} su 12. Riprova questo livello con nuovi quesiti per raggiungere almeno 8 punti e sbloccare il successivo!`;
+        nextLvlBtn.classList.add('hidden');
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       EVENT LISTENERS E AVVIO
+    ------------------------------------------------------------------------- */
+    document.getElementById('sfide-next-btn').addEventListener('click', () => {
+      if (sfideState.currentIndex < sfideState.questions.length - 1) {
+        sfideState.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        showSfideSummary();
+      }
+    });
+
+    document.getElementById('sfide-exit-level-btn').addEventListener('click', renderSfideLobby);
+    document.getElementById('sfide-summary-lobby-btn').addEventListener('click', renderSfideLobby);
+
+    document.getElementById('sfide-reroll-level-btn').addEventListener('click', () => {
+      if (sfideState.currentLevelId) startDetectiveLevel(sfideState.currentLevelId);
+    });
+
+    document.getElementById('sfide-summary-retry-btn').addEventListener('click', () => {
+      if (sfideState.currentLevelId) startDetectiveLevel(sfideState.currentLevelId);
+    });
+
+    document.getElementById('sfide-reset-progress-btn').addEventListener('click', () => {
+      sfideState.unlockedLevel = 1;
+      sfideState.bestScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      saveSfideProgress();
+      renderSfideLobby();
+      animateLumiHappy('Progressi azzerati! Si riparte dal Livello 1!');
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSfideProgress();
+      renderSfideLobby();
+    });
+  </script>
+  <script src="tracker.js"></script>
+</body>
+</html>

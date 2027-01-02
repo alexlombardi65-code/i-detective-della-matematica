@@ -14,7 +14,7 @@
     let name = sessionStorage.getItem('detective_alunno_attivo');
     if (!name) {
       name = prompt('Ciao Detective! Come ti chiami? (Nome o soprannome)') || 'Ospite';
-      name = name.trim();
+      name = name.trim().toUpperCase();
       sessionStorage.setItem('detective_alunno_attivo', name);
     }
     return name;

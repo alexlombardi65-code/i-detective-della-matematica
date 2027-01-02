@@ -3,7 +3,7 @@
 ------------------------------------------------------------------------- */
 (function () {
   // INCOLLA QUI L'URL DELLA TUA WEB APP DI GOOGLE APPS SCRIPT
-  const GOOGLE_SHEET_URL = 'INCOLLA_QUI_IL_TUO_URL_CHE_FINISCE_PER_/exec';
+  const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwYg5NEkeOOJHXAvH6SB00blWiGk2OIIndkvGzkHBOa_Yprbsf_PfjbouHbE9vu0v0QoQ/exec';
 
   // Ricava il nome della pagina (es. "sfide.html", "kenken.html")
   const pageName = window.location.pathname.split('/').pop() || 'home.html';
